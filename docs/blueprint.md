@@ -1,0 +1,741 @@
+# Maison Vill-Wick Project Blueprint
+
+*Version 0.6 · Status: draft for sign-off before any code is written*
+
+Items marked **(proposed)** are suggestions to confirm or change. Items marked **(decided)** come from planning so far. Section 14 lists the open decisions.
+
+## 1. Overview
+
+**Maison Vill-Wick** is a fictional premium jewelry brand with two connected products:
+
+1. **The storefront:** a working e-commerce experience (catalog, product pages, cart, wishlist, simulated checkout).
+2. **The intelligence platform:** event tracking, a modeled analytics layer, and Power BI dashboards that explain sales, products, promotions, and customer behavior.
+
+The project is a portfolio piece. It must show that the data model was designed for the questions the business needs answered, not retrofitted after the storefront was built.
+
+**Guiding principle (decided):** establish the data structure first. The UI is built to capture what the analysis needs.
+
+## 2. Objectives
+
+**Business objectives (what Maison Vill-Wick's fictional leadership wants to know)**
+
+- Which products, categories, metals, and price tiers drive revenue and margin?
+- Where do shoppers drop out between browsing and buying, and does it differ by device, traffic source, or new vs. returning visitor?
+- How much revenue is lost to abandoned carts and abandoned checkouts, and how much is recovered?
+- Which promotions are associated with more sales, and at what cost to margin?
+
+**Portfolio objectives**
+
+- Demonstrate JavaScript, SQL, Supabase, event tracking, data modeling, Power BI, and business analytics.
+- Lead with analytics while showing enough engineering depth to stand on its own, so the same project holds up for related roles (Section 13).
+
+**Non-goals**
+
+- Real payments, real shipping, or real customers' personal data.
+- Claiming causal conclusions from simulated or observational data.
+- Building every advanced feature before the core is solid.
+
+### Scope baseline v1.0 (for sign-off)
+
+Principle: design what the analysis needs, and build what will be demonstrated. After sign-off, this blueprint changes only for something genuinely missing, and each change goes in the change log below.
+
+| Area | In version 1 | Designed, built later (Phase 2) | Out of scope |
+| --- | --- | --- | --- |
+| Storefront | Catalog with sets, product pages, guest cart, register and login, simulated checkout, order history | Wishlist and review screens, include/exclude filters | Real payments, real shipping |
+| Accounts | Customers, three demo accounts, one admin created by hand, Row Level Security on customer data | Staff hierarchy, invitation links, MFA, admin screens, audit log | Public staff sign-up |
+| Orders | Lifecycle from placed to completed, returns inside the 7-day window | Refund screens, late refunds | Real fulfillment |
+| Tracking | Events in Section 8 for the features that exist, sent to OpenPanel and Supabase | Events for Phase 2 features | Advertising tracking |
+| Data | Simulator with 24 months of data, planted patterns, ground truth, bots and duplicates, assumptions register | Inventory and stockouts | Real customer data |
+| Analytics | Star-schema views and Power BI pages for sales and products, funnel and abandonment, sets and pricing | Forecasting, clustering, promotion uplift analysis | None |
+| Protection | Demo banner, privacy notice, terms, credits, tester consent, secrets hygiene | Identity verification and fraud-review workflows (kept as simulated columns) | None |
+
+**Known limits of version 1:** questions about stockout losses, inventory turnover, and supply cannot be answered; seasonality is adapted from U.S. data; and every result comes from simulated data unless labeled as tester data.
+
+**Sign-off criteria:** the trademark and handle check is done, the open decisions in Section 14 are resolved or deferred on purpose, and the data dictionary and simulator specification have been reviewed.
+
+**Status (Nov 27, 2026):** The scope baseline v1.0 was signed off. The trademark check is partly done and the reviews of the data dictionary and simulator specification are still open (see M0).
+
+**Change log**
+
+- v0.5 (Nov 27, 2026): added this scope baseline, defined the return window and completion rules, moved staff-management features to Phase 2, and set a new build order (simulator, analytics, and dashboards before the storefront).
+- v0.6 (Nov 27, 2026): scope baseline v1.0 signed off. Added the database sizing plan and data tiers (Section 7.3) and the working rules and documentation standards (Section 12). Recorded the Supabase project (Seoul region, 11 MB empty) and the GitHub step in M1. Power BI now loads CSV exports by default, and the live Supabase connection is optional.
+
+## 3. Brand and business context (proposed)
+
+A coherent brand makes the synthetic data read like a real business.
+
+**Name and naming convention (decided):** Maison Vill-Wick is a made-up brand name, written Vill-Wick in text and VILL•WICK in the logo, with MAISON set small. Files, code, database names, and handles use `villwick`, and repositories use a `villwick-` prefix plus the project (for example `villwick-maison`). The Vill-Wick name may be reused for future portfolio projects.
+
+**Positioning:** premium, modern fine jewelry for self-purchase and gifting. Quality materials, simple elegant design, a moderate collection size.
+
+**Catalog structure**
+
+- **Categories:** Rings, Necklaces, Earrings, Bracelets.
+- **Collections** (a separate dimension from categories): Classics (year-round core, renamed from Signature to avoid confusion with the Signature price tier), Bridal, Everyday, and seasonal collections tied to the promotional calendar.
+- **Metals:** 18k yellow gold, 18k white gold, 18k rose gold, sterling silver, platinum.
+- **Primary stones:** diamond, sapphire, emerald, pearl, none.
+- **Size:** about 40 products at launch, growing toward 60 to 100 as imagery allows, each with 1 to 8 variants (ring sizes, chain lengths).
+- **Variant rule:** metal and stone are product attributes. Variants differ by size only.
+
+**Sets (decided):** four matching sets of ring, pendant, and earrings (Celeste, Perle, Rosalie, Etoile) can be bought as a set or piece by piece. Each piece keeps its own price, and a 10% set discount (assumption A13) applies automatically when all three pieces are in the cart. The other 28 products are single pieces. The 40-product draft is in `villwick_catalog_design.xlsx`.
+
+**Pricing strategy**
+
+- **Price tiers:** Entry, Core, Signature. Prices are in PHP. The range for each tier is still open (Section 14).
+- **Cost:** each variant's unit cost is built from metal weight × the metal's price at the time, plus stone and labor costs. Metal prices move month to month, while list prices change only when Maison Vill-Wick reprices (see "Metal prices and repricing" below). Margin therefore rises and falls over time, which makes the margin analysis meaningful.
+- **Discount policy:** promotions are time-boxed and targeted. Bridal items and Signature pieces receive smaller discounts than Everyday items.
+
+**Promotional calendar (decided)**
+
+| Campaign | Timing | Scope |
+| --- | --- | --- |
+| Valentine's Collection | February | Selected categories |
+| Mother's Day Collection | May | Selected categories |
+| Midyear Sale | June | Sitewide or category-targeted |
+| Holiday Collection | November to December | Selected categories |
+
+### Metal prices and repricing (proposed)
+
+Metal prices are simulated, not copied from a data provider (decision, Nov 27, 2026), because the reuse terms of the real series could not be confirmed. The simulated series still gives the synthetic business a believable cost driver, so margin and discount results behave realistically. Calibration ranges are approximate, from news reports as of November 12, 2026 ([Kitco](https://www.kitco.com/news/article/2025-12-12/gold-can-hit-5000-dont-expect-see-another-65-gain-2026), [Fortune](https://fortune.com/article/current-price-of-gold-11-11-2026/), [Trading Economics](https://tradingeconomics.com/commodity/gold?refid=refid)).
+
+- **Year 1 (Nov 2024 to Oct 2025):** gold rose steeply, from roughly $2,500 to $2,800 an ounce (USD) early in 2025 to above $4,000 by late 2025. Silver rose even faster.
+- **Year 2 (Nov 2025 to Oct 2026):** gold held a high plateau near $4,000 an ounce, about level with a year earlier.
+- **What this means for the simulator:** a strong rise in year 1 and a high, sideways year 2 fits the record. Cheaper retail prices in year 2 do not, because metal costs stayed far above year 1.
+
+Design (proposed):
+
+- Store a monthly `metal_prices` series for gold, silver, and platinum in PHP per gram. Generate the 24-month window as a seeded random walk per metal, calibrated loosely to recent ranges (a strong rise in year 1, then high and sideways in year 2), and convert it at a simulated monthly USD to PHP rate. No external data source is used, so no license applies. Commit the derived monthly series.
+- Maison Vill-Wick reprices on a schedule (for example, quarterly) and passes most of the cost change into list prices with a lag. When metal rises between repricings, margin shrinks.
+- Year 1: costs climb, so list prices rise several times and margin is squeezed between increases. Expect a demand bump before announced increases and a dip after.
+- Year 2: prices hold near the higher level. Promotions are affordable because margin has been rebuilt, but shoppers face prices well above a year earlier, so price sensitivity is higher.
+- Promotions and price changes are scheduled as separate, labeled events so their effects can be told apart.
+
+### Visual identity (proposed)
+
+The palette comes from the brown, pale gold, and glowing gold trio chosen for the brand. The Still Waters screenshot supplied during planning is a useful reference: a dark brown and gold hero, one glowing focal object, a large serif title, and a slim navigation bar.
+
+| Color | Starting hex | Use |
+| --- | --- | --- |
+| Deep brown | #2B1A10 | Page background, header, footer |
+| Pale gold | #E8D6A6 | Borders, secondary text, soft accents |
+| Glowing gold | #F2C14E | Buttons, highlights, hover states; use sparingly |
+| Ivory (neutral) | #F7F1E6 | Main text on brown, light panels |
+
+Gold text on ivory or white is hard to read, so light panels use deep brown text. Check final contrast with a contrast checker. Hex values are starting points to adjust by eye. The "glow" can be a soft radial gradient behind the focal product, not a heavy effect.
+
+Typography (direction settled, free fonts only): a high-contrast Didone or Baskerville-style serif for headlines and product names, paired with a clean sans-serif for body text and interface labels (Jost, Inter, or DM Sans). Didot and the original Bodoni are paid, so use free Google Fonts under the SIL Open Font License: Bodoni Moda (it has an optical-size setting that adjusts the hairlines for small text), Libre Bodoni, Libre Baskerville, or Baskervville. Hairline strokes can still thin out on dark brown, so test small sizes and use a Baskerville-style font for anything small. The final pairing is chosen by testing the hero section at M2. Take the elegance of the reference, not its logo: Maison Vill-Wick gets its own wordmark.
+
+### Voice (proposed)
+
+"Luxury" in copy mostly means restraint: calm, confident, specific, and sensory.
+
+- Short sentences. Name materials precisely (18k rose gold, freshwater pearl) instead of piling on adjectives.
+- No exclamation marks, no all-caps discount shouting, no words like "cheap" or "deal".
+- Promotions read as invitations, not sales. Examples: "The Valentine's Collection. Gifts worth keeping." and "A private offer on the Midyear Edit, until June 30."
+
+### Product imagery (proposed)
+
+"Product imagery approach" means how every product picture is produced and styled so the whole catalog looks like one brand: background, lighting, angles, and how many images each product gets.
+
+| Approach | Strength | Watch out for |
+| --- | --- | --- |
+| AI-generated studio renders | Fast, one consistent look, matches the palette | Jewelry details can look wrong; check the tool's terms for portfolio use |
+| Free-license or stock photos | Realistic | Hard to keep one look; license tracking per image |
+| Illustrated or 3D-rendered | Fully original and consistent | Takes more time and skill |
+
+Decision: use free-license photos from other sites, sourced later in the build (M2 starts with placeholders). Because the brand is fictional, build the catalog around the pictures that can be found, not the reverse, so each product's metal and stone match its photo. Keep an image log (source URL, photographer, license, date) and check each site's license terms before use. Keep the look consistent with one crop and aspect ratio, and place every product on the deep brown backdrop or a shared overlay. Avoid photos that show another brand's logo. The footer still states that Maison Vill-Wick is a fictional brand.
+
+## 4. User roles
+
+| User type | Level | Description | Key permissions |
+| --- | --- | --- | --- |
+| Guest (not signed in) | n/a | A customer before signing in | Browse, search, and add to cart. Cannot check out: must register or log in first |
+| Customer | n/a | Registered shopper | Everything a guest can do, plus checkout, wishlist, order history, saved addresses |
+| Super Admin | 0 | Owner of the store | Everything, including creating and removing admin accounts, changing roles, store settings, and the audit log |
+| Admin | 1 | Store manager | Catalog, inventory, promotions, banners, sets, orders, returns, and all dashboards. Cannot manage roles or settings |
+| Merchandiser | 2 | Catalog and campaign staff | Catalog, inventory, promotions, banners, and sets. No order or customer data |
+| Support | 2 | Order and returns staff | Orders, returns, refunds, and limited customer contact details. No catalog changes |
+| Analyst | 2 | Reporting | Read-only analytics layer and dashboards. No personal data |
+
+There are two kinds of accounts, customers and staff. In version 1 there is one admin account, created by hand; the full staff hierarchy below is a Phase 2 design. A guest is simply a customer who has not signed in. Tester and Simulator are not roles: they are data origins, tagged `data_origin = 'tester'` or `data_origin = 'synthetic'`.
+
+**Staff rules (Phase 2 design)**
+
+- A role can create and manage only roles below its own level. Only a Super Admin creates Admins.
+- Staff accounts are created only through an email invitation link sent by a higher-level account, never through public sign-up. The invitation is sent from server-side code (the service-role key never reaches the browser), the link should be single-use and expire, and the role is stored in server-controlled data, not in profile fields the user can edit. Staff and customer accounts are separate, so a staff member shops with a customer account.
+- Super Admin and Admin accounts require multi-factor authentication.
+- Every staff action that changes data is written to `audit_log`.
+- Permissions are enforced in the database (Row Level Security by role), not only in the interface.
+
+**Demo accounts (decided):** three customer accounts can really sign in so reviewers can try the site. They hold no real data and no special permissions, their credentials are public, and orders they place are tagged or reset regularly. Every other synthetic customer has no login. There is no demo admin account, because staff accounts are invitation-only.
+
+**Security notes (proposed):** use Supabase Row Level Security so customers can only read and write their own carts, wishlists, and orders. Policies match the signed-in user to customers.auth\_user\_id. Power BI loads exported CSV files of the analytics views by default (Section 12). If a live connection is added later, create a dedicated read-only Postgres role for Power BI with access to the analytics schema only.
+
+### Customer data and protection (proposed)
+
+A guest can browse, search, and fill a cart, but checkout always requires an account. When a guest registers or logs in, the guest cart merges into the customer's cart. Registration collects what a real jewelry retailer needs to fulfill orders, handle returns, and limit fraud, and nothing more.
+
+| Data | Why it is collected | Notes |
+| --- | --- | --- |
+| Full name, email, mobile number | Order contact, delivery, account recovery | Email verified before the first order |
+| Shipping, billing, and return addresses | Delivery, payment checks, return pickups | Separate address records |
+| Age confirmation (18 or older) | Capacity to enter a purchase contract | Store the confirmation, not the date of birth |
+| Identity verification status | Fraud control on high-value orders | Status and method only; never ID images or numbers |
+| Consent record | Proof of accepted terms, privacy policy, marketing opt-in | Document version and timestamp |
+| Fraud-review flags | Hold suspicious orders for review | Rule-based (high value, new account, mismatched addresses) |
+
+- Synthetic customers get made-up identities. Real testers are told this is a demo and asked to use made-up details. Government IDs are never requested or stored.
+- Even for a demo, the design follows data minimization, as the Philippine Data Privacy Act of 2012 (RA 10173) expects of a real business.
+- Personal data stays in the `app` schema. The analytics layer and Power BI see `customer_id`, signup month, and region only: no names, emails, phone numbers, or addresses.
+- The store also publishes its own return address and return policy on a policy page, separate from customer addresses.
+
+## 5. Features and priorities
+
+**Must have**
+
+- Product catalog with filtering, sorting, and search
+- Product detail page with variant selection
+- Cart, registration or login, and simulated checkout (shipping step, payment step, confirmation)
+- Core transactional data: products, customers, orders, order items, promotions
+- Event tracking for views, carts, checkout, and purchases
+- Sales and product performance dashboard
+
+**Next**
+
+- Wishlist
+- Returns and refunds
+- Product reviews, shipping information, and return policy pages (needed so the `select_content` events for reviews, shipping information, and the return policy can exist)
+- Device and traffic-source segmentation
+- Cart recovery analysis and customer segmentation
+- Matching sets (Celeste, Perle, Rosalie, Etoile) bought as a set or piece by piece, with an automatic set discount
+- Admin area: role-based screens for catalog, orders, returns, and staff management. Version 1 has one hand-made admin account; the hierarchy and screens are Phase 2.
+
+**Advanced**
+
+- Demand forecasting
+- Customer clustering
+- Promotion uplift and experiment analysis
+
+The schema and event contract are designed now to support all three tiers, even though the advanced tier is built last.
+
+### Storefront layout and experience (proposed)
+
+Guiding rule: one focal point per section, generous whitespace, two typefaces at most, and only the brand colors plus ivory. A calm page reads as luxury and avoids the crowded look.
+
+**Home page, top to bottom**
+
+1. Header: logo, category links, search, wishlist, cart, account.
+2. Hero carousel: 3 to 4 slides (a new collection, the active promotion, a brand story), with arrows, dots, and auto-advance that pauses on hover.
+3. Category tiles: Rings, Necklaces, Earrings, Bracelets.
+4. Promotion banner slot: one wide banner for the active campaign. This is the "ad" space, and it links to a filtered collection.
+5. Featured products row.
+6. Footer: shipping, returns, privacy, contact, and the fictional-brand notice.
+
+**Catalog page:** a left filter sidebar in the style of Pandora (category, collection, metal, stone, price range, size, on promotion, in stock) with collapsible groups, removable active-filter chips, a sort menu, and a spacious product grid. An AO3-style include/exclude toggle per filter (for example, exclude pearls) is a Next-tier enhancement.
+
+**Product page:** image gallery, variant selection, price, materials, add to cart, wishlist, and expandable reviews, shipping, and return policy.
+
+**Tracking tie-in:** every carousel slide and promo banner carries a `banner_id` and `placement`, so impressions and clicks can be measured per campaign (events in Section 8).
+
+## 6. Data architecture
+
+There are two kinds of data:
+
+- **Operational data** is the current state the app needs to function.
+- **Behavioral data** is an append-only history of what users did.
+
+A cart row changes when an item is removed, while `add_to_cart` and `remove_from_cart` events preserve what happened. Abandonment analysis needs both.
+
+| Data | System of record | Notes |
+| --- | --- | --- |
+| Catalog, customers, orders, order items, promotions, returns, inventory | Supabase (`app` schema) | Needs integrity and constraints |
+| Carts, cart items, wishlists, checkout progress | Supabase (`app` schema) | App state that changes over time |
+| Synthetic session and event history | Supabase (`app` schema) | Backdated data loads reliably |
+| Live tester events | OpenPanel, plus a copy in Supabase (dual-write, decided) | Real behavior, with OpenPanel's funnel and session features working as designed |
+| Analytics models | Supabase (`analytics` schema) | Feeds Power BI |
+
+**Why synthetic events are not OpenPanel-only:** OpenPanel's documentation states that events with timestamps older than 15 minutes do not create sessions. A two-year backdated history would therefore not populate its session-based views. A small test import should confirm this before the design relies on it.
+
+**Two datasets, one schema:** synthetic and tester data share the same event contract and table structure, separated by `data_origin`. Every dashboard can filter by it, and simulated results are never presented as real user behavior.
+
+## 7. Database schema
+
+All tables use surrogate primary keys (`uuid` or `bigint`) and `created_at`. Columns below are the essentials. Money columns use `numeric(12,2)`. This is a design spec, not final DDL.
+
+### 7.1 Operational tables (`app` schema)
+
+**customers**: `customer_id` (PK, own uuid), auth\_user\_id (nullable, unique, links to the Supabase Auth login), email, email\_verified\_at, first\_name, last\_name, mobile\_number, age\_confirmed\_at, identity\_verification\_status (unverified, pending, verified), verification\_method, fraud\_risk\_flag, signup\_source, created\_at, `data_origin`
+
+**categories**: `category_id` (PK), name, description
+
+**collections**: `collection_id` (PK), name, description, launch\_date
+
+**products**: `product_id` (PK), name, description, `category_id` (FK), `collection_id` (FK), metal, primary\_stone, price\_tier, is\_active, image\_url, created\_at
+
+**product\_variants**: `variant_id` (PK), `product_id` (FK), sku (unique), size\_label, metal\_weight\_g, stone\_cost, labor\_cost, list\_price, current\_unit\_cost, is\_active. Unit cost is calculated from metal weight × the current metal price, plus stone and labor.
+
+**inventory**: `variant_id` (PK, FK), quantity\_on\_hand, reorder\_level, updated\_at
+
+**promotions**: `promotion_id` (PK), name, campaign\_type (seasonal, sitewide, category, clearance), discount\_type (percent, fixed), discount\_value, start\_date, end\_date, min\_order\_value (nullable)
+
+**promotion\_targets**: `promotion_id` (FK), `category_id` (nullable FK), `product_id` (nullable FK). No rows for a promotion means sitewide.
+
+**carts**: `cart_id` (PK), `customer_id` (nullable FK), `session_id` (FK), status (active, converted, expired), created\_at, updated\_at
+
+**cart\_items**: `cart_item_id` (PK), `cart_id` (FK), `variant_id` (FK), quantity, unit\_price\_at\_add, added\_at, removed\_at (nullable)
+
+**wishlist\_items**: `wishlist_item_id` (PK), `customer_id` (FK), `product_id` (FK), added\_at, removed\_at (nullable)
+
+**checkout\_sessions**: `checkout_id` (PK), `cart_id` (FK), `session_id` (FK), `customer_id` (nullable FK), current\_step (cart\_review, shipping, payment, review), status (in\_progress, completed, abandoned), started\_at, updated\_at, completed\_at
+
+**orders**: `order_id` (PK), `customer_id` (FK), `cart_id` (FK), `checkout_id` (FK), `session_id` (FK), order\_status (placed, paid, shipped, delivered, completed, cancelled, return\_requested, refunded), placed\_at, shipped\_at, delivered\_at, completed\_at (delivered\_at + 7 days when no return is requested; otherwise the resolution time), subtotal\_list, discount\_total, shipping\_fee, tax, order\_total, currency (PHP), payment\_method, `shipping_address_id` (FK), `billing_address_id` (FK), shipping\_region (copied from the address for analytics), fraud\_review\_status
+
+**order\_items**: `order_item_id` (PK), `order_id` (FK), `variant_id` (FK), `product_id` (FK), quantity, **unit\_list\_price, unit\_discount, unit\_net\_price, unit\_cost** (all snapshots at time of sale), `promotion_id` (nullable FK), bundle\_id (nullable FK), bundle\_discount, line\_net\_total
+
+**order\_status\_history**: `order_id` (FK), status, changed\_at
+
+**payments** (simulated): `payment_id` (PK), `order_id` (FK), method, status, amount, paid\_at
+
+**returns**: `return_id` (PK), `order_item_id` (FK), quantity, reason\_code, requested\_at, resolved\_at, refund\_amount, restocked (boolean)
+
+**reviews** (Next tier): `review_id` (PK), `product_id` (FK), `customer_id` (nullable FK), rating, body, created\_at
+
+**Why snapshots matter:** prices, costs, and discounts are copied into `order_items` at sale time. Looking them up from `products` later would rewrite history whenever a price changes, and margin analysis would be wrong.
+
+**customer\_addresses**: `address_id` (PK), `customer_id` (FK), address\_type (shipping, billing, return), recipient\_name, line1, line2, barangay, city, province, region, postal\_code, country, is\_default
+
+**consent\_log**: `consent_id` (PK), `customer_id` (FK), consent\_type (terms, privacy, marketing), document\_version, accepted, recorded\_at
+
+**banners**: `banner_id` (PK), placement (hero\_carousel, promo\_slot), headline, image\_url, link\_target, `promotion_id` (nullable FK), position, start\_date, end\_date
+
+**metal\_prices**: `price_date`, metal (gold, silver, platinum), price\_php\_per\_gram, source\_note. Monthly rows for the 24-month window; PK is price\_date + metal.
+
+**price\_changes**: `price_change_id` (PK), `variant_id` (FK), old\_list\_price, new\_list\_price, effective\_date, reason (metal\_cost, seasonal, correction)
+
+**bundles**: `bundle_id` (PK), name, discount\_pct, is\_active, start\_date, end\_date
+
+**bundle\_items**: `bundle_id` (FK), `product_id` (FK). PK is bundle\_id + product\_id. A set has one ring, one pendant, and one pair of earrings.
+
+**staff\_profiles**: `staff_id` (PK, linked to Supabase Auth user), display\_name, role (super\_admin, admin, merchandiser, support, analyst), role\_level, is\_active, created\_by (FK to staff\_id), mfa\_enabled, created\_at
+
+**audit\_log**: `audit_id` (PK), `staff_id` (FK), action, table\_name, record\_id, before\_value (jsonb), after\_value (jsonb), occurred\_at
+
+**Phase 2 tables:** `audit_log` and `reviews`, plus the extra staff roles. Version 1 creates `staff_profiles` with the single admin role only and does not create `audit_log` or `reviews`.
+
+### 7.2 Behavioral tables (`app` schema)
+
+**sessions**: `session_id` (PK), `anonymous_id`, `customer_id` (nullable), started\_at, ended\_at, device\_type (desktop, tablet, mobile), traffic\_source (direct, organic, social, referral, paid), utm\_campaign, landing\_page, is\_new\_visitor, `data_origin`
+
+**events**: `event_id` (PK), `session_id` (FK), `anonymous_id`, `customer_id` (nullable), event\_name, event\_timestamp, `product_id` (nullable), `variant_id` (nullable), `cart_id` (nullable), `checkout_id` (nullable), `order_id` (nullable), properties (jsonb), `data_origin`
+
+Index on `(event_name, event_timestamp)`, `(session_id)`, and `(product_id)`.
+
+### 7.3 Analytics layer (`analytics` schema)
+
+Built as SQL views or materialized views (a star schema), so Power BI never reads raw app tables.
+
+- **Dimensions:** `dim_date`, `dim_product`, `dim_customer`, `dim_promotion`, `dim_channel` (device and traffic source)
+- **`fact_order_items`:** one row per order line, with net sales, cost, margin, discount, and return flags
+- **`fact_sessions`:** one row per session, with stage flags (viewed\_product, added\_to\_cart, started\_checkout, purchased)
+- **`fact_carts`:** one row per cart, with item count, value, last\_activity\_at, started\_checkout, purchased, abandoned\_24h, recovered
+- **`fact_checkouts`:** one row per checkout, with last step reached and outcome
+- **`fact_wishlist`:** wishlist adds, removals, and whether the product was later purchased
+
+Additions: `dim_metal_price` (monthly), `fact_price_changes`, and `fact_banner_events` (impressions and clicks by placement and promotion). `dim_customer` holds `customer_id`, signup month, region, and segment only, with no personal data.
+
+Sets add `dim_bundle` and a `bundle_id` on `fact_order_items`, so full sets, partial sets, and set completion over several visits can be analyzed.
+
+### Database sizing plan (decided)
+
+The Supabase free tier allows 500 MB per database. The empty `villwick-maison` project measured 11 MB on Nov 27, 2026 (Seoul region, ap-northeast-2). The plan keeps the data under about 400 MB so there is room for mistakes and reloads. The full baseline is roughly estimated at 310 to 450 MB (not yet measured), which is too close, so the data grows in tiers, with a size check before each step.
+
+| Tier | Sessions | Purpose | Gate to the next tier |
+| --- | --- | --- | --- |
+| dev | 5,000 | Build and debug the pipeline. Break things freely. | The pipeline runs end to end. |
+| test | 20,000 | Measure size and check that the planted patterns appear. | Measured size projects to under 400 MB at baseline. |
+| baseline | 100,000 | The final portfolio dataset. | None. |
+
+- **Measure:** load a batch, then run `pg_database_size(current_database())` and `pg_total_relation_size` per table in the SQL editor. Divide by the rows loaded and scale up to the tier.
+- **If the projection is over 400 MB:** lower the session count first, then roll old raw `events` into daily summary tables. A second free project is the last resort because it adds complexity.
+- **Keep it lean:** only the indexes the views need, a small `jsonb` payload on `events`, and no materialized views over `events`.
+- **Backups:** the free tier has no automatic backups. The simulator seed and `ground_truth.json` are the recovery path, and a reload must be one command.
+
+## 8. Event tracking plan
+
+### 8.1 Event contract
+
+Every event carries these fields:
+
+`event_id`, `event_name` (snake\_case), `event_timestamp` (UTC), `session_id`, `anonymous_id`, `customer_id` (null until login), `device_type`, `traffic_source`, `data_origin`
+
+### 8.2 Events
+
+Event and parameter names follow GA4's recommended and automatic events wherever one exists. Custom events are used only when no standard exists, and they follow GA4's naming rules (start with a letter, letters, numbers, and underscores only, 40 characters or fewer, no reserved names). `value` is the sum of price times quantity for the items, excluding shipping and tax, and `currency` is PHP.
+
+| Event | Type | Fired when | Key parameters |
+| --- | --- | --- | --- |
+| `page_view` | GA4 automatic | Any page loads | page\_location, page\_referrer |
+| `view_item_list` | GA4 recommended | A category, collection, set, or search results list is shown | item\_list\_id, item\_list\_name, items |
+| `select_item` | GA4 recommended | A product is clicked from a list | item\_list\_id, item\_list\_name, items |
+| `view_item` | GA4 recommended | A product page loads | currency, value, items |
+| `search` | GA4 recommended | A search is submitted | search\_term |
+| `filter_applied` | Custom | A catalog filter changes | filter\_name, filter\_value |
+| `select_content` | GA4 recommended | Reviews, shipping information, or the return policy is opened | content\_type (product\_reviews, shipping\_information, return\_policy), content\_id |
+| `add_to_wishlist` | GA4 recommended | A product is added to the wishlist | currency, value, items |
+| `remove_from_wishlist` | Custom | A product is removed from the wishlist | items |
+| `add_to_cart` | GA4 recommended | An item is added to the cart | currency, value, items |
+| `remove_from_cart` | GA4 recommended | An item is removed from the cart | currency, value, items |
+| `view_cart` | GA4 recommended | The cart page opens | currency, value, items |
+| `view_promotion` | GA4 recommended | A carousel slide or promo banner is shown | promotion\_id, promotion\_name, creative\_name, creative\_slot |
+| `select_promotion` | GA4 recommended | A banner or slide is clicked | promotion\_id, promotion\_name, creative\_name, creative\_slot |
+| `checkout_intent` | Custom | Someone clicks Checkout in the cart | cart\_id, cart\_value, is\_guest |
+| `signin_prompted` | Custom | A guest is sent to register or log in | cart\_id, cart\_value |
+| `sign_up` | GA4 recommended | An account is created | method |
+| `login` | GA4 recommended | A customer logs in | method |
+| `begin_checkout` | GA4 recommended | Checkout begins (signed in) | currency, value, coupon, items |
+| `add_shipping_info` | GA4 recommended | The shipping step is submitted | currency, value, shipping\_tier, coupon, items |
+| `add_payment_info` | GA4 recommended | The payment step is submitted. Failed attempts are recorded in payments | currency, value, payment\_type, coupon, items |
+| `purchase` | GA4 recommended | An order is confirmed | transaction\_id (the order ID), currency, value, tax, shipping, coupon, items |
+| `refund` | GA4 recommended | A refund is issued (recorded server-side) | transaction\_id, currency, value, items |
+
+**Derived, not tracked:** product revisits (repeat `view_item` for the same product), abandoned cart, abandoned checkout, and cart recovery. These are computed in the analytics layer, so definitions can change without re-instrumenting.
+
+**Sets:** product and cart events carry an optional `bundle_id` when a piece is viewed or added from a set. Set completion (all three pieces in the cart or bought) is derived in the analytics layer.
+
+### 8.3 Funnel stage mapping
+
+View item (`view_item`) → Add to cart (`add_to_cart`) → Begin checkout (`begin_checkout`) → Purchase (`purchase`)
+
+Checkout sub-steps for drop-off analysis: `add_shipping_info`, `add_payment_info`.
+
+Because guests cannot check out, two more events sit between add-to-cart and checkout: `checkout_intent` (someone clicks Checkout) and `signin_prompted` (a guest is sent to register or log in). The share of guests who stop at that prompt is reported on its own, separate from cart abandonment and checkout abandonment.
+
+### 8.4 Identity and session rules
+
+- **anonymous\_id:** persistent per browser, created on first visit.
+- **Identity stitching:** on signup or login, link `anonymous_id` to `customer_id`, so pre-login behavior attaches to the customer.
+- **Session:** a new session begins after 30 minutes of inactivity (proposed). The simulator and the storefront must use the same rule.
+- **Unit of analysis for the funnel:** the session. Product-level views are a separate analysis.
+- **Required join keys:** `order_id` on `purchase` (as `transaction_id`) and `cart_id` on all cart and checkout events. Without them, behavior cannot be tied to revenue.
+
+## 9. Metric definitions (updated after review)
+
+| Metric | Definition | Notes |
+| --- | --- | --- |
+| Net product sales | List price minus discounts on items in completed orders, excluding refunded items. Dated by delivery date | Excludes shipping and tax |
+| Shipping revenue | Shipping fees on completed orders, dated by delivery date | Tracked as its own line |
+| Tax collected | Tax charged on completed orders, dated by delivery date | Tracked as its own line. Kept out of revenue and AOV (proposed), since tax is collected for the government |
+| Booked sales | Order totals by order date, before delivery and returns | For demand and funnel analysis only |
+| Orders | Orders in completed status | Delivered, then 7 days with no return. Orders inside the window are pending |
+| AOV | Net product sales ÷ completed orders | Also report AOV including shipping |
+| Gross margin | Net product sales minus cost of goods sold | Cost uses the unit cost snapshot at sale. Report amount and percentage. Restocked returns reverse COGS |
+| Return rate | Items refunded ÷ items delivered, by delivery date | Report by category and product |
+| Conversion rate | Purchasing sessions ÷ eligible sessions | Eligible = non-bot sessions with at least one `view_item` event |
+| Cart abandonment rate | Eligible carts with no `begin_checkout` within 24 hours of last cart activity ÷ eligible carts | Only carts older than the window are evaluated. Test longer windows |
+| Checkout abandonment rate | Checkouts started without a purchase ÷ checkouts started | Report last step reached |
+| Sign-in prompt drop-off | Guest sessions with `signin_prompted` and no `sign_up` or `login` afterward ÷ guest sessions with `signin_prompted` | New, from the guest checkout rule |
+| Cart recovery rate | Abandoned carts that later result in a purchase within the recovery window ÷ abandoned carts | Recovery window: 7 days to start |
+| Repeat purchase rate | Customers with more than one completed order ÷ customers with at least one | Depends on the observation window. Add a cohort view |
+| Wishlist-to-purchase rate | Wishlisted products purchased by the same customer within a window ÷ wishlisted products | Choose the window |
+
+**Naming rule:** "cart abandonment" and "checkout abandonment" are always reported separately. The common industry figure lumps them together, so the unqualified term is never used.
+
+### Order lifecycle and dating (decided)
+
+An order moves through placed, paid, shipped, delivered, and completed. It is **completed** once the customer has received it and 7 days pass with no return request.
+
+- Revenue, refunds, and returns are dated by the delivery date, not the order date. A refund reduces the period in which the item was delivered.
+- Revenue counts only when an order completes. Deliveries from the last 7 days are marked pending on dashboards (proposed).
+- Shipping revenue and tax collected follow the same dating.
+- The simulator gives each order realistic shipping and delivery delays, so some orders are placed in one month and delivered in the next.
+
+**Return window and completion (decided)**
+
+- The return window is exactly 7 × 24 hours, from `delivered_at` to `delivered_at + 7 days`. Times are stored in UTC, and a day always means 24 hours.
+- A return request made before the window closes moves the order to `return_requested` and pauses completion.
+- If no request exists when the window closes, the order becomes `completed` at that moment (`completed_at = delivered_at + 7 days`).
+- When a request is resolved, a fully approved return makes the order `refunded`. A partly approved or rejected return makes the order `completed`, with `completed_at` set to the resolution time. Refund amounts attach to the returned items.
+- Requests after the window closes are not accepted in version 1.
+- An order counts toward revenue only when it is `completed`, and refunded amounts reduce the period of the original delivery date.
+
+## 10. Analytical questions
+
+**A. Sales performance**
+
+- How do revenue, orders, and AOV trend over time?
+- Is there recurring seasonality across the two-year history, and how much is explained by promotions vs. the underlying calendar?
+- Which categories, metals, and price tiers drive revenue vs. volume vs. margin?
+- How are discounts associated with units sold and with margin?
+
+**B. Product performance**
+
+- Which products have high views but low purchases?
+- Which are wishlisted often but rarely bought, and what behavior do those shoppers show (reviews, shipping info, return policy, revisits)?
+- Which products and categories have the highest return rates?
+
+**C. Conversion funnel**
+
+- Where is the largest drop-off, and how does it vary by device, traffic source, and new vs. returning visitors?
+
+**D. Cart and checkout abandonment**
+
+- What are cart abandonment and checkout abandonment by category, cart value, and device?
+- At which checkout step do shoppers leave?
+- What share of abandoned carts is recovered, and how quickly?
+
+**E. Customers**
+
+- What is the repeat purchase rate, and how do gift buyers differ from self-purchasers?
+
+**F. Pricing and metal costs**
+
+- How did rising metal costs in year 1 change margin between repricings?
+- What happened to units sold just before and after list-price increases?
+- Did year 2 promotions recover volume without eroding margin, given higher base prices?
+
+**G. Sign-in requirement**
+
+- What share of guest sessions stop at the sign-in prompt, and does it vary by device or cart value?
+
+**H. Sets**
+
+- What share of buyers purchase a full set, and what share buy one or two pieces from it?
+- Does the set discount raise order value enough to cover the lost margin?
+- Do shoppers complete a set over several visits, and how long does it take?
+- Do set discounts take sales away from the same pieces sold singly?
+
+**Analytical discipline**
+
+- Seasonality and promotion results are described as **associations** unless a controlled comparison supports more.
+- Wishlist and abandonment behavior is described as observed patterns. Possible explanations are listed as hypotheses to investigate.
+- Discount analysis compares incremental units against margin lost, checks for post-promotion dips (pull-forward), and notes that discounts are often applied to slower sellers.
+
+## 11. Simulation plan
+
+The goal is data with a believable business story that analysis can discover.
+
+**Scope (proposed)**
+
+- 24 months of history ending at the last full month before generation.
+- Start with about 100,000 sessions, a few thousand customers, and a few thousand orders. Scale up or down after the Supabase size limit is checked.
+- Tag everything `data_origin = 'synthetic'`. Collect real tester interactions later as a separate dataset.
+
+**Target funnel ranges (proposed, tunable):** about 55% of sessions view a product; 8 to 12% of those add to cart; roughly half of carts reach checkout; roughly half to 60% of checkouts complete. That produces an overall session conversion in the low single digits, with jewelry at the lower end.
+
+**Seeded patterns (documented in a ground-truth file, kept out of the analysis until findings are written)**
+
+- Seasonal demand peaks around the four campaigns, plus year-end gifting.
+- Mobile converts lower than desktop.
+- Rings: high views and high abandonment at the shipping step.
+- Some products are heavily wishlisted with low purchase rates.
+- Higher return rate for rings (sizing).
+- Discounts lift units but reduce margin, with a post-promotion dip for some categories.
+- Low repeat purchase rate, higher among gift-heavy segments.
+- Some shoppers buy a full set at once, while others complete a set over several visits.
+
+**Experimental design built into the calendar**
+
+- Vary promotions between years (for example, the Midyear Sale runs in year 1 but not year 2).
+- Apply some promotions to selected categories only, so other categories act as comparison.
+- Keep promo-free baseline periods.
+
+This lets the analysis test whether its method recovers a known effect, while the README states plainly that the patterns were seeded.
+
+**Metal prices and sign-in wall:** the simulator reads the monthly metal price series from Section 3, derives unit costs, and applies the repricing schedule. A share of guest sessions stop at the sign-in prompt, more often on mobile. Promotions and price changes are logged separately in the ground-truth file.
+
+### Reference data and license policy (decided)
+
+Maison Vill-Wick's data is generated by the simulator. Outside data only informs it, and only from clearly permissive sources, so there are no license gray areas.
+
+- Allowed: CC0, public-domain, CC BY, Apache 2.0, and MIT sources, with credit in the README.
+- Not used, even privately: datasets under non-commercial or share-alike terms (for example, Olist), and any dataset whose license cannot be confirmed.
+- Raw rows from outside datasets are never committed to the repository. Only derived parameters (ratios and monthly shapes) are used.
+- A reference log in the repository records each source, its license, the date checked, and what was borrowed.
+
+| Source | License | Used for |
+| --- | --- | --- |
+| UCI Online Retail and Online Retail II | CC BY 4.0 | Repeat-purchase timing and order-size spread. A UK gift-ware retailer with many wholesale customers, so not for jewelry prices |
+| U.S. Census Bureau Monthly Retail Trade, jewelry stores (NAICS 44831) | U.S. government statistics; confirm terms on census.gov | Monthly seasonality shape for jewelry retail, adjusted for the Philippine calendar |
+| Shopify product CSV and GA4 event documentation | Published documentation | Column and event naming conventions only |
+| theLook eCommerce (synthetic), optional | Confirm on its listing before use | Schema ideas only |
+
+Funnel and conversion rates stay as stated assumptions (see the targets above) and are tested for sensitivity, because no clearly licensed jewelry funnel data has been confirmed.
+
+## 12. Technology stack
+
+| Layer | Choice | Status |
+| --- | --- | --- |
+| Frontend | JavaScript with React, Vite (dev server and build tool), and Tailwind CSS | decided |
+| Backend and database | Supabase (Postgres, Auth, Row Level Security, Storage for images) | decided |
+| Event tracking | OpenPanel SDK, wrapped in one `track()` function used everywhere | decided (OpenPanel and dual-write) |
+| Simulator | Python (pandas, NumPy, Faker), loading into Supabase | proposed |
+| Analytics models | SQL views or materialized views in an `analytics` schema; dbt optional | proposed |
+| BI | Power BI Desktop loading CSV exports of the analytics views (a live read-only connection to Supabase is optional) | decided |
+| Notebooks | Jupyter, for forecasting, clustering, and uplift analysis | proposed |
+| Hosting | Cloudflare, Vercel, Netlify, or Render for the frontend (compare at M2; all deploy from GitHub) | proposed |
+| Editor, version control, and docs | VS Code, Git and GitHub, README, data dictionary, metric definitions doc | proposed |
+
+**Early technical checks**
+
+- Decision (Nov 27, 2026): Power BI loads CSV exports of the analytics views. A live connection through the Supabase session pooler was tried, and it failed with "the remote certificate is invalid" because Windows does not trust the Supabase root certificate. Installing that certificate was declined for now, so the live connection is optional and can be revisited at M6.
+- Run a small backdated import into OpenPanel to confirm how session and funnel features behave.
+- Measure database size with a sample load, following the sizing plan in Section 7.3. The empty project measured 11 MB.
+
+### Working rules and documentation standards (decided)
+
+These come from the references listed in the project instructions. The main README or guide of each was read. The GitHub topic page on Claude Code best practices could not be opened directly, so that source is covered only through the awesome-claude-code list.
+
+- **Align before building.** Settle the design in conversation first, with options and trade-offs, and confirm it before implementation (matches the planning-first rule and the checkpoint approach in VibeWise and the grilling sessions in Matt Pocock's skills).
+- **One shared vocabulary.** The data dictionary and the naming rule are the glossary. Use the same names in docs, code and dashboards.
+- **Keep docs in step with behavior.** When a rule changes, update the blueprint, dictionary and simulator specification in the same sitting and log it in the change log.
+- **Keep `CLAUDE.md` short.** In the repository, it holds only what Claude would get wrong without it (naming rule, build order, never-commit list) and links to longer docs.
+- **Write docs for the reader.** Follow the GitHub Docs best practices: name the audience and purpose, give one or two core tasks per page, lead with the conclusion, use descriptive headings, plain words, active voice, short sentences and paragraphs, lists and tables for scanning, code blocks for commands, and bold on under 10% of the text. Write so the text translates and reads well with a screen reader.
+- **Page shape for guides.** What it is, when to use it, common questions, and how to tell it is working.
+- **Modern web platform for the storefront (M2).** Prefer native browser features (dialog, container queries, view transitions) with light fallbacks over heavy libraries, with performance and accessibility checked as in Google Chrome's Modern Web Guidance.
+- **Project skills, if any are added,** follow the Agent Skills layout in Anthropic's skills repository (a folder with a `SKILL.md`).
+
+## 13. Positioning
+
+Maison Vill-Wick is presented as one analytics-led project, not as separate tracks for different jobs. The README opens with the business problem, the data model, and the findings. How it was built (stack choices, event pipeline, storefront) follows as supporting evidence.
+
+Breadth shows through the depth of the work itself: a clean data model, a working pipeline, and a storefront that produces the data. Tailoring for a specific application happens in the resume, cover letter, and portfolio intro, not in the repository.
+
+## 14. Open decisions
+
+**Settled in review**
+
+- Currency is PHP. Price tiers: Entry ₱5,000 to 20,000; Core ₱20,000 to 80,000; Signature ₱80,000 and up.
+- Tester events are written to both OpenPanel and Supabase. Event names follow GA4's standard names, and custom events follow GA4's naming rules.
+- An order is completed once the customer has received it and 7 days pass without a return. Revenue and refunds are dated by delivery date, and count once the window passes. Shipping and tax are tracked, with tax excluded from revenue and AOV.
+- No refunds after the 7-day window in version 1.
+- Guests cannot check out. Registration collects the data in Section 4. Version 1 has one hand-made admin account; the staff hierarchy is Phase 2.
+- Metal prices: simulated monthly series (seeded random walk) converted at a simulated monthly USD/PHP rate. Maison Vill-Wick reprices quarterly.
+- Brand colors are deep brown, pale gold, and glowing gold. Typography uses free fonts only (Google Fonts): a Didone or Baskerville-style serif with a clean sans-serif.
+- Product images come from free-license sources, sourced last.
+- Frontend is React with Vite and Tailwind. Plain SQL views for the analytics layer, kept as files in the repository.
+- Simulation baseline is about 100,000 sessions. Reference data comes only from clearly permissive licenses (CC0, CC BY, public domain), credited in the README.
+- Power BI delivery: the `.pbix` file, screenshots, and a short walkthrough video, plus a published report only if the account allows it.
+- Two account types: customers (a guest is a customer who has not signed in) and staff, with a role hierarchy: Super Admin, Admin, then Merchandiser, Support, and Analyst. Customers have their own ID, and only accounts that can sign in (real testers and three demo accounts) link to a login.
+
+**Still open**
+
+1. Hosting: Cloudflare, Vercel, Netlify, or Render, compared at M2.
+2. Final font pairing, tested on the hero section at M2.
+3. Image sources and the catalog built around them, done last in M2.
+4. Supabase free-tier size limit, which the sizing plan in Section 7.3 covers. The baseline stays at 100,000 sessions until the test tier is measured.
+5. Resolved Nov 27, 2026: metal prices and the USD/PHP rate are simulated, since the reuse terms of the World Bank Pink Sheet could not be confirmed. Remaining in M1: the calibration ranges and random-walk parameters.
+6. Brand name: Maison Vill-Wick is chosen (written Vill-Wick, wordmark VILL•WICK, files and code use villwick). Run the trademark search and check repository and handle availability before M2.
+7. Session traffic\_source values (direct, organic, social, referral, paid) are a simplification. Check GA4's default channel groupings and align them if wanted. Deferred.
+
+## 15. Milestones
+
+Each milestone is done when all its boxes are ticked. Build order (updated): M0 and M1, then M4 (simulator), M5 (analytics), and M6 (dashboards), then M2 (storefront) and M3 (live tracking), then M7 to M9. M7 holds Phase 2 items and happens only if time allows. Milestone numbers are identifiers and do not change.
+
+- [ ] **M0 Blueprint sign-off**
+  - [x] Resolve the open decisions in Section 14, or defer them on purpose
+  - [x] Sign off the scope baseline v1.0 (Section 2), done Nov 27, 2026
+  - [ ] Review the rest of the blueprint, the data dictionary, and the simulator specification
+  - [ ] Run the Vill-Wick trademark search and check repository and handle availability. A web search found no conflicts on Nov 27, 2026. The trademark registries, domains, and handles still need a manual check.
+- [ ] **M1 Data foundation**
+  - [x] Create the Supabase project (done Nov 27, 2026: `villwick-maison`, Seoul region, 11 MB empty)
+  - [ ] Add the `app` and `analytics` schemas
+  - [ ] Write the schema DDL for the version 1 tables in Section 7 (Phase 2 tables are skipped)
+  - [ ] Seed the Maison Vill-Wick catalog (with placeholder images), categories, collections, sets, promotions, and metal prices
+  - [ ] Set up Row Level Security for customers and the single admin account, and test them (a read-only Power BI role is optional)
+  - [ ] Create the GitHub repository (README, folders, issue board, and a .gitignore that blocks secrets)
+  - [ ] Add a short `CLAUDE.md` and the documentation conventions from Section 12
+- [ ] **M2 Storefront MVP**
+  - [ ] Brand setup: palette, typography, wordmark; free-license images with a source log come last
+  - [ ] Home page: header, hero carousel, category tiles, promo banner slot
+  - [ ] Catalog page with side filters, sort, and search
+  - [ ] Product detail page with variant selection
+  - [ ] Cart that works for guests and merges on login
+  - [ ] Registration and login, with guests blocked from checkout
+  - [ ] Simulated checkout with no real card fields: shipping, payment, confirmation
+  - [ ] Add the demo banner, privacy notice, terms, and credits pages, then deploy (compare Cloudflare, Vercel, Netlify, and Render)
+- [ ] **M3 Tracking**
+  - [ ] Build the `track()` wrapper that writes to OpenPanel and Supabase
+  - [ ] Emit every must-have event with the full contract
+  - [ ] Verify events in both systems with test sessions
+  - [ ] Run a small backdated import into OpenPanel and note what happens
+- [ ] **M4 Simulator and historical load**
+  - [ ] Load monthly metal prices and the repricing schedule
+  - [ ] Generate customers, sessions, events, orders, deliveries, and returns (with noise, overlapping effects, decoys, and bots and duplicates)
+  - [ ] Run the dev tier, then the test tier, and check the database size against the sizing plan (Section 7.3) before the baseline tier
+  - [ ] Validate funnel ranges and seeded patterns, then write the ground-truth file
+- [ ] **M5 Analytics layer**
+  - [ ] Build the dimension and fact views
+  - [ ] Confirm each metric reproduces known simulator values
+  - [ ] Add basic data tests (no orphan keys, no negative prices, valid status order)
+- [ ] **M6 Must-have dashboards**
+  - [ ] Export the analytics views as CSV and load them into Power BI (a live Supabase connection is optional)
+  - [ ] Sales and product performance pages
+  - [ ] Funnel and abandonment pages, including the sign-in prompt
+- [ ] **M7 Next tier**
+  - [ ] Wishlist, returns, reviews, and the admin area (staff hierarchy, invitations, MFA, audit log)
+  - [ ] Device and traffic segmentation, cart recovery, customer segments, and light inventory with stockouts
+- [ ] **M8 Advanced tier**
+  - [ ] Demand forecasting
+  - [ ] Customer clustering
+  - [ ] Promotion and price-change effect analysis
+- [ ] **M9 Packaging**
+  - [ ] README that leads with the business problem and findings
+  - [ ] Case-study write-up
+  - [ ] Dashboard screenshots and demo video
+  - [ ] Data dictionary, metric definitions, assumptions register, and reference log
+
+M2 and M4 can overlap, and the simulator can run before the storefront is finished so dashboard design is not blocked.
+
+## 16. Risks
+
+- **Scope creep:** mitigated by the tiered priorities and milestone definitions of done.
+- **Circular analysis:** simulated data confirms what was seeded. Mitigated by documenting the ground truth and adding real tester data.
+- **Seasonality is confounded with promotions:** mitigated by deliberate promotion variation in the calendar.
+- **Two systems, one story:** OpenPanel and Supabase must share keys. Mitigated by the event contract and dual-write.
+- **Free-tier limits:** database size and connection constraints. Mitigated by early tests and tuned volumes.
+
+* **Personal data from testers:** mitigated by asking for made-up details and never collecting ID documents.
+* **Data source terms:** mitigated by using only clearly permissive sources (Section 11) and keeping a reference log.
+
+## 17. Assumptions register (proposed)
+
+Every simulator number that is an assumption rather than a measurement is listed here with an ID. Each report names the assumptions it depends on, and key findings are retested across the ranges below (sensitivity analysis). Ranges are proposed starting points.
+
+| ID | Assumption | Starting value | Range to test | Basis |
+| --- | --- | --- | --- | --- |
+| A1 | Sessions that view at least one product | 55% | 45% to 65% | Assumption |
+| A2 | Product-viewing sessions that add to cart | 8% to 12% | 4% to 15% | Assumption |
+| A3 | Carts that reach checkout | About 50% | 35% to 60% | Assumption |
+| A4 | Checkouts that complete | 50% to 60% | 40% to 70% | Assumption |
+| A5 | Guest sessions that stop at the sign-in prompt | Set in M4 | Several levels, higher on mobile | Assumption |
+| A6 | Monthly demand shape (seasonality) | U.S. jewelry-store monthly sales shape, adjusted for the Philippine calendar | ±20% around each month's multiplier | Public statistics, adapted from a U.S. shape (see the simulator specification for limits) |
+| A7 | Metal price path | Real monthly series converted to PHP | Observed, not varied | Public data, source chosen in M1 |
+| A8 | Repricing pass-through | Most of the cost change, quarterly | 70% to 100% | Assumption |
+| A9 | Promotion uplift and post-promotion dip | Set in M4, recorded in the ground-truth file | Several levels | Assumption (planted) |
+| A10 | Return rate, higher for rings | Set in M4 | Several levels | Assumption (planted) |
+| A11 | Repeat purchase rate | Low, with timing shaped by UCI Online Retail | Several levels | Assumption plus CC BY data |
+| A12 | Shipping and delivery delays | Set in M4 | Several levels | Assumption |
+| A13 | Set discount for matching sets | 10% | 5% to 15% | Assumption |
+| A14 | Share of orders that include a full set | Set in M4 | Several levels | Assumption (planted) |
+
+- Every dashboard and write-up carries a "Simulated data" label.
+- A finding is called robust only if it holds across the tested ranges.
+- Changes to an assumption are logged with the ID, old and new values, date, and reason.
+
+## 18. Safeguards and disclosures (proposed)
+
+This is practical risk reduction for a fictional demo store, not legal advice. Anything beyond a portfolio, such as selling real products, needs proper legal advice.
+
+| Risk | Safeguard |
+| --- | --- |
+| Maison Vill-Wick is mistaken for a real store, or flagged as phishing because a fake store asks for logins | "Demo store" banner on every page and in the footer: Maison Vill-Wick is a fictional brand, and nothing is sold or shipped. Checkout is simulated and never asks for real card numbers. Testers are told not to reuse real passwords. Ask search engines not to index the demo (noindex) |
+| Brand name could overlap an existing business | Search trademark databases (for example WIPO's Global Brand Database and the Philippine IPO's search) before using the name publicly for a domain, repository, or logo. Keep the "fictional demo" label visible. Aurelia was dropped after other jewelry businesses turned up using it. Check Vill-Wick the same way, plus repository and social handles, before M2 |
+| Personal data from testers | Short privacy notice and a consent checkbox before sign-up, recorded in `consent_log`. Ask for made-up details and collect the minimum. Never request government IDs or real card data. Delete tester data after a stated retention period (proposed: 6 months) and give a contact for deletion requests |
+| Leaked credentials or abused sign-ups | Never commit secrets: `.env` files go in `.gitignore`. Only the Supabase public key is used in the browser, and the service-role key never leaves a trusted machine or server. Row Level Security on every table. Turn on GitHub secret scanning, and rotate any key that leaks. Use email verification and rate limits, plus a bot challenge on the public tester version (for example, Cloudflare Turnstile) |
+| Dataset, image, and font licenses | Permissive-only policy (Section 11). Credit sources in the README, keep the reference log and image log, and keep a copy of each license text |
+| Misleading claims about results | Label everything as simulated, keep the assumptions register, avoid causal language, and describe the author's own contribution accurately on a resume and in interviews |
+| Other brands' material | No real brand logos, product photos, or copied product text. Take inspiration, not trade dress, and use an original wordmark |
+| Third-party service terms | Read the free-tier terms of Supabase, OpenPanel, and the host for demo and tester use |
+| Fraud features look real | Fraud flags and identity verification status are demo features. No real identity checks or payment processing exist |
+
+**Pages the site includes:** demo notice, privacy notice, short terms of use (demonstration only, no warranty), a contact for deletion and takedown requests, and a credits page listing sources and licenses.

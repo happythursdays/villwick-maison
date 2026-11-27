@@ -41,6 +41,13 @@ Work follows milestones M0 to M9, tracked as GitHub milestones.
 
 Build order: M0, M1, M4, M5, M6, then M2 and M3, then M7 to M9.
 
+## Documentation
+
+- [Project blueprint](docs/blueprint.md): scope, milestones, decisions and open items. This is the source of truth.
+- [Data dictionary](docs/data-dictionary.md): every table, column, event and analytics view.
+
+More documents are added to `docs/` as they are finished.
+
 ## Credits and license
 
 Code is released under the MIT license (see [LICENSE](LICENSE)). Outside
