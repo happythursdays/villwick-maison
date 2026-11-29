@@ -195,11 +195,14 @@ def test_addresses_and_regions(built):
     assert len(by_id) == len(r.addresses)
     for o in r.orders:
         ship, bill = by_id[o.shipping_address_id], by_id[o.billing_address_id]
-        assert ship.address_type == "shipping" and bill.address_type == "billing"
+        assert ship.address_type == "shipping" and bill.address_type in {"shipping", "billing"}
         assert ship.customer_id == bill.customer_id == o.customer_id
         assert o.shipping_region == ship.region
-    per_customer = Counter(a.customer_id for a in r.addresses)
-    assert set(per_customer.values()) == {2}
+    # Every customer gave a shipping address at registration; about half also saved a billing address.
+    shipping = Counter(a.customer_id for a in r.addresses if a.address_type == "shipping")
+    assert set(shipping) == {c.customer_id for c in state.customers} and set(shipping.values()) == {1}
+    billing = sum(a.address_type == "billing" for a in r.addresses) / len(state.customers)
+    assert billing == pytest.approx(0.5, abs=0.05)
     ncr = np.mean([o.shipping_region == "NCR" for o in r.orders])
     assert ncr == pytest.approx(0.35, abs=0.05)
 

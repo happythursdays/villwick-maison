@@ -141,6 +141,18 @@ def simulate_checkout(cfg: dict, journey: Journey, visitor: Visitor, state: Chec
 
     if journey.cart_id is None:
         journey.outcome = "browse_only"
+        viewed = any(e.event_name == "view_item" for e in journey.events)
+        if (known is None and signed_in is None and viewed
+                and rng.random() < c["register_without_cart_prob"]):
+            # Someone creates an account from the header link without a cart.
+            clock = _Clock(journey.t_end, cfg, rng, resume=True)
+            when = clock.tick()
+            customer = _make_customer(cfg, state, journey, session.visitor_index, when, rng)
+            journey.customer_id = customer.customer_id
+            journey.events.append(EventRecord(session.session_id, session.anonymous_id, "sign_up", when,
+                                              customer_id=customer.customer_id, properties={"method": "email"}))
+            journey.t_end = when
+            journey.outcome = "registered_only"
         return
     if not journey.has_items or rng.random() >= f["A3_cart_to_checkout_intent"]:
         journey.outcome = "cart_only"

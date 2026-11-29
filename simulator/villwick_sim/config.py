@@ -119,7 +119,7 @@ def validate(cfg: dict) -> None:
     # Sign-in and checkout
     c = cfg["checkout"]
     _check_mix("checkout.verification_status_mix", c["verification_status_mix"])
-    for name in ("known_customer_signed_in_share", "login_stop_prob", "email_verified_share"):
+    for name in ("known_customer_signed_in_share", "login_stop_prob", "email_verified_share", "register_without_cart_prob"):
         _check_share(f"checkout.{name}", c[name])
 
     # Order rules
@@ -127,7 +127,7 @@ def validate(cfg: dict) -> None:
     _check_mix("orders.fraud.review_outcome", o["fraud"]["review_outcome"])
     for name, mix in o["return_reason_mix"].items():
         _check_mix(f"orders.return_reason_mix.{name}", mix)
-    for name in ("payment_retry_success", "billing_differs_share", "return_approval_rate", "return_restock_share"):
+    for name in ("payment_retry_success", "separate_billing_share", "billing_differs_share", "return_approval_rate", "return_restock_share"):
         _check_share(f"orders.{name}", o[name])
 
     # Returning-visitor weights

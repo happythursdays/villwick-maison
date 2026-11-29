@@ -244,6 +244,22 @@ def place_orders(cfg: dict, catalog: Catalog, promotions: list[Promotion], journ
     customers = {c.customer_id: c for c in state.customers}
     addresses: dict[object, tuple[Address, Address]] = {}
 
+    # Registration collects a shipping address from every customer. Some also save a separate
+    # billing address (a small share in another region); the rest bill to the shipping address.
+    for customer in state.customers:
+        region = _choice(rng, cfg["visitors"]["A22_region_mix"])
+        ship = _make_address(cfg, state, customer, "shipping", region, address_ids, customer.created_at, rng)
+        result.addresses.append(ship)
+        bill = ship
+        if rng.random() < o["separate_billing_share"]:
+            bill_region = region
+            if rng.random() < o["billing_differs_share"]:
+                others = [r for r in REGION_PLACES if r != region]
+                bill_region = others[int(rng.integers(len(others)))]
+            bill = _make_address(cfg, state, customer, "billing", bill_region, address_ids, customer.created_at, rng)
+            result.addresses.append(bill)
+        addresses[customer.customer_id] = (ship, bill)
+
     for journey in journeys:
         if journey.outcome != "ready_to_order":
             continue
@@ -251,18 +267,6 @@ def place_orders(cfg: dict, catalog: Catalog, promotions: list[Promotion], journ
         customer = customers[journey.customer_id]
         placed_at = journey.t_end + timedelta(seconds=int(rng.integers(2, 16)))
 
-        # Address (one shipping and one billing address per customer, made at the first order).
-        if customer.customer_id not in addresses:
-            region = _choice(rng, cfg["visitors"]["A22_region_mix"])
-            ship = _make_address(cfg, state, customer, "shipping", region, address_ids, placed_at, rng)
-            bill_region = region
-            if rng.random() < o["billing_differs_share"]:
-                others = [r for r in REGION_PLACES if r != region]
-                bill_region = others[int(rng.integers(len(others)))]
-            bill = _make_address(cfg, state, customer, "billing", bill_region, address_ids, placed_at, rng)
-            ship_bill = (ship, bill)
-            addresses[customer.customer_id] = ship_bill
-            result.addresses.extend(ship_bill)
         ship, bill = addresses[customer.customer_id]
 
         # Prices and totals (using a provisional id; the order id is fixed once payment succeeds).

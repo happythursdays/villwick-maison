@@ -26,7 +26,7 @@ volume:
 # --- Funnel (A1 to A5) -------------------------------------------------------
 funnel:
   A1_product_view_share: 0.55            # range 0.45 to 0.65
-  A2_add_to_cart_share: 0.10             # range 0.04 to 0.15 (start 0.08 to 0.12)
+  A2_add_to_cart_share: 0.045            # range 0.04 to 0.15; set so total carts land near the data dictionary estimate (5,500 at baseline)
   A3_cart_to_checkout_intent: 0.70       # carts reaching checkout_intent
   A3_begin_checkout_overall: 0.50        # carts reaching begin_checkout (customers pass automatically)
   A4_step_pass:                          # checkout completion is the product of these
@@ -192,7 +192,7 @@ behavior:
   tier_popularity: {Entry: 1.6, Core: 1.0, Signature: 0.5}
   popularity_sigma: 0.5                  # log-normal spread of product popularity
   promo_product_boost: 0.8               # extra weight for products in an active promotion
-  second_line_prob: 0.25                 # a second product added to the same cart
+  second_line_prob: 0.45                 # a second product added to the same cart
   quantity: {1: 0.85, 2: 0.12, 3: 0.03}
   remove_line_prob: 0.08
   view_cart_prob: 0.85
@@ -212,6 +212,7 @@ behavior:
 checkout:
   status: proposed
   known_customer_signed_in_share: 0.50   # returning customers whose login is still active
+  register_without_cart_prob: 0.02       # product viewers who create an account without a cart
   login_stop_prob: 0.05                  # returning customers who give up at login (forgot password)
   email_verified_share: 0.90
   verification_status_mix:               # simulated identity check; no real checks exist
@@ -225,7 +226,7 @@ checkout:
 orders:
   A10_return_rate:
     status: planted
-    default: 0.04
+    default: 0.055
     rings: 0.09                          # sizing
   return_window_hours: 168               # exactly 7 x 24 hours from delivered_at
   A11_repeat_purchase_share: 0.12        # buyers who buy again within the window
@@ -247,7 +248,8 @@ orders:
   tax_rate: 0.12                                    # Philippine VAT, added to the net product value
   payment_retry_success: 0.50                       # shoppers who retry after a failed payment
   payment_retry_delay_minutes: {min: 2, max: 30}
-  billing_differs_share: 0.05                       # billing address in another region
+  separate_billing_share: 0.50                      # customers who save a billing address of their own
+  billing_differs_share: 0.10                       # of those, billing address in another region
   return_reason_mix:
     rings: {wrong_size: 0.50, changed_mind: 0.20, defect: 0.10, not_as_described: 0.10, other: 0.10}
     default: {changed_mind: 0.35, defect: 0.25, not_as_described: 0.25, other: 0.15}

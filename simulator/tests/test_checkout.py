@@ -47,10 +47,10 @@ def test_same_seed_gives_same_result(cfg):
 
 def test_every_journey_has_a_known_outcome(result):
     known = {"browse_only", "cart_only", "stopped_at_signin", "abandoned_shipping",
-             "abandoned_payment", "abandoned_review", "ready_to_order"}
+             "abandoned_payment", "abandoned_review", "ready_to_order", "registered_only"}
     assert {j.outcome for j in result[0]} <= known
     for j in result[0]:
-        assert (j.cart_id is None) == (j.outcome == "browse_only")
+        assert (j.cart_id is None) == (j.outcome in {"browse_only", "registered_only"})
 
 
 def test_no_order_events_yet_and_time_order_holds(result):
@@ -104,7 +104,8 @@ def test_guest_events_have_no_customer_until_sign_in(result):
             cut = n.index("sign_up" if "sign_up" in n else "login")
             assert all(e.customer_id is None for e in j.events[:cut]) or j.customer_id is not None
             assert all(e.customer_id == j.customer_id for e in j.events[cut:])
-            assert j.cart_customer_id == j.customer_id
+            if j.cart_id is not None:
+                assert j.cart_customer_id == j.customer_id
 
 
 def test_customers_are_unique_and_consistent_with_sign_up_events(result):

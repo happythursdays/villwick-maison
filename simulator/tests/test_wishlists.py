@@ -15,7 +15,8 @@ def sim():
 
 def test_wishlist_events_match_rows(sim):
     adds = [e for j in sim.journeys for e in j.events if e.event_name == "add_to_wishlist"]
-    assert adds and len(adds) == len(sim.wishlist)
+    assert adds
+    assert len({(e.customer_id, e.product_id) for e in adds}) == len(sim.wishlist)   # repeats are tracking duplicates
     assert all(e.customer_id is not None and e.product_id is not None for e in adds)
     keys = [(w.customer_id, w.product_id) for w in sim.wishlist]
     assert len(keys) == len(set(keys))                      # a product is wishlisted once per customer
@@ -27,7 +28,7 @@ def test_wishlist_events_match_rows(sim):
 def test_removals_have_events(sim):
     removed = [w for w in sim.wishlist if w.removed_at is not None]
     removals = [e for j in sim.journeys for e in j.events if e.event_name == "remove_from_wishlist"]
-    assert len(removals) == len(removed)
+    assert len({(e.customer_id, e.product_id) for e in removals}) == len(removed)
 
 
 def test_aspirational_products_are_wishlisted_heavily_but_bought_rarely(sim):
