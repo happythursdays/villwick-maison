@@ -29,3 +29,6 @@ supabase/.branches/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
+
+# Local notes
+CLAUDE.md

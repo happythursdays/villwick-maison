@@ -139,7 +139,6 @@ Typography (direction settled, free fonts only): a high-contrast Didone or Baske
 
 | Approach | Strength | Watch out for |
 | --- | --- | --- |
-| AI-generated studio renders | Fast, one consistent look, matches the palette | Jewelry details can look wrong; check the tool's terms for portfolio use |
 | Free-license or stock photos | Realistic | Hard to keep one look; license tracking per image |
 | Illustrated or 3D-rendered | Fully original and consistent | Takes more time and skill |
 
@@ -581,18 +580,13 @@ Funnel and conversion rates stay as stated assumptions (see the targets above) a
 - Run a small backdated import into OpenPanel to confirm how session and funnel features behave.
 - Measure database size with a sample load, following the sizing plan in Section 7.3. The empty project measured 11 MB.
 
-### Working rules and documentation standards (decided)
+### Documentation standards (decided)
 
-These come from the references listed in the project instructions. The main README or guide of each was read. The GitHub topic page on Claude Code best practices could not be opened directly, so that source is covered only through the awesome-claude-code list.
-
-- **Align before building.** Settle the design in conversation first, with options and trade-offs, and confirm it before implementation (matches the planning-first rule and the checkpoint approach in VibeWise and the grilling sessions in Matt Pocock's skills).
 - **One shared vocabulary.** The data dictionary and the naming rule are the glossary. Use the same names in docs, code and dashboards.
 - **Keep docs in step with behavior.** When a rule changes, update the blueprint, dictionary and simulator specification in the same sitting and log it in the change log.
-- **Keep `CLAUDE.md` short.** In the repository, it holds only what Claude would get wrong without it (naming rule, build order, never-commit list) and links to longer docs.
 - **Write docs for the reader.** Follow the GitHub Docs best practices: name the audience and purpose, give one or two core tasks per page, lead with the conclusion, use descriptive headings, plain words, active voice, short sentences and paragraphs, lists and tables for scanning, code blocks for commands, and bold on under 10% of the text. Write so the text translates and reads well with a screen reader.
 - **Page shape for guides.** What it is, when to use it, common questions, and how to tell it is working.
 - **Modern web platform for the storefront (M2).** Prefer native browser features (dialog, container queries, view transitions) with light fallbacks over heavy libraries, with performance and accessibility checked as in Google Chrome's Modern Web Guidance.
-- **Project skills, if any are added,** follow the Agent Skills layout in Anthropic's skills repository (a folder with a `SKILL.md`).
 
 ## 13. Positioning
 
@@ -635,15 +629,15 @@ Each milestone is done when all its boxes are ticked. Build order (updated): M0 
   - [x] Resolve the open decisions in Section 14, or defer them on purpose
   - [x] Sign off the scope baseline v1.0 (Section 2), done Nov 27, 2026
   - [ ] Review the rest of the blueprint, the data dictionary, and the simulator specification
-  - [ ] Run the Vill-Wick trademark search and check repository and handle availability. A web search found no conflicts on Nov 27, 2026. The trademark registries, domains, and handles still need a manual check.
+  - [ ] Run the Vill-Wick trademark search and check repository and handle availability. A Google search and a GitHub repository search found no conflicts on Nov 27, 2026. The trademark registries, domains, and handles still need a manual check.
 - [ ] **M1 Data foundation**
   - [x] Create the Supabase project (done Nov 27, 2026: `villwick-maison`, Seoul region, 11 MB empty)
-  - [ ] Add the `app` and `analytics` schemas
-  - [ ] Write the schema DDL for the version 1 tables in Section 7 (Phase 2 tables are skipped)
-  - [ ] Seed the Maison Vill-Wick catalog (with placeholder images), categories, collections, sets, promotions, and metal prices
-  - [ ] Set up Row Level Security for customers and the single admin account, and test them (a read-only Power BI role is optional)
-  - [ ] Create the GitHub repository (README, folders, issue board, and a .gitignore that blocks secrets)
-  - [ ] Add a short `CLAUDE.md` and the documentation conventions from Section 12
+  - [x] Add the `app` and `analytics` schemas (done Nov 27, 2026)
+  - [x] Write the schema DDL for the version 1 tables in Section 7 (Phase 2 tables are skipped). Done Nov 27, 2026: migrations 0001 to 0006 in supabase/migrations create all 27 version 1 tables, with row level security switched on and no policies yet.
+  - [x] Seed the Maison Vill-Wick catalog (with placeholder images), categories, collections, sets, promotions, and metal prices (done Nov 27, 2026: migrations 0007 and 0008; metal prices and USD to PHP are simulated)
+  - [ ] Write the Row Level Security policies for customers and the single admin account (row level security is already on for all 27 tables with no policies, so nothing is readable through the API yet), and test them (a read-only Power BI role is optional)
+  - [x] Create the GitHub repository (README, folders, and a .gitignore that blocks secrets). Done Nov 27, 2026: public repository villwick-maison, two commits, secret scanning and push protection on. The issue board is deferred.
+  - [x] Add the documentation conventions from Section 12 (done Nov 27, 2026)
 - [ ] **M2 Storefront MVP**
   - [ ] Brand setup: palette, typography, wordmark; free-license images with a source log come last
   - [ ] Home page: header, hero carousel, category tiles, promo banner slot
