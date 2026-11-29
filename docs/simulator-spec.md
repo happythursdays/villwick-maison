@@ -188,7 +188,7 @@ The data must not be so clean that the analysis becomes trivial.
 ## 13. Code layout (design only)
 
 - A `simulator/` folder with configuration (assumptions.yaml), a catalog loader, a calendar and demand model, a session and event builder, an order builder, a writer, a validator, a loader, and a command-line entry point.
-- Python with NumPy and pandas for batch generation, a fake-data library for names (using its Philippine locale if the installed version has one), and a test runner for the validation tests.
+- Python with NumPy for batch random draws, the standard csv module for files, and psycopg for loading, a fake-data library for names (using its Philippine locale if the installed version has one), and a test runner for the validation tests.
 - One random generator seeded from the configuration, with separate streams per component so changing one assumption does not reshuffle everything else.
 
 ## 14. New assumptions to add to the register (proposed)

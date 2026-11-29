@@ -1,0 +1,104 @@
+"""Load and check config/assumptions.yaml.
+
+The simulator reads every tunable number from this one file. load_assumptions()
+returns the file as a nested dict and raises ConfigError with a plain message
+if a value breaks a rule (a mix that does not add up to 100%, a missing month,
+and so on). Failing early here is cheaper than finding a bad number in the
+generated data.
+"""
+
+from __future__ import annotations
+
+import math
+from pathlib import Path
+
+import yaml
+
+DEFAULT_PATH = Path(__file__).resolve().parent.parent / "config" / "assumptions.yaml"
+
+# Allowed values of sessions.traffic_source (migration 0004 plus 0009).
+TRAFFIC_SOURCES = {"direct", "organic", "social", "referral", "paid", "(not set)"}
+DEVICES = {"mobile", "desktop", "tablet"}
+PAYMENT_METHODS = {"card", "ewallet", "cash_on_delivery"}
+TOLERANCE = 1e-6
+
+
+class ConfigError(ValueError):
+    """The assumptions file breaks a rule."""
+
+
+def _check_mix(name: str, mix: dict) -> None:
+    total = sum(mix.values())
+    if not math.isclose(total, 1.0, abs_tol=TOLERANCE):
+        raise ConfigError(f"{name} must add up to 1.0, but adds up to {total:.4f}")
+    bad = [k for k, v in mix.items() if v < 0]
+    if bad:
+        raise ConfigError(f"{name} has negative shares: {bad}")
+
+
+def _check_share(name: str, value: float) -> None:
+    if not 0 <= value <= 1:
+        raise ConfigError(f"{name} must be between 0 and 1, but is {value}")
+
+
+def validate(cfg: dict) -> None:
+    """Raise ConfigError if any rule is broken."""
+    # Window and volume
+    if cfg["window"]["months"] != 24:
+        raise ConfigError("window.months must be 24 (version 1 simulates 24 months)")
+    tier = cfg["volume"]["tier"]
+    if tier not in cfg["volume"]["sessions"]:
+        raise ConfigError(f"volume.tier '{tier}' is not one of {list(cfg['volume']['sessions'])}")
+
+    # Mixes that must add up to 100%
+    visitors = cfg["visitors"]
+    _check_mix("visitors.A17_device_mix", visitors["A17_device_mix"])
+    _check_mix("visitors.A18_traffic_source_mix", visitors["A18_traffic_source_mix"])
+    _check_mix("visitors.A19_shopper_types", visitors["A19_shopper_types"])
+    _check_mix("visitors.A22_region_mix", visitors["A22_region_mix"])
+    _check_mix("orders.payment_mix", cfg["orders"]["payment_mix"])
+
+    # Names must match what the database accepts
+    unknown = set(visitors["A18_traffic_source_mix"]) - TRAFFIC_SOURCES
+    if unknown:
+        raise ConfigError(f"A18_traffic_source_mix has values the database rejects: {sorted(unknown)}")
+    if set(visitors["A17_device_mix"]) != DEVICES:
+        raise ConfigError(f"A17_device_mix must have exactly {sorted(DEVICES)}")
+    if set(cfg["orders"]["payment_mix"]) != PAYMENT_METHODS:
+        raise ConfigError(f"orders.payment_mix must have exactly {sorted(PAYMENT_METHODS)}")
+
+    # Seasonality needs all 12 months
+    months = cfg["demand"]["A6_seasonality"]["monthly_multiplier"]
+    if sorted(months) != list(range(1, 13)):
+        raise ConfigError("A6_seasonality.monthly_multiplier must have months 1 to 12")
+    if len(cfg["demand"]["A16_weekday_multiplier"]) != 7:
+        raise ConfigError("A16_weekday_multiplier must have 7 values (Monday first)")
+
+    # Shares between 0 and 1
+    f = cfg["funnel"]
+    for key in ("A1_product_view_share", "A2_add_to_cart_share",
+                "A3_cart_to_checkout_intent", "A3_begin_checkout_overall"):
+        _check_share(f"funnel.{key}", f[key])
+    for key, value in f["A4_step_pass"].items():
+        _check_share(f"funnel.A4_step_pass.{key}", value)
+    _check_share("funnel.A5_guest_stops_at_signin_prompt.base", f["A5_guest_stops_at_signin_prompt"]["base"])
+    _check_share("sets.A13_set_discount", cfg["sets"]["A13_set_discount"])
+    _check_share("orders.A21_payment_failure_rate", cfg["orders"]["A21_payment_failure_rate"])
+    _check_share("orders.A21_cancellation_rate", cfg["orders"]["A21_cancellation_rate"])
+
+    # Checkout completion should land in the A4 range (about 40% to 70%)
+    completion = math.prod(f["A4_step_pass"].values())
+    if not 0.40 <= completion <= 0.70:
+        raise ConfigError(f"checkout completion is {completion:.2f}, outside the A4 range 0.40 to 0.70")
+
+    # Return window is exactly 7 x 24 hours
+    if cfg["orders"]["return_window_hours"] != 168:
+        raise ConfigError("orders.return_window_hours must be 168 (7 x 24)")
+
+
+def load_assumptions(path: Path | str = DEFAULT_PATH) -> dict:
+    """Read the YAML file, check it, and return it as a dict."""
+    with open(path, encoding="utf-8") as handle:
+        cfg = yaml.safe_load(handle)
+    validate(cfg)
+    return cfg
