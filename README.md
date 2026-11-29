@@ -26,7 +26,7 @@ is intentionally empty of results.
 | Area | Tool | Status |
 |---|---|---|
 | Storefront | React, Vite, Tailwind | Planned |
-| Database | Supabase (PostgreSQL) | Planned |
+| Database | Supabase (PostgreSQL) | Schema and seed data built |
 | Event tracking | OpenPanel, with a copy written to Supabase | Planned |
 | Data generation | Python simulator (seeded, reproducible) | Planned |
 | Analytics models | SQL views in a star schema | Planned |
@@ -37,7 +37,7 @@ is intentionally empty of results.
 Work follows milestones M0 to M9, tracked as GitHub milestones.
 
 - **M0, planning:** scope baseline v1.0 signed off.
-- **M1, data foundation:** in progress.
+- **M1, data foundation:** database schema (27 tables), catalog and simulated metal price seed data, and the simulator specification are done. Row level security policies are written with the storefront in M2.
 
 Build order: M0, M1, M4, M5, M6, then M2 and M3, then M7 to M9.
 
@@ -45,6 +45,7 @@ Build order: M0, M1, M4, M5, M6, then M2 and M3, then M7 to M9.
 
 - [Project blueprint](docs/blueprint.md): scope, milestones, decisions and open items. This is the source of truth.
 - [Data dictionary](docs/data-dictionary.md): every table, column, event and analytics view.
+- [Simulator specification](docs/simulator-spec.md): how the 24 months of synthetic data are generated, with the assumptions and planted patterns.
 
 More documents are added to `docs/` as they are finished.
 
