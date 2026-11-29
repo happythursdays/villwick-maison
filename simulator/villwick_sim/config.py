@@ -57,6 +57,12 @@ def validate(cfg: dict) -> None:
     _check_mix("visitors.A19_shopper_types", visitors["A19_shopper_types"])
     _check_mix("visitors.A22_region_mix", visitors["A22_region_mix"])
     _check_mix("orders.payment_mix", cfg["orders"]["payment_mix"])
+    _check_mix("visitors.landing_page_mix", visitors["landing_page_mix"])
+    _check_share("visitors.returning_same_device_share", visitors["returning_same_device_share"])
+    _check_share("visitors.A19_returning_visitor_share", visitors["A19_returning_visitor_share"])
+    hours = visitors["hour_of_day_weights_local"]
+    if len(hours) != 24 or min(hours) < 0 or sum(hours) <= 0:
+        raise ConfigError("visitors.hour_of_day_weights_local needs 24 non-negative weights")
 
     # Names must match what the database accepts
     unknown = set(visitors["A18_traffic_source_mix"]) - TRAFFIC_SOURCES

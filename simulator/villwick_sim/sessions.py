@@ -1,0 +1,126 @@
+"""Session generator.
+
+Turns the daily session counts from demand.py into session records: start
+time, device, traffic source, landing page, and whether the visitor is new or
+returning. A returning visitor reuses an earlier anonymous_id, which is how
+repeat visits and cart recovery are linked later.
+
+Time zones: the simulation runs on Philippine local days (UTC+8, no daylight
+saving). Hours are drawn in local time and every timestamp is stored in UTC,
+as the database expects.
+
+Hidden shopper types are kept on the visitor, not on the session. They drive
+the behavior model and are written only to ground_truth.json, never to the
+database.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+
+import numpy as np
+
+from .demand import DayDemand
+
+PH_TIME = timezone(timedelta(hours=8))
+
+
+@dataclass(frozen=True)
+class Visitor:
+    """A browser that may visit more than once."""
+
+    anonymous_id: uuid.UUID
+    device_type: str
+    shopper_type: str            # hidden: ground truth only
+
+
+@dataclass(frozen=True)
+class SessionRecord:
+    """One visit. Matches app.sessions, plus visitor_index for internal use."""
+
+    session_id: uuid.UUID
+    anonymous_id: uuid.UUID
+    started_at: datetime         # UTC
+    device_type: str
+    traffic_source: str
+    landing_page: str
+    is_new_visitor: bool
+    visitor_index: int           # position in the visitors list; not stored in the database
+    data_origin: str = "synthetic"
+
+
+def _uuid4(rng: np.random.Generator) -> uuid.UUID:
+    """A version 4 UUID drawn from the seeded generator, so runs repeat."""
+    return uuid.UUID(bytes=rng.bytes(16), version=4)
+
+
+def _pick(rng: np.random.Generator, mix: dict, size: int) -> np.ndarray:
+    keys = list(mix)
+    probs = np.array([mix[k] for k in keys], dtype=float)
+    return np.array(keys, dtype=object)[rng.choice(len(keys), size=size, p=probs / probs.sum())]
+
+
+def generate_sessions(
+    cfg: dict,
+    days: list[DayDemand],
+    rng: np.random.Generator,
+) -> tuple[list[SessionRecord], list[Visitor]]:
+    """Create every session in the window. Returns (sessions, visitors)."""
+    vis = cfg["visitors"]
+    hour_weights = np.array(vis["hour_of_day_weights_local"], dtype=float)
+    hour_weights /= hour_weights.sum()
+
+    visitors: list[Visitor] = []
+    sessions: list[SessionRecord] = []
+
+    for day in days:
+        n = day.sessions
+        if n == 0:
+            continue
+
+        hours = rng.choice(24, size=n, p=hour_weights)
+        minutes = rng.integers(0, 60, size=n)
+        seconds = rng.integers(0, 60, size=n)
+        order = np.lexsort((seconds, minutes, hours))       # earliest first within the day
+        hours, minutes, seconds = hours[order], minutes[order], seconds[order]
+
+        devices = _pick(rng, vis["A17_device_mix"], n)
+        sources = _pick(rng, vis["A18_traffic_source_mix"], n)
+        landings = _pick(rng, vis["landing_page_mix"], n)
+        shopper_types = _pick(rng, vis["A19_shopper_types"], n)
+
+        # Returning visitors come from the pool as it stood at the start of the day.
+        pool_size = len(visitors)
+        returning = (rng.random(n) < vis["A19_returning_visitor_share"]) if pool_size else np.zeros(n, bool)
+        picks = rng.integers(0, max(pool_size, 1), size=n)
+        keep_device = rng.random(n) < vis["returning_same_device_share"]
+
+        for i in range(n):
+            if returning[i]:
+                index = int(picks[i])
+                visitor = visitors[index]
+                device = visitor.device_type if keep_device[i] else str(devices[i])
+                is_new = False
+            else:
+                visitor = Visitor(_uuid4(rng), str(devices[i]), str(shopper_types[i]))
+                visitors.append(visitor)
+                index = len(visitors) - 1
+                device = visitor.device_type
+                is_new = True
+
+            local = datetime(day.day.year, day.day.month, day.day.day,
+                             int(hours[i]), int(minutes[i]), int(seconds[i]), tzinfo=PH_TIME)
+            sessions.append(SessionRecord(
+                session_id=_uuid4(rng),
+                anonymous_id=visitor.anonymous_id,
+                started_at=local.astimezone(timezone.utc),
+                device_type=device,
+                traffic_source=str(sources[i]),
+                landing_page=str(landings[i]),
+                is_new_visitor=is_new,
+                visitor_index=index,
+            ))
+
+    return sessions, visitors

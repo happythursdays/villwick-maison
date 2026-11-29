@@ -51,3 +51,17 @@ def test_checkout_completion_outside_range_is_rejected(cfg):
     bad["funnel"]["A4_step_pass"]["payment"] = 0.30
     with pytest.raises(ConfigError, match="A4 range"):
         validate(bad)
+
+
+def test_hour_weights_must_cover_24_hours(cfg):
+    bad = copy.deepcopy(cfg)
+    bad["visitors"]["hour_of_day_weights_local"] = [1.0] * 23
+    with pytest.raises(ConfigError, match="24"):
+        validate(bad)
+
+
+def test_landing_page_mix_must_add_up(cfg):
+    bad = copy.deepcopy(cfg)
+    bad["visitors"]["landing_page_mix"]["/"] = 0.9
+    with pytest.raises(ConfigError, match="landing_page_mix"):
+        validate(bad)

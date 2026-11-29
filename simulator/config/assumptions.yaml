@@ -12,8 +12,8 @@
 # The random seed is not stored here. It is read from SIMULATOR_SEED in .env.
 
 window:
-  start_date: "2024-11-01"      # first day, UTC
-  months: 24                    # ends 2026-10-31
+  start_date: "2024-11-01"      # first day, Philippine local date (UTC+8)
+  months: 24                    # ends 2026-10-31 (local). Timestamps are stored in UTC.
 
 volume:
   tier: dev                     # dev | test | baseline
@@ -89,6 +89,37 @@ visitors:
     paid: 0.05
     "(not set)": 0.02
   A19_returning_visitor_share: 0.25
+  returning_same_device_share: 0.90      # a returning visitor usually keeps their device
+  landing_page_mix:                      # first page of a session
+    "/": 0.40
+    "/collections": 0.25
+    "/products": 0.25
+    "/sets": 0.10
+  hour_of_day_weights_local:             # Philippine time (UTC+8), relative weights for hours 0 to 23
+    - 2.0
+    - 1.0
+    - 0.5
+    - 0.4
+    - 0.4
+    - 0.6
+    - 1.2
+    - 2.0
+    - 3.0
+    - 4.0
+    - 4.5
+    - 5.0
+    - 5.5
+    - 5.0
+    - 4.5
+    - 4.5
+    - 5.0
+    - 5.5
+    - 6.0
+    - 7.0
+    - 8.5
+    - 9.0
+    - 7.0
+    - 4.0
   A19_shopper_types:                     # hidden, written to ground_truth.json only
     browser: 0.55
     self_purchaser: 0.20
