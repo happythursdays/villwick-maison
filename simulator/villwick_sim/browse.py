@@ -47,6 +47,9 @@ class EventRecord:
     variant_id: int | None = None
     cart_id: int | None = None
     bundle_id: int | None = None
+    customer_id: object | None = None
+    checkout_id: int | None = None
+    order_id: int | None = None
     properties: dict | None = None
     data_origin: str = "synthetic"
 
@@ -75,6 +78,12 @@ class Journey:
     viewed_product_ids: list[int] = field(default_factory=list)
     bundle_seen: int | None = None
     t_end: datetime | None = None
+    # Filled in by checkout.py
+    outcome: str = "browse_only"
+    customer_id: object | None = None          # set once the shopper is signed in
+    cart_customer_id: object | None = None     # the guest cart merges into this customer's cart
+    checkout: object | None = None             # CheckoutRecord, when checkout began
+    payment_method: str | None = None
 
     @property
     def has_items(self) -> bool:
@@ -104,13 +113,13 @@ def _discount(promos: list[Promotion], product: Product) -> float:
 class _Clock:
     """Moves forward by log-normal gaps and stamps events."""
 
-    def __init__(self, start: datetime, cfg: dict, rng: np.random.Generator):
+    def __init__(self, start: datetime, cfg: dict, rng: np.random.Generator, resume: bool = False):
         gap = cfg["behavior"]["event_gap"]
         self.t = start
         self._mu = math.log(gap["median_seconds"])
         self._sigma = gap["sigma"]
         self._rng = rng
-        self._first = True
+        self._first = not resume          # a resumed clock always moves forward from its start
 
     def tick(self) -> datetime:
         if self._first:

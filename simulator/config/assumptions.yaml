@@ -187,6 +187,20 @@ behavior:
   bundle_view_prob: {set_shopper: 0.30, other: 0.03, sets_landing_min: 0.20}
   event_gap: {median_seconds: 25, sigma: 0.8}
 
+# --- Sign-in and checkout (slice B of the click-path model) --------------------
+# The funnel numbers themselves (A3 to A5) are in the funnel block above.
+checkout:
+  status: proposed
+  known_customer_signed_in_share: 0.50   # returning customers whose login is still active
+  login_stop_prob: 0.05                  # returning customers who give up at login (forgot password)
+  email_verified_share: 0.90
+  verification_status_mix:               # simulated identity check; no real checks exist
+    unverified: 0.70
+    pending: 0.10
+    verified: 0.20
+  verification_method: document_check    # used when status is pending or verified
+  email_verified_delay_minutes: {min: 1, max: 1440}
+
 # --- Orders, delivery, returns (A10 to A12, A21, A23) -------------------------
 orders:
   A10_return_rate:
