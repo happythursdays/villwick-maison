@@ -89,6 +89,17 @@ visitors:
     paid: 0.05
     "(not set)": 0.02
   A19_returning_visitor_share: 0.25
+  returning_weight_by_shopper_type:      # who comes back; buyers return more than browsers
+    browser: 1.0
+    self_purchaser: 5.0
+    gift_or_occasion: 2.5
+    set_shopper: 4.0
+  occasion_months: [2, 5, 11, 12]        # Valentine's, Mother's Day, holidays (P11)
+  gift_occasion_boost: 2.5               # gift shoppers return more often in these months
+  utm_tagged_share: 0.85                 # paid and social visits that carry a campaign tag
+  utm_campaigns:
+    paid: [brand_search, retargeting, collection_launch]
+    social: [ig_story, ig_reel, fb_post, tiktok_clip]
   returning_same_device_share: 0.90      # a returning visitor usually keeps their device
   landing_page_mix:                      # first page of a session
     "/": 0.40
@@ -177,6 +188,7 @@ behavior:
     device: {mobile: 0.90, desktop: 1.15, tablet: 1.00}
     returning: {new: 0.93, returning: 1.20}
     shopper_type: {browser: 0.40, self_purchaser: 1.80, gift_or_occasion: 1.60, set_shopper: 1.80}
+    known_customer: 3.0                  # visitors who already have an account buy more readily (A11)
   tier_popularity: {Entry: 1.6, Core: 1.0, Signature: 0.5}
   popularity_sigma: 0.5                  # log-normal spread of product popularity
   promo_product_boost: 0.8               # extra weight for products in an active promotion
@@ -184,6 +196,14 @@ behavior:
   quantity: {1: 0.85, 2: 0.12, 3: 0.03}
   remove_line_prob: 0.08
   view_cart_prob: 0.85
+  P4_aspirational:                       # planted: wishlisted heavily, rarely bought
+    count: 3
+    tier: Signature
+    view_popularity_boost: 2.5           # viewed more than the tier suggests
+    cart_affinity: 0.15                  # weight when choosing which viewed product to add
+    wishlist_boost: 5.0                  # multiplier on the wishlist probability
+  wishlist_prob_per_view: 0.10           # signed-in customers viewing a product
+  wishlist_removal_prob: 0.10            # removed in a later session
   bundle_view_prob: {set_shopper: 0.30, other: 0.03, sets_landing_min: 0.20}
   event_gap: {median_seconds: 25, sigma: 0.8}
 
@@ -236,7 +256,7 @@ orders:
   return_restock_share: 0.90                        # approved returns put back on the shelf (defects never)
   cart_expiry_days: 30                              # a cart idle this long is expired
   fraud:                                            # rule-based points; flagged at or above the threshold
-    high_value_threshold: 80000
+    high_value_threshold: 400000
     new_account_hours: 24
     points: {high_value: 2, billing_mismatch: 2, new_account: 1}
     flag_threshold: 3
@@ -247,3 +267,9 @@ data_quality:
   A24_bot_or_test_session_share: 0.02
   A24_duplicate_or_out_of_order_event_share: 0.005
   A24_missing_optional_field_share: 0.005
+  bot_events: {min: 15, max: 60}         # events in one bot session
+  bot_gap_seconds_max: 3                 # bots click faster than people
+  bot_reuse_share: 0.30                  # bot sessions that reuse an earlier bot's anonymous id
+  out_of_order_seconds: {min: 1, max: 20}
+  duplicate_same_timestamp_share: 0.70   # the rest are repeated one second later
+  out_of_order_share_of_noise: 0.50      # noisy events that are out of order rather than duplicated

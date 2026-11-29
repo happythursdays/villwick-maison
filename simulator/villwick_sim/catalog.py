@@ -85,3 +85,27 @@ def load_catalog(conn) -> Catalog:
         if bid in members and all(p in products for p in members[bid])
     }
     return Catalog(products, bundles, {cid: name for cid, name in category_rows})
+
+
+def load_promotions(conn) -> list:
+    """Read the campaigns and what each one targets (empty targets mean the whole catalog)."""
+    from .demand import Promotion
+
+    with conn.cursor() as cur:
+        cur.execute("""
+            select promotion_id, start_date, end_date,
+                   case when discount_type = 'percent' then discount_value else 0 end
+            from app.promotions order by promotion_id""")
+        promos = cur.fetchall()
+        cur.execute("select promotion_id, category_id, product_id from app.promotion_targets")
+        targets = cur.fetchall()
+    cats: dict[int, list[int]] = {}
+    prods: dict[int, list[int]] = {}
+    for pid, cat, prod in targets:
+        if cat is not None:
+            cats.setdefault(pid, []).append(cat)
+        if prod is not None:
+            prods.setdefault(pid, []).append(prod)
+    return [Promotion(pid, start, end, float(disc), tuple(sorted(cats.get(pid, []))),
+                      tuple(sorted(prods.get(pid, []))))
+            for pid, start, end, disc in promos]

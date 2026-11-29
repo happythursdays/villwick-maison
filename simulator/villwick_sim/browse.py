@@ -90,14 +90,32 @@ class Journey:
         return any(line.removed_at is None for line in self.cart_lines)
 
 
-def product_popularity(cfg: dict, catalog: Catalog, rng: np.random.Generator) -> dict[int, float]:
-    """Fixed popularity weight per product: tier weight x log-normal spread."""
+def product_popularity(cfg: dict, catalog: Catalog, rng: np.random.Generator,
+                       aspirational: list[int] | None = None) -> dict[int, float]:
+    """Fixed popularity weight per product: tier weight x log-normal spread.
+
+    Aspirational products (planted effect P4) are viewed more than their tier suggests.
+    """
     b = cfg["behavior"]
-    return {
+    boost = b["P4_aspirational"]["view_popularity_boost"]
+    out = {
         pid: b["tier_popularity"][catalog.products[pid].price_tier]
         * float(rng.lognormal(0.0, b["popularity_sigma"]))
         for pid in catalog.product_ids
     }
+    for pid in aspirational or []:
+        out[pid] *= boost
+    return out
+
+
+def plant_aspirational_products(cfg: dict, catalog: Catalog, rng: np.random.Generator) -> list[int]:
+    """Planted effect P4: a few products that are wishlisted heavily but rarely bought."""
+    spec = cfg["behavior"]["P4_aspirational"]
+    pool = [pid for pid in catalog.product_ids if catalog.products[pid].price_tier == spec["tier"]]
+    if len(pool) < spec["count"]:
+        pool = catalog.product_ids
+    picks = rng.choice(len(pool), size=min(spec["count"], len(pool)), replace=False)
+    return sorted(pool[int(i)] for i in picks)
 
 
 def _applies(promo: Promotion, product: Product) -> bool:
@@ -145,6 +163,8 @@ def simulate_browse(
     popularity: dict[int, float],
     rng: np.random.Generator,
     cart_ids: "itertools.count",
+    cart_affinity: dict[int, float] | None = None,
+    is_customer: bool = False,
 ) -> Journey:
     """Simulate one session up to the cart."""
     b = cfg["behavior"]
@@ -218,10 +238,11 @@ def simulate_browse(
               * mods["device"][session.device_type]
               * mods["returning"]["new" if session.is_new_visitor else "returning"]
               * mods["shopper_type"][shopper]
+              * (mods["known_customer"] if is_customer else 1.0)
               * day.conversion_factor)
     p_cart = min(p_cart, 0.95)
     if journey.cart_id is None and rng.random() < p_cart:
-        _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids)
+        _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids, cart_affinity or {})
 
     journey.t_end = clock.t
     return journey
@@ -236,7 +257,7 @@ def _browse_bundle(cfg, catalog, journey, emit, rng, active_promos) -> None:
     journey.bundle_seen = bid
 
 
-def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids) -> None:
+def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids, affinity) -> None:
     b = cfg["behavior"]
     qty_keys = [int(k) for k in b["quantity"]]
     qty_p = np.array(list(b["quantity"].values()), dtype=float)
@@ -258,9 +279,10 @@ def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, c
             variant = product.variants[int(rng.integers(len(product.variants)))]
             add_line(variant, 1, round(variant.list_price * (1 - bundle.discount_pct), 2), bundle.bundle_id)
     else:
-        picks = [viewed[int(rng.integers(len(viewed)))]]
+        w = np.array([affinity.get(pid, 1.0) for pid in viewed], dtype=float)
+        picks = [viewed[int(rng.choice(len(viewed), p=w / w.sum()))]]
         if len(viewed) > 1 and rng.random() < b["second_line_prob"]:
-            picks.append(viewed[int(rng.integers(len(viewed)))])
+            picks.append(viewed[int(rng.choice(len(viewed), p=w / w.sum()))])
         for pid in dict.fromkeys(picks):                      # no duplicate product lines
             product = catalog.products[pid]
             variant = product.variants[int(rng.integers(len(product.variants)))]
@@ -286,17 +308,30 @@ def browse_sessions(
     visitors: list[Visitor],
     promotions: list[Promotion],
     rng: np.random.Generator,
+    aspirational: list[int] | None = None,
+    is_customer=None,
+    after_each=None,
 ) -> list[Journey]:
-    """Run the browsing model over every session, in time order."""
+    """Run the browsing model over every session, in time order.
+
+    is_customer(visitor_index) says whether the visitor already has an account, and
+    after_each(journey, visitor) lets the caller continue each session (checkout)
+    before the next one starts, so accounts created earlier are known later.
+    """
     by_day = {d.day: d for d in days}
     promo_by_id = {p.promotion_id: p for p in promotions}
-    popularity = product_popularity(cfg, catalog, rng)
+    popularity = product_popularity(cfg, catalog, rng, aspirational)
+    affinity = {pid: cfg["behavior"]["P4_aspirational"]["cart_affinity"] for pid in aspirational or []}
     cart_ids = itertools.count(1)
     journeys = []
     for s in sessions:
         local_day: date = s.started_at.astimezone(PH_TIME).date()
         day = by_day[local_day]
         active = [promo_by_id[i] for i in day.active_promotion_ids if i in promo_by_id]
-        journeys.append(simulate_browse(cfg, catalog, s, visitors[s.visitor_index], day, active,
-                                        popularity, rng, cart_ids))
+        journey = simulate_browse(cfg, catalog, s, visitors[s.visitor_index], day, active,
+                                  popularity, rng, cart_ids, affinity,
+                                  bool(is_customer and is_customer(s.visitor_index)))
+        if after_each is not None:
+            after_each(journey, visitors[s.visitor_index])
+        journeys.append(journey)
     return journeys

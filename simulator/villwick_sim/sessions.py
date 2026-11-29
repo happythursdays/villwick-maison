@@ -48,6 +48,7 @@ class SessionRecord:
     landing_page: str
     is_new_visitor: bool
     visitor_index: int           # position in the visitors list; not stored in the database
+    utm_campaign: str | None = None
     data_origin: str = "synthetic"
 
 
@@ -62,6 +63,14 @@ def _pick(rng: np.random.Generator, mix: dict, size: int) -> np.ndarray:
     return np.array(keys, dtype=object)[rng.choice(len(keys), size=size, p=probs / probs.sum())]
 
 
+def _campaign(vis: dict, source: str, draw: float, rng: np.random.Generator) -> str | None:
+    """Paid and social visits usually carry a campaign tag; the rest do not."""
+    names = vis["utm_campaigns"].get(source)
+    if not names or draw >= vis["utm_tagged_share"]:
+        return None
+    return names[int(rng.integers(len(names)))]
+
+
 def generate_sessions(
     cfg: dict,
     days: list[DayDemand],
@@ -74,6 +83,10 @@ def generate_sessions(
 
     visitors: list[Visitor] = []
     sessions: list[SessionRecord] = []
+    capacity = sum(d.sessions for d in days)
+    base_weight = np.zeros(capacity)             # how likely each visitor is to come back (by shopper type)
+    is_gift = np.zeros(capacity, dtype=bool)
+    return_weight = vis["returning_weight_by_shopper_type"]
 
     for day in days:
         n = day.sessions
@@ -94,8 +107,15 @@ def generate_sessions(
         # Returning visitors come from the pool as it stood at the start of the day.
         pool_size = len(visitors)
         returning = (rng.random(n) < vis["A19_returning_visitor_share"]) if pool_size else np.zeros(n, bool)
-        picks = rng.integers(0, max(pool_size, 1), size=n)
+        if pool_size:
+            w = base_weight[:pool_size].copy()
+            if day.day.month in vis["occasion_months"]:
+                w[is_gift[:pool_size]] *= vis["gift_occasion_boost"]       # gift shoppers return around occasions
+            picks = rng.choice(pool_size, size=n, p=w / w.sum())
+        else:
+            picks = np.zeros(n, dtype=int)
         keep_device = rng.random(n) < vis["returning_same_device_share"]
+        campaigns = rng.random(n)
 
         for i in range(n):
             if returning[i]:
@@ -107,6 +127,8 @@ def generate_sessions(
                 visitor = Visitor(_uuid4(rng), str(devices[i]), str(shopper_types[i]))
                 visitors.append(visitor)
                 index = len(visitors) - 1
+                base_weight[index] = return_weight[visitor.shopper_type]
+                is_gift[index] = visitor.shopper_type == "gift_or_occasion"
                 device = visitor.device_type
                 is_new = True
 
@@ -121,6 +143,7 @@ def generate_sessions(
                 landing_page=str(landings[i]),
                 is_new_visitor=is_new,
                 visitor_index=index,
+                utm_campaign=_campaign(vis, str(sources[i]), float(campaigns[i]), rng),
             ))
 
     return sessions, visitors

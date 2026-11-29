@@ -100,6 +100,8 @@ def validate(cfg: dict) -> None:
     # Browsing and cart behavior
     b = cfg["behavior"]
     _check_mix("behavior.quantity", {str(k): v for k, v in b["quantity"].items()})
+    if b["add_to_cart_modifiers"]["known_customer"] <= 0:
+        raise ConfigError("behavior.add_to_cart_modifiers.known_customer must be positive")
     for name in ("device", "returning", "shopper_type"):
         if any(m <= 0 for m in b["add_to_cart_modifiers"][name].values()):
             raise ConfigError(f"behavior.add_to_cart_modifiers.{name} must be positive")
@@ -127,6 +129,19 @@ def validate(cfg: dict) -> None:
         _check_mix(f"orders.return_reason_mix.{name}", mix)
     for name in ("payment_retry_success", "billing_differs_share", "return_approval_rate", "return_restock_share"):
         _check_share(f"orders.{name}", o[name])
+
+    # Returning-visitor weights
+    if set(visitors["returning_weight_by_shopper_type"]) != set(visitors["A19_shopper_types"]):
+        raise ConfigError("visitors.returning_weight_by_shopper_type must cover every shopper type")
+    if any(w <= 0 for w in visitors["returning_weight_by_shopper_type"].values()):
+        raise ConfigError("visitors.returning_weight_by_shopper_type must be positive")
+    _check_share("visitors.utm_tagged_share", visitors["utm_tagged_share"])
+
+    # Data quality
+    for name in ("A24_bot_or_test_session_share", "A24_duplicate_or_out_of_order_event_share",
+                 "A24_missing_optional_field_share", "bot_reuse_share", "duplicate_same_timestamp_share",
+                 "out_of_order_share_of_noise"):
+        _check_share(f"data_quality.{name}", cfg["data_quality"][name])
 
     # Return window is exactly 7 x 24 hours
     if cfg["orders"]["return_window_hours"] != 168:

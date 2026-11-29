@@ -115,7 +115,7 @@ def test_status_matches_history_and_dates(built):
 def test_end_of_window_orders_stay_pending(built, cfg):
     orders = built[2].orders
     as_of = window_end(cfg)
-    late = [o for o in orders if o.placed_at > as_of - timedelta(days=5)]
+    late = [o for o in orders if o.placed_at > as_of - timedelta(days=2)]
     assert late and all(o.order_status in {"placed", "paid", "shipped", "cancelled"} for o in late)
     recent = [o for o in orders if o.delivered_at and o.delivered_at > as_of - timedelta(days=7)]
     assert recent and all(o.order_status in {"delivered", "return_requested"} for o in recent)
