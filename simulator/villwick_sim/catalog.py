@@ -6,7 +6,7 @@ behavior model never touches the database while it runs.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -15,6 +15,7 @@ class Variant:
     product_id: int
     size_label: str
     list_price: float
+    unit_cost: float = 0.0               # current unit cost snapshot (metal + stone + labor)
 
 
 @dataclass(frozen=True)
@@ -39,6 +40,7 @@ class Bundle:
 class Catalog:
     products: dict[int, Product]
     bundles: dict[int, Bundle]
+    category_names: dict[int, str] = field(default_factory=dict)
 
     @property
     def product_ids(self) -> list[int]:
@@ -53,7 +55,7 @@ def load_catalog(conn) -> Catalog:
             from app.products where is_active order by product_id""")
         product_rows = cur.fetchall()
         cur.execute("""
-            select variant_id, product_id, size_label, list_price
+            select variant_id, product_id, size_label, list_price, current_unit_cost
             from app.product_variants where is_active order by variant_id""")
         variant_rows = cur.fetchall()
         cur.execute("""
@@ -62,10 +64,12 @@ def load_catalog(conn) -> Catalog:
         bundle_rows = cur.fetchall()
         cur.execute("select bundle_id, product_id from app.bundle_items order by bundle_id, product_id")
         item_rows = cur.fetchall()
+        cur.execute("select category_id, name from app.categories")
+        category_rows = cur.fetchall()
 
     variants: dict[int, list[Variant]] = {}
-    for vid, pid, label, price in variant_rows:
-        variants.setdefault(pid, []).append(Variant(vid, pid, label, float(price)))
+    for vid, pid, label, price, cost in variant_rows:
+        variants.setdefault(pid, []).append(Variant(vid, pid, label, float(price), float(cost)))
 
     products = {
         pid: Product(pid, name, cat, col, tier, tuple(variants[pid]))
@@ -80,4 +84,4 @@ def load_catalog(conn) -> Catalog:
         for bid, name, disc in bundle_rows
         if bid in members and all(p in products for p in members[bid])
     }
-    return Catalog(products, bundles)
+    return Catalog(products, bundles, {cid: name for cid, name in category_rows})

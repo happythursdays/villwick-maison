@@ -120,6 +120,14 @@ def validate(cfg: dict) -> None:
     for name in ("known_customer_signed_in_share", "login_stop_prob", "email_verified_share"):
         _check_share(f"checkout.{name}", c[name])
 
+    # Order rules
+    o = cfg["orders"]
+    _check_mix("orders.fraud.review_outcome", o["fraud"]["review_outcome"])
+    for name, mix in o["return_reason_mix"].items():
+        _check_mix(f"orders.return_reason_mix.{name}", mix)
+    for name in ("payment_retry_success", "billing_differs_share", "return_approval_rate", "return_restock_share"):
+        _check_share(f"orders.{name}", o[name])
+
     # Return window is exactly 7 x 24 hours
     if cfg["orders"]["return_window_hours"] != 168:
         raise ConfigError("orders.return_window_hours must be 168 (7 x 24)")
