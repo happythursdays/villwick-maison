@@ -1,0 +1,153 @@
+# assumptions.yaml
+# Maison Vill-Wick simulator: every tunable number lives in this file.
+# Each block maps to an ID in the assumptions register (docs/blueprint.md,
+# Section 17) or the simulator specification (docs/simulator-spec.md,
+# Section 14). Changing a value is logged with the ID, old and new value,
+# date and reason.
+#
+# status: proposed = starting value, to confirm or tune in the M4 size test
+#         planted  = effect the analysis must later recover; the value used in
+#                    a run is also written to ground_truth.json
+#
+# The random seed is not stored here. It is read from SIMULATOR_SEED in .env.
+
+window:
+  start_date: "2024-11-01"      # first day, UTC
+  months: 24                    # ends 2026-10-31
+
+volume:
+  tier: dev                     # dev | test | baseline
+  sessions:                     # sessions per tier (sizing plan, blueprint Section 7)
+    dev: 5000
+    test: 20000
+    baseline: 100000
+  customers_at_baseline: 3000   # about 1,200 buy at least once (spec Section 5)
+
+# --- Funnel (A1 to A5) -------------------------------------------------------
+funnel:
+  A1_product_view_share: 0.55            # range 0.45 to 0.65
+  A2_add_to_cart_share: 0.10             # range 0.04 to 0.15 (start 0.08 to 0.12)
+  A3_cart_to_checkout_intent: 0.70       # carts reaching checkout_intent
+  A3_begin_checkout_overall: 0.50        # carts reaching begin_checkout (customers pass automatically)
+  A4_step_pass:                          # checkout completion is the product of these
+    shipping: 0.85
+    payment: 0.85
+    final_confirmation: 0.76             # product is about 0.55; range 0.40 to 0.70
+  A5_guest_stops_at_signin_prompt:       # guests who stop; spec table says 60% pass
+    base: 0.40
+    device_adjustment:                   # added to base
+      mobile: 0.07
+      desktop: -0.05
+      tablet: 0.00
+
+# --- Demand over time (A6, A15, A16) -----------------------------------------
+demand:
+  base_sessions_per_day: 137             # 100,000 / 730, rounded
+  A15_monthly_growth: 0.025              # compounding traffic growth per month
+  A6_seasonality:                        # PROVISIONAL multipliers until the Census shape is derived
+    status: provisional
+    sensitivity: [0.5, 1.0, 1.5]         # amplitude re-runs (spec Section 4)
+    monthly_multiplier:
+      1: 0.85
+      2: 1.25                            # Valentine's
+      3: 0.90
+      4: 0.90
+      5: 1.20                            # Mother's Day
+      6: 0.90
+      7: 0.85
+      8: 0.90
+      9: 1.00                            # Christmas build-up starts
+      10: 1.05
+      11: 1.20
+      12: 1.45
+    share_on_traffic: 0.5                # the rest acts on conversion
+  A16_weekday_multiplier:                # Monday = 0
+    - 0.97
+    - 0.97
+    - 0.98
+    - 1.00
+    - 1.03
+    - 1.04
+    - 1.01
+  A16_payday:
+    days_of_month: [15, 30]
+    window_days: 1                       # the day itself, plus or minus one day
+    multiplier: 1.12
+  noise_sd: 0.10                         # day-to-day log-normal noise
+
+# --- Visitors and sessions (A17 to A19, A22) ----------------------------------
+visitors:
+  A17_device_mix:
+    mobile: 0.60
+    desktop: 0.35
+    tablet: 0.05
+  A18_traffic_source_mix:                # values match sessions.traffic_source (migration 0009)
+    direct: 0.29
+    organic: 0.34
+    social: 0.20
+    referral: 0.10
+    paid: 0.05
+    "(not set)": 0.02
+  A19_returning_visitor_share: 0.25
+  A19_shopper_types:                     # hidden, written to ground_truth.json only
+    browser: 0.55
+    self_purchaser: 0.20
+    gift_or_occasion: 0.15
+    set_shopper: 0.10
+  A22_region_mix:                        # shipping_region; weighted toward NCR
+    NCR: 0.35
+    "Region IV-A (CALABARZON)": 0.15
+    "Region III (Central Luzon)": 0.10
+    "Region VII (Central Visayas)": 0.08
+    "Region XI (Davao Region)": 0.05
+    Other: 0.27
+
+# --- Pricing, promotions and sets (A8, A9, A13, A14, A20) ---------------------
+pricing:
+  repricing_months: [1, 4, 7, 10]
+  A8_pass_through: 0.85                  # range 0.70 to 1.00
+  A20_price_change_response:
+    bump_before_days: 7
+    bump_multiplier: 1.05
+    dip_after_days: 7
+    dip_multiplier: 0.92
+promotions:
+  status: planted
+  A9_effects:                            # scaled by the discount size of each campaign
+    traffic_lift_per_10pct_discount: 0.10
+    conversion_lift_per_10pct_discount: 0.20
+    seasonal_event_without_discount_lift: 0.08
+    post_promotion_dip_days: 14
+    post_promotion_dip_multiplier: 0.92
+sets:
+  A13_set_discount: 0.10                 # range 0.05 to 0.15
+  A14_share_of_orders_with_full_set: 0.04
+  status: planted
+
+# --- Orders, delivery, returns (A10 to A12, A21, A23) -------------------------
+orders:
+  A10_return_rate:
+    status: planted
+    default: 0.04
+    rings: 0.09                          # sizing
+  return_window_hours: 168               # exactly 7 x 24 hours from delivered_at
+  A11_repeat_purchase_share: 0.12        # buyers who buy again within the window
+  A12_shipping_days:                     # placed -> shipped
+    min: 1
+    max: 3
+  A12_delivery_days:                     # shipped -> delivered
+    default: {min: 2, max: 7}
+    NCR: {min: 2, max: 4}
+  A21_payment_failure_rate: 0.04
+  A21_cancellation_rate: 0.03            # before shipment
+  payment_mix:
+    card: 0.45
+    ewallet: 0.35
+    cash_on_delivery: 0.20
+  A23_review_share_of_buyers: 0.08
+
+# --- Realism and data quality (A24) -------------------------------------------
+data_quality:
+  A24_bot_or_test_session_share: 0.02
+  A24_duplicate_or_out_of_order_event_share: 0.005
+  A24_missing_optional_field_share: 0.005

@@ -703,7 +703,7 @@ Every simulator number that is an assumption rather than a measurement is listed
 | A4 | Checkouts that complete | 50% to 60% | 40% to 70% | Assumption |
 | A5 | Guest sessions that stop at the sign-in prompt | Set in M4 | Several levels, higher on mobile | Assumption |
 | A6 | Monthly demand shape (seasonality) | U.S. jewelry-store monthly sales shape, adjusted for the Philippine calendar | ±20% around each month's multiplier | Public statistics, adapted from a U.S. shape (see the simulator specification for limits) |
-| A7 | Metal price path | Real monthly series converted to PHP | Observed, not varied | Public data, source chosen in M1 |
+| A7 | Metal price path | Simulated monthly series (gold, silver, platinum) with a simulated USD to PHP rate | Fixed by the seed, not varied | Simulated (seeded random walk), no external source |
 | A8 | Repricing pass-through | Most of the cost change, quarterly | 70% to 100% | Assumption |
 | A9 | Promotion uplift and post-promotion dip | Set in M4, recorded in the ground-truth file | Several levels | Assumption (planted) |
 | A10 | Return rate, higher for rings | Set in M4 | Several levels | Assumption (planted) |
