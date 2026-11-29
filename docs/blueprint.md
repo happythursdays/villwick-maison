@@ -9,7 +9,7 @@ Items marked **(proposed)** are suggestions to confirm or change. Items marked *
 **Maison Vill-Wick** is a fictional premium jewelry brand with two connected products:
 
 1. **The storefront:** a working e-commerce experience (catalog, product pages, cart, wishlist, simulated checkout).
-2. **The intelligence platform:** event tracking, a modeled analytics layer, and Power BI dashboards that explain sales, products, promotions, and customer behavior.
+2. **The intelligence platform:** event tracking, a modeled analytics layer, and role-based dashboards inside the admin site that explain sales, products, promotions, and customer behavior, with automatic plain-language interpretation and downloadable tables.
 
 The project is a portfolio piece. It must show that the data model was designed for the questions the business needs answered, not retrofitted after the storefront was built.
 
@@ -26,7 +26,7 @@ The project is a portfolio piece. It must show that the data model was designed 
 
 **Portfolio objectives**
 
-- Demonstrate JavaScript, SQL, Supabase, event tracking, data modeling, Power BI, and business analytics.
+- Demonstrate JavaScript, SQL, Supabase, event tracking, data modeling, dashboard development, and business analytics.
 - Lead with analytics while showing enough engineering depth to stand on its own, so the same project holds up for related roles (Section 13).
 
 **Non-goals**
@@ -42,11 +42,11 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 | Area | In version 1 | Designed, built later (Phase 2) | Out of scope |
 | --- | --- | --- | --- |
 | Storefront | Catalog with sets, product pages, guest cart, register and login, simulated checkout, order history | Wishlist and review screens, include/exclude filters | Real payments, real shipping |
-| Accounts | Customers, three demo accounts, one admin created by hand, Row Level Security on customer data | Staff hierarchy, invitation links, MFA, admin screens, audit log | Public staff sign-up |
+| Accounts | Customers, three demo accounts, Super Admin, Admin and Data Scientist roles, Row Level Security by role | Business, Finance, Analyst, Merchandiser and Support roles, invitation links, MFA, audit log | Public staff sign-up |
 | Orders | Lifecycle from placed to completed, returns inside the 7-day window | Refund screens, late refunds | Real fulfillment |
 | Tracking | Events in Section 8 for the features that exist, sent to OpenPanel and Supabase | Events for Phase 2 features | Advertising tracking |
 | Data | Simulator with 24 months of data, planted patterns, ground truth, bots and duplicates, assumptions register | Inventory and stockouts | Real customer data |
-| Analytics | Star-schema views and Power BI pages for sales and products, funnel and abandonment, sets and pricing | Forecasting, clustering, promotion uplift analysis | None |
+| Analytics | Star-schema views and in-site dashboards for sales and products, funnel and abandonment, sets and pricing, with rule-based interpretation and CSV, Excel and PDF downloads | AI-written interpretation, forecasting, clustering, promotion uplift analysis | None |
 | Protection | Demo banner, privacy notice, terms, credits, tester consent, secrets hygiene | Identity verification and fraud-review workflows (kept as simulated columns) | None |
 
 **Known limits of version 1:** questions about stockout losses, inventory turnover, and supply cannot be answered; seasonality is adapted from U.S. data; and every result comes from simulated data unless labeled as tester data.
@@ -59,6 +59,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 
 - v0.5 (Nov 27, 2026): added this scope baseline, defined the return window and completion rules, moved staff-management features to Phase 2, and set a new build order (simulator, analytics, and dashboards before the storefront).
 - v0.6 (Nov 27, 2026): scope baseline v1.0 signed off. Added the database sizing plan and data tiers (Section 7.3) and the working rules and documentation standards (Section 12). Recorded the Supabase project (Seoul region, 11 MB empty) and the GitHub step in M1. Power BI now loads CSV exports by default, and the live Supabase connection is optional.
+- v0.7 (Nov 29, 2026): analytics move inside the admin site and Power BI is dropped from the plan. Dashboards are role-based, interpretation is rule-based (templates filled from the numbers), and tables can be downloaded as CSV, Excel and PDF. Version 1 roles are Super Admin, Admin (products: add, edit, archive) and Data Scientist. Nothing is ever deleted: removing a record archives it. Build order is now M0 and M1, M4, M5, M2, M6, M3, then M7 to M9.
 
 ## 3. Brand and business context (proposed)
 
@@ -150,13 +151,14 @@ Decision: use free-license photos from other sites, sourced later in the build (
 | --- | --- | --- | --- |
 | Guest (not signed in) | n/a | A customer before signing in | Browse, search, and add to cart. Cannot check out: must register or log in first |
 | Customer | n/a | Registered shopper | Everything a guest can do, plus checkout, wishlist, order history, saved addresses |
-| Super Admin | 0 | Owner of the store | Everything, including creating and removing admin accounts, changing roles, store settings, and the audit log |
-| Admin | 1 | Store manager | Catalog, inventory, promotions, banners, sets, orders, returns, and all dashboards. Cannot manage roles or settings |
-| Merchandiser | 2 | Catalog and campaign staff | Catalog, inventory, promotions, banners, and sets. No order or customer data |
-| Support | 2 | Order and returns staff | Orders, returns, refunds, and limited customer contact details. No catalog changes |
-| Analyst | 2 | Reporting | Read-only analytics layer and dashboards. No personal data |
+| Super Admin | 0 | Owner of the store | Everything, including creating and removing staff accounts, changing roles, store settings, all dashboards, and the audit log |
+| Admin | 1 | Store manager | Adds, edits and archives products and variants. Phase 2 adds inventory, promotions, banners, sets, orders and returns. Cannot manage roles or settings |
+| Data Scientist | 1 | Analytics | All analytics dashboards, interpretations and downloads. Read-only, no personal data, no catalog changes |
+| Merchandiser | 2 | Catalog and campaign staff (Phase 2) | Catalog, inventory, promotions, banners, and sets. No order or customer data |
+| Support | 2 | Order and returns staff (Phase 2) | Orders, returns, refunds, and limited customer contact details. No catalog changes |
+| Analyst | 2 | Reporting (Phase 2) | Read-only dashboards. No personal data |
 
-There are two kinds of accounts, customers and staff. In version 1 there is one admin account, created by hand; the full staff hierarchy below is a Phase 2 design. A guest is simply a customer who has not signed in. Tester and Simulator are not roles: they are data origins, tagged `data_origin = 'tester'` or `data_origin = 'synthetic'`.
+There are two kinds of accounts, customers and staff. Version 1 staff roles are Super Admin, Admin and Data Scientist; Business, Finance, Analyst, Merchandiser and Support are Phase 2. Staff are created by the Super Admin (invitation links and multi-factor login are covered below). **No data is ever deleted.** An admin's Delete action archives the record (`is_active = false` or an archived status), so past orders, carts and events keep pointing to it. A guest is simply a customer who has not signed in. Tester and Simulator are not roles: they are data origins, tagged `data_origin = 'tester'` or `data_origin = 'synthetic'`.
 
 **Staff rules (Phase 2 design)**
 
@@ -168,7 +170,7 @@ There are two kinds of accounts, customers and staff. In version 1 there is one 
 
 **Demo accounts (decided):** three customer accounts can really sign in so reviewers can try the site. They hold no real data and no special permissions, their credentials are public, and orders they place are tagged or reset regularly. Every other synthetic customer has no login. There is no demo admin account, because staff accounts are invitation-only.
 
-**Security notes (proposed):** use Supabase Row Level Security so customers can only read and write their own carts, wishlists, and orders. Policies match the signed-in user to customers.auth\_user\_id. Power BI loads exported CSV files of the analytics views by default (Section 12). If a live connection is added later, create a dedicated read-only Postgres role for Power BI with access to the analytics schema only.
+**Security notes (proposed):** use Supabase Row Level Security so customers can only read and write their own carts, wishlists, and orders. Policies match the signed-in user to customers.auth\_user\_id. Staff roles are stored in server-controlled data (`staff_profiles`), and dashboard pages read the `analytics` views only. Data Scientist accounts get read-only access to those views and nothing in the `app` schema.
 
 ### Customer data and protection (proposed)
 
@@ -185,7 +187,7 @@ A guest can browse, search, and fill a cart, but checkout always requires an acc
 
 - Synthetic customers get made-up identities. Real testers are told this is a demo and asked to use made-up details. Government IDs are never requested or stored.
 - Even for a demo, the design follows data minimization, as the Philippine Data Privacy Act of 2012 (RA 10173) expects of a real business.
-- Personal data stays in the `app` schema. The analytics layer and Power BI see `customer_id`, signup month, and region only: no names, emails, phone numbers, or addresses.
+- Personal data stays in the `app` schema. The analytics layer and the dashboards see `customer_id`, signup month, and region only: no names, emails, phone numbers, or addresses.
 - The store also publishes its own return address and return policy on a policy page, separate from customer addresses.
 
 ## 5. Features and priorities
@@ -207,7 +209,7 @@ A guest can browse, search, and fill a cart, but checkout always requires an acc
 - Device and traffic-source segmentation
 - Cart recovery analysis and customer segmentation
 - Matching sets (Celeste, Perle, Rosalie, Etoile) bought as a set or piece by piece, with an automatic set discount
-- Admin area: role-based screens for catalog, orders, returns, and staff management. Version 1 has one hand-made admin account; the hierarchy and screens are Phase 2.
+- Admin area: role-based screens for catalog, orders, returns, and staff management. Version 1 has Super Admin, Admin (product add, edit and archive) and Data Scientist (dashboards); the other roles and screens are Phase 2.
 
 **Advanced**
 
@@ -251,7 +253,7 @@ A cart row changes when an item is removed, while `add_to_cart` and `remove_from
 | Carts, cart items, wishlists, checkout progress | Supabase (`app` schema) | App state that changes over time |
 | Synthetic session and event history | Supabase (`app` schema) | Backdated data loads reliably |
 | Live tester events | OpenPanel, plus a copy in Supabase (dual-write, decided) | Real behavior, with OpenPanel's funnel and session features working as designed |
-| Analytics models | Supabase (`analytics` schema) | Feeds Power BI |
+| Analytics models | Supabase (`analytics` schema) | Feeds the in-site dashboards |
 
 **Why synthetic events are not OpenPanel-only:** OpenPanel's documentation states that events with timestamps older than 15 minutes do not create sessions. A two-year backdated history would therefore not populate its session-based views. A small test import should confirm this before the design relies on it.
 
@@ -319,7 +321,7 @@ All tables use surrogate primary keys (`uuid` or `bigint`) and `created_at`. Col
 
 **audit\_log**: `audit_id` (PK), `staff_id` (FK), action, table\_name, record\_id, before\_value (jsonb), after\_value (jsonb), occurred\_at
 
-**Phase 2 tables:** `audit_log` and `reviews`, plus the extra staff roles. Version 1 creates `staff_profiles` with the single admin role only and does not create `audit_log` or `reviews`.
+**Phase 2 tables:** `audit_log` and `reviews`, plus the extra staff roles. Version 1 creates `staff_profiles` with the Super Admin, Admin and Data Scientist roles and does not create `audit_log` or `reviews`.
 
 ### 7.2 Behavioral tables (`app` schema)
 
@@ -331,7 +333,7 @@ Index on `(event_name, event_timestamp)`, `(session_id)`, and `(product_id)`.
 
 ### 7.3 Analytics layer (`analytics` schema)
 
-Built as SQL views or materialized views (a star schema), so Power BI never reads raw app tables.
+Built as SQL views or materialized views (a star schema), so the dashboards never read raw app tables.
 
 - **Dimensions:** `dim_date`, `dim_product`, `dim_customer`, `dim_promotion`, `dim_channel` (device and traffic source)
 - **`fact_order_items`:** one row per order line, with net sales, cost, margin, discount, and return flags
@@ -569,7 +571,7 @@ Funnel and conversion rates stay as stated assumptions (see the targets above) a
 | Event tracking | OpenPanel SDK, wrapped in one `track()` function used everywhere | decided (OpenPanel and dual-write) |
 | Simulator | Python (pandas, NumPy, Faker), loading into Supabase | proposed |
 | Analytics models | SQL views or materialized views in an `analytics` schema; dbt optional | proposed |
-| BI | Power BI Desktop loading CSV exports of the analytics views (a live read-only connection to Supabase is optional) | decided |
+| Dashboards | In-site pages in the React app reading the `analytics` views, with a chart library, rule-based interpretation text, and CSV, Excel and PDF downloads (Power BI dropped Nov 29, 2026) | decided |
 | Notebooks | Jupyter, for forecasting, clustering, and uplift analysis | proposed |
 | Hosting | Cloudflare, Vercel, Netlify, or Render for the frontend (compare at M2; all deploy from GitHub) | proposed |
 | Editor, version control, and docs | VS Code, Git and GitHub, README, data dictionary, metric definitions doc | proposed |
@@ -577,6 +579,7 @@ Funnel and conversion rates stay as stated assumptions (see the targets above) a
 **Early technical checks**
 
 - Decision (Nov 27, 2026): Power BI loads CSV exports of the analytics views. A live connection through the Supabase session pooler was tried, and it failed with "the remote certificate is invalid" because Windows does not trust the Supabase root certificate. Installing that certificate was declined for now, so the live connection is optional and can be revisited at M6.
+- Decision (Nov 29, 2026): Power BI is dropped. Analytics are shown inside the admin site, so the certificate problem above no longer applies. Interpretation is rule-based first; machine learning or AI-written text is a later addition once the core is polished. PDF export turns the table or chart on screen into a PDF.
 - Run a small backdated import into OpenPanel to confirm how session and funnel features behave.
 - Measure database size with a sample load, following the sizing plan in Section 7.3. The empty project measured 11 MB.
 
@@ -602,13 +605,13 @@ Breadth shows through the depth of the work itself: a clean data model, a workin
 - Tester events are written to both OpenPanel and Supabase. Event names follow GA4's standard names, and custom events follow GA4's naming rules.
 - An order is completed once the customer has received it and 7 days pass without a return. Revenue and refunds are dated by delivery date, and count once the window passes. Shipping and tax are tracked, with tax excluded from revenue and AOV.
 - No refunds after the 7-day window in version 1.
-- Guests cannot check out. Registration collects the data in Section 4. Version 1 has one hand-made admin account; the staff hierarchy is Phase 2.
+- Guests cannot check out. Registration collects the data in Section 4. Version 1 staff roles are Super Admin, Admin and Data Scientist; the rest of the staff hierarchy is Phase 2.
 - Metal prices: simulated monthly series (seeded random walk) converted at a simulated monthly USD/PHP rate. Maison Vill-Wick reprices quarterly.
 - Brand colors are deep brown, pale gold, and glowing gold. Typography uses free fonts only (Google Fonts): a Didone or Baskerville-style serif with a clean sans-serif.
 - Product images come from free-license sources, sourced last.
 - Frontend is React with Vite and Tailwind. Plain SQL views for the analytics layer, kept as files in the repository.
 - Simulation baseline is about 100,000 sessions. Reference data comes only from clearly permissive licenses (CC0, CC BY, public domain), credited in the README.
-- Power BI delivery: the `.pbix` file, screenshots, and a short walkthrough video, plus a published report only if the account allows it.
+- Dashboard delivery: the live admin site with the dashboards, screenshots, and a short walkthrough video.
 - Two account types: customers (a guest is a customer who has not signed in) and staff, with a role hierarchy: Super Admin, Admin, then Merchandiser, Support, and Analyst. Customers have their own ID, and only accounts that can sign in (real testers and three demo accounts) link to a login.
 
 **Still open**
@@ -623,7 +626,7 @@ Breadth shows through the depth of the work itself: a clean data model, a workin
 
 ## 15. Milestones
 
-Each milestone is done when all its boxes are ticked. Build order (updated): M0 and M1, then M4 (simulator), M5 (analytics), and M6 (dashboards), then M2 (storefront) and M3 (live tracking), then M7 to M9. M7 holds Phase 2 items and happens only if time allows. Milestone numbers are identifiers and do not change.
+Each milestone is done when all its boxes are ticked. Build order (updated Nov 29, 2026): M0 and M1, then M4 (simulator), M5 (analytics views), M2 (storefront, sign-in and admin shell), M6 (in-site dashboards), then M3 (live tracking), then M7 to M9. M7 holds Phase 2 items and happens only if time allows. Milestone numbers are identifiers and do not change.
 
 - [ ] **M0 Blueprint sign-off**
   - [x] Resolve the open decisions in Section 14, or defer them on purpose
@@ -635,7 +638,7 @@ Each milestone is done when all its boxes are ticked. Build order (updated): M0 
   - [x] Add the `app` and `analytics` schemas (done Nov 27, 2026)
   - [x] Write the schema DDL for the version 1 tables in Section 7 (Phase 2 tables are skipped). Done Nov 27, 2026: migrations 0001 to 0006 in supabase/migrations create all 27 version 1 tables, with row level security switched on and no policies yet.
   - [x] Seed the Maison Vill-Wick catalog (with placeholder images), categories, collections, sets, promotions, and metal prices (done Nov 27, 2026: migrations 0007 and 0008; metal prices and USD to PHP are simulated)
-  - [ ] Write the Row Level Security policies for customers and the single admin account (row level security is already on for all 27 tables with no policies, so nothing is readable through the API yet), and test them (a read-only Power BI role is optional)
+  - [ ] Write the Row Level Security policies for customers and the three version 1 staff roles (row level security is already on for all 27 tables with no policies, so nothing is readable through the API yet), and test them
   - [x] Create the GitHub repository (README, folders, and a .gitignore that blocks secrets). Done Nov 27, 2026: public repository villwick-maison, two commits, secret scanning and push protection on. The issue board is deferred.
   - [x] Add the documentation conventions from Section 12 (done Nov 27, 2026)
 - [ ] **M2 Storefront MVP**
@@ -662,11 +665,15 @@ Each milestone is done when all its boxes are ticked. Build order (updated): M0 
   - [ ] Confirm each metric reproduces known simulator values
   - [ ] Add basic data tests (no orphan keys, no negative prices, valid status order)
 - [ ] **M6 Must-have dashboards**
-  - [ ] Export the analytics views as CSV and load them into Power BI (a live Supabase connection is optional)
+  - [ ] Role-based access: Super Admin, Admin and Data Scientist, enforced with Row Level Security and tested
+  - [ ] Dashboard pages read the `analytics` views only (no personal data)
+  - [ ] Rule-based interpretation: plain-language text generated from the numbers, with tests
+  - [ ] Downloads: CSV and Excel for every table, PDF for the table or chart on screen
+  - [ ] Admin product management: add, edit and archive (no delete)
   - [ ] Sales and product performance pages
   - [ ] Funnel and abandonment pages, including the sign-in prompt
 - [ ] **M7 Next tier**
-  - [ ] Wishlist, returns, reviews, and the admin area (staff hierarchy, invitations, MFA, audit log)
+  - [ ] Wishlist, returns, reviews, and the extra staff roles (Business, Finance, Analyst, Merchandiser, Support), invitations, MFA, audit log, and AI-written interpretation or forecasting
   - [ ] Device and traffic segmentation, cart recovery, customer segments, and light inventory with stockouts
 - [ ] **M8 Advanced tier**
   - [ ] Demand forecasting
@@ -678,7 +685,7 @@ Each milestone is done when all its boxes are ticked. Build order (updated): M0 
   - [ ] Dashboard screenshots and demo video
   - [ ] Data dictionary, metric definitions, assumptions register, and reference log
 
-M2 and M4 can overlap, and the simulator can run before the storefront is finished so dashboard design is not blocked.
+M2 and M4 can overlap, and the simulator can run before the storefront is finished so dashboard design is not blocked. The dashboards (M6) are built after the storefront shell (M2) because they live inside the admin site.
 
 ## 16. Risks
 
