@@ -27,12 +27,18 @@ import numpy as np
 
 @dataclass(frozen=True)
 class Promotion:
-    """A campaign window. discount is a fraction (0.10 = 10 percent)."""
+    """A campaign window. discount is a fraction (0.10 = 10 percent).
+
+    category_ids and product_ids say what the discount applies to. When both
+    are empty the promotion covers the whole catalog.
+    """
 
     promotion_id: int
     start_date: date
     end_date: date
     discount: float = 0.0
+    category_ids: tuple[int, ...] = ()
+    product_ids: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)

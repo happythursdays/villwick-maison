@@ -97,6 +97,23 @@ def validate(cfg: dict) -> None:
     if not 0.40 <= completion <= 0.70:
         raise ConfigError(f"checkout completion is {completion:.2f}, outside the A4 range 0.40 to 0.70")
 
+    # Browsing and cart behavior
+    b = cfg["behavior"]
+    _check_mix("behavior.quantity", {str(k): v for k, v in b["quantity"].items()})
+    for name in ("device", "returning", "shopper_type"):
+        if any(m <= 0 for m in b["add_to_cart_modifiers"][name].values()):
+            raise ConfigError(f"behavior.add_to_cart_modifiers.{name} must be positive")
+    if set(b["add_to_cart_modifiers"]["shopper_type"]) != set(visitors["A19_shopper_types"]):
+        raise ConfigError("behavior shopper_type modifiers must cover the same types as visitors.A19_shopper_types")
+    if set(b["extra_products_geometric_p"]) != set(visitors["A19_shopper_types"]):
+        raise ConfigError("behavior.extra_products_geometric_p must cover every shopper type")
+    if any(not 0 < p <= 1 for p in b["extra_products_geometric_p"].values()):
+        raise ConfigError("behavior.extra_products_geometric_p values must be in (0, 1]")
+    for name in ("search_before_browse_prob", "filter_prob_per_list", "select_content_prob",
+                 "home_extra_list_prob", "new_list_prob_between_products", "banner_view_prob_when_active",
+                 "banner_click_prob", "second_line_prob", "remove_line_prob", "view_cart_prob"):
+        _check_share(f"behavior.{name}", b[name])
+
     # Return window is exactly 7 x 24 hours
     if cfg["orders"]["return_window_hours"] != 168:
         raise ConfigError("orders.return_window_hours must be 168 (7 x 24)")

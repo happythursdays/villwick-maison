@@ -155,6 +155,38 @@ sets:
   A14_share_of_orders_with_full_set: 0.04
   status: planted
 
+# --- Browsing and cart behavior (slice A of the click-path model) --------------
+# Starting values, to review and tune in the M4 size test. The shopper-type,
+# device and returning modifiers are chosen to average about 1.0 across the
+# visitor mix, so A2 stays the overall add-to-cart share.
+behavior:
+  status: proposed
+  extra_products_geometric_p:            # products viewed per browsing session ~ Geometric(p), at least 1, mean 1 / p
+    browser: 0.30
+    self_purchaser: 0.55
+    gift_or_occasion: 0.40
+    set_shopper: 0.45
+  search_before_browse_prob: 0.15
+  filter_prob_per_list: 0.20
+  select_content_prob: 0.08              # size guide, gift info, care guide
+  home_extra_list_prob: 0.25             # non-viewers who open a list before leaving
+  new_list_prob_between_products: 0.40
+  banner_view_prob_when_active: 0.80
+  banner_click_prob: 0.12
+  add_to_cart_modifiers:                 # multiply the per-viewer cart probability (A2 / A1)
+    device: {mobile: 0.90, desktop: 1.15, tablet: 1.00}
+    returning: {new: 0.93, returning: 1.20}
+    shopper_type: {browser: 0.40, self_purchaser: 1.80, gift_or_occasion: 1.60, set_shopper: 1.80}
+  tier_popularity: {Entry: 1.6, Core: 1.0, Signature: 0.5}
+  popularity_sigma: 0.5                  # log-normal spread of product popularity
+  promo_product_boost: 0.8               # extra weight for products in an active promotion
+  second_line_prob: 0.25                 # a second product added to the same cart
+  quantity: {1: 0.85, 2: 0.12, 3: 0.03}
+  remove_line_prob: 0.08
+  view_cart_prob: 0.85
+  bundle_view_prob: {set_shopper: 0.30, other: 0.03, sets_landing_min: 0.20}
+  event_gap: {median_seconds: 25, sigma: 0.8}
+
 # --- Orders, delivery, returns (A10 to A12, A21, A23) -------------------------
 orders:
   A10_return_rate:
