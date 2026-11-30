@@ -1,6 +1,6 @@
 # Maison Vill-Wick Project Blueprint
 
-*Version 0.8 · Status: scope baseline signed off, simulator (M4) complete, analytics views (M5) next*
+*Version 0.9 · Status: scope baseline signed off, simulator (M4) and analytics views (M5) complete, storefront (M2) next*
 
 Items marked **(proposed)** are suggestions to confirm or change. Items marked **(decided)** come from planning so far. Section 14 lists the open decisions.
 
@@ -61,6 +61,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.6 (Nov 27, 2026): scope baseline v1.0 signed off. Added the database sizing plan and data tiers (Section 7.3) and the working rules and documentation standards (Section 12). Recorded the Supabase project (Seoul region, 11 MB empty) and the GitHub step in M1. Power BI now loads CSV exports by default, and the live Supabase connection is optional.
 - v0.7 (Nov 29, 2026): analytics move inside the admin site and Power BI is dropped from the plan. Dashboards are role-based, interpretation is rule-based (templates filled from the numbers), and tables can be downloaded as CSV, Excel and PDF. Version 1 roles are Super Admin, Admin (products: add, edit, archive) and Data Scientist. Nothing is ever deleted: removing a record archives it. Build order is now M0 and M1, M4, M5, M2, M6, M3, then M7 to M9.
 - v0.8 (Nov 30, 2026): M4 is complete. The simulator generated 100,000 planned sessions (102,041 with bots), passed validation with no failures, and loaded into Supabase at 219 MB of the 400 MB cap. Revised dictionary estimates are 2,100 wishlist items, 2,000 order items and 1,650 payments. Price and cost history, guest wishlist sign-ups, banners and a consent log were added. Next is M5, the analytics views.
+- v0.9 (Nov 30, 2026): M5 is complete. The analytics schema has 7 dimension views, 8 fact views and a data-window view (migrations 0010 and 0011), 56 data tests that pass on the loaded data, and a test that compares each view with the simulator's own records. Added fact_orders, which the average order value and shipping and tax metrics need. Bot sessions are flagged by rule because the app tables carry no bot tag. Cart recovery reads zero because the simulator does not plant returning cart buyers, and banner events cannot separate placement because events carry only the promotion ID. Next is M2.
 
 ## 3. Brand and business context (proposed)
 
@@ -662,10 +663,10 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [x] Generate customers, sessions, events, orders, deliveries, and returns (with noise, overlapping effects, decoys, and bots and duplicates)
   - [x] Run the dev tier, then the test tier, and check the database size against the sizing plan (Section 7.3) before the baseline tier
   - [x] Validate funnel ranges and seeded patterns, then write the ground-truth file
-- [ ] **M5 Analytics layer**
-  - [ ] Build the dimension and fact views
-  - [ ] Confirm each metric reproduces known simulator values
-  - [ ] Add basic data tests (no orphan keys, no negative prices, valid status order)
+- [x] **M5 Analytics layer** (done Nov 30, 2026)
+  - [x] Build the dimension and fact views
+  - [x] Confirm each metric reproduces known simulator values
+  - [x] Add basic data tests (no orphan keys, no negative prices, valid status order)
 - [ ] **M6 Must-have dashboards**
   - [ ] Role-based access: Super Admin, Admin and Data Scientist, enforced with Row Level Security and tested
   - [ ] Dashboard pages read the `analytics` views only (no personal data)
