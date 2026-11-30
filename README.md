@@ -28,9 +28,9 @@ is intentionally empty of results.
 | Storefront | React, Vite, Tailwind | Planned |
 | Database | Supabase (PostgreSQL) | Schema and seed data built |
 | Event tracking | OpenPanel, with a copy written to Supabase | Planned |
-| Data generation | Python simulator (seeded, reproducible) | Planned |
+| Data generation | Python simulator (seeded, reproducible) | Built. 100,000-session dataset loaded |
 | Analytics models | SQL views in a star schema | Planned |
-| Dashboards | Power BI Desktop | Planned |
+| Dashboards | In-site pages in the admin site, reading the analytics views | Planned |
 
 ## Project status
 
@@ -38,8 +38,9 @@ Work follows milestones M0 to M9, tracked as GitHub milestones.
 
 - **M0, planning:** scope baseline v1.0 signed off.
 - **M1, data foundation:** database schema (27 tables), catalog and simulated metal price seed data, and the simulator specification are done. Row level security policies are written with the storefront in M2.
+- **M4, simulator and historical load:** done. The simulator generated 24 months of data (100,000 planned sessions, 102,041 including bots, 1,334 orders) with a fixed seed, passed its validation checks, and loaded into Supabase at 219 MB. The planted patterns are recorded in `simulator/ground_truth.json`, which stays unopened until the findings are written.
 
-Build order: M0, M1, M4, M5, M6, then M2 and M3, then M7 to M9.
+Build order: M0, M1, M4, M5, M2, M6, M3, then M7 to M9. Next is M5, the analytics views.
 
 ## Documentation
 

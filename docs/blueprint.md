@@ -1,6 +1,6 @@
 # Maison Vill-Wick Project Blueprint
 
-*Version 0.6 · Status: draft for sign-off before any code is written*
+*Version 0.8 · Status: scope baseline signed off, simulator (M4) complete, analytics views (M5) next*
 
 Items marked **(proposed)** are suggestions to confirm or change. Items marked **(decided)** come from planning so far. Section 14 lists the open decisions.
 
@@ -60,6 +60,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.5 (Nov 27, 2026): added this scope baseline, defined the return window and completion rules, moved staff-management features to Phase 2, and set a new build order (simulator, analytics, and dashboards before the storefront).
 - v0.6 (Nov 27, 2026): scope baseline v1.0 signed off. Added the database sizing plan and data tiers (Section 7.3) and the working rules and documentation standards (Section 12). Recorded the Supabase project (Seoul region, 11 MB empty) and the GitHub step in M1. Power BI now loads CSV exports by default, and the live Supabase connection is optional.
 - v0.7 (Nov 29, 2026): analytics move inside the admin site and Power BI is dropped from the plan. Dashboards are role-based, interpretation is rule-based (templates filled from the numbers), and tables can be downloaded as CSV, Excel and PDF. Version 1 roles are Super Admin, Admin (products: add, edit, archive) and Data Scientist. Nothing is ever deleted: removing a record archives it. Build order is now M0 and M1, M4, M5, M2, M6, M3, then M7 to M9.
+- v0.8 (Nov 30, 2026): M4 is complete. The simulator generated 100,000 planned sessions (102,041 with bots), passed validation with no failures, and loaded into Supabase at 219 MB of the 400 MB cap. Revised dictionary estimates are 2,100 wishlist items, 2,000 order items and 1,650 payments. Price and cost history, guest wishlist sign-ups, banners and a consent log were added. Next is M5, the analytics views.
 
 ## 3. Brand and business context (proposed)
 
@@ -348,7 +349,7 @@ Sets add `dim_bundle` and a `bundle_id` on `fact_order_items`, so full sets, par
 
 ### Database sizing plan (decided)
 
-The Supabase free tier allows 500 MB per database. The empty `villwick-maison` project measured 11 MB on Nov 27, 2026 (Seoul region, ap-northeast-2). The plan keeps the data under about 400 MB so there is room for mistakes and reloads. The full baseline is roughly estimated at 310 to 450 MB (not yet measured), which is too close, so the data grows in tiers, with a size check before each step.
+The Supabase free tier allows 500 MB per database. The empty `villwick-maison` project measured 11 MB on Nov 27, 2026 (Seoul region, ap-northeast-2). The plan keeps the data under about 400 MB so there is room for mistakes and reloads. Before measurement, the full baseline was estimated at 310 to 450 MB, which was too close, so the data grew in tiers, with a size check before each step. The loaded baseline measured 219 MB (Nov 30, 2026).
 
 | Tier | Sessions | Purpose | Gate to the next tier |
 | --- | --- | --- | --- |
@@ -356,6 +357,7 @@ The Supabase free tier allows 500 MB per database. The empty `villwick-maison` p
 | test | 20,000 | Measure size and check that the planted patterns appear. | Measured size projects to under 400 MB at baseline. |
 | baseline | 100,000 | The final portfolio dataset. | None. |
 
+- **Measured (Nov 30, 2026):** the full baseline of 100,000 planned sessions loaded at 219 MB, of which `events` is 184 MB. This is within the 400 MB target, so no reduction was needed.
 - **Measure:** load a batch, then run `pg_database_size(current_database())` and `pg_total_relation_size` per table in the SQL editor. Divide by the rows loaded and scale up to the tier.
 - **If the projection is over 400 MB:** lower the session count first, then roll old raw `events` into daily summary tables. A second free project is the last resort because it adds complexity.
 - **Keep it lean:** only the indexes the views need, a small `jsonb` payload on `events`, and no materialized views over `events`.
@@ -569,7 +571,7 @@ Funnel and conversion rates stay as stated assumptions (see the targets above) a
 | Frontend | JavaScript with React, Vite (dev server and build tool), and Tailwind CSS | decided |
 | Backend and database | Supabase (Postgres, Auth, Row Level Security, Storage for images) | decided |
 | Event tracking | OpenPanel SDK, wrapped in one `track()` function used everywhere | decided (OpenPanel and dual-write) |
-| Simulator | Python (pandas, NumPy, Faker), loading into Supabase | proposed |
+| Simulator | Python (NumPy, psycopg), loading into Supabase | decided, built |
 | Analytics models | SQL views or materialized views in an `analytics` schema; dbt optional | proposed |
 | Dashboards | In-site pages in the React app reading the `analytics` views, with a chart library, rule-based interpretation text, and CSV, Excel and PDF downloads (Power BI dropped Nov 29, 2026) | decided |
 | Notebooks | Jupyter, for forecasting, clustering, and uplift analysis | proposed |
@@ -655,11 +657,11 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [ ] Emit every must-have event with the full contract
   - [ ] Verify events in both systems with test sessions
   - [ ] Run a small backdated import into OpenPanel and note what happens
-- [ ] **M4 Simulator and historical load**
-  - [ ] Load monthly metal prices and the repricing schedule
-  - [ ] Generate customers, sessions, events, orders, deliveries, and returns (with noise, overlapping effects, decoys, and bots and duplicates)
-  - [ ] Run the dev tier, then the test tier, and check the database size against the sizing plan (Section 7.3) before the baseline tier
-  - [ ] Validate funnel ranges and seeded patterns, then write the ground-truth file
+- [x] **M4 Simulator and historical load** (done Nov 30, 2026)
+  - [x] Load monthly metal prices and the repricing schedule
+  - [x] Generate customers, sessions, events, orders, deliveries, and returns (with noise, overlapping effects, decoys, and bots and duplicates)
+  - [x] Run the dev tier, then the test tier, and check the database size against the sizing plan (Section 7.3) before the baseline tier
+  - [x] Validate funnel ranges and seeded patterns, then write the ground-truth file
 - [ ] **M5 Analytics layer**
   - [ ] Build the dimension and fact views
   - [ ] Confirm each metric reproduces known simulator values
