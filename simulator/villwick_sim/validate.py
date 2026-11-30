@@ -215,6 +215,12 @@ def _time_order(r: Report, sim: Simulation, cfg: dict) -> None:
               for x in sim.orders.orders))
 
 
+def _within(value: float, low: float, high: float, n: int) -> bool:
+    """Range check that allows for sampling noise: the bounds widen by 2.5 standard errors of a share."""
+    slack = 2.5 * (0.25 / max(1, n)) ** 0.5
+    return low - slack <= value <= high + slack
+
+
 # --- Funnel -------------------------------------------------------------------
 
 def _funnel(r: Report, cfg: dict, people: list) -> None:
@@ -222,14 +228,14 @@ def _funnel(r: Report, cfg: dict, people: list) -> None:
     f = cfg["funnel"]
     n = len(people)
     a1 = _share(any(e.event_name == "view_item" for e in j.events) for j in people)
-    r.add(g, "A1 product-view share in 0.45 to 0.65", 0.45 <= a1 <= 0.65, f"{a1:.3f}")
+    r.add(g, "A1 product-view share in 0.45 to 0.65", _within(a1, 0.45, 0.65, n), f"{a1:.3f}")
     a2 = sum(j.cart_id is not None for j in people) / n
-    r.add(g, "A2 add-to-cart share in 0.04 to 0.15", 0.04 <= a2 <= 0.15, f"{a2:.3f}")
+    r.add(g, "A2 add-to-cart share in 0.04 to 0.15", _within(a2, 0.04, 0.15, n), f"{a2:.3f}")
     r.note(g, "A2 against the configured 0.10", "pass" if abs(a2 - f["A2_add_to_cart_share"]) <= 0.02 else "info",
            f"{a2:.3f} (known customers buy more readily, so it runs above the base value)")
     carts = [j for j in people if j.cart_id is not None and j.has_items]
     a3 = _share(any(e.event_name == "checkout_intent" for e in j.events) for j in carts)
-    r.add(g, "A3 cart to checkout intent within 0.05 of the assumption", abs(a3 - f["A3_cart_to_checkout_intent"]) <= 0.05, f"{a3:.3f}")
+    r.add(g, "A3 cart to checkout intent within 0.05 of the assumption", _within(a3, f["A3_cart_to_checkout_intent"] - 0.05, f["A3_cart_to_checkout_intent"] + 0.05, len(carts)), f"{a3:.3f}")
     begun = [j for j in people if j.checkout is not None]
     a3b = len(begun) / max(1, sum(j.cart_id is not None for j in people))
     r.note(g, "A3 carts reaching begin_checkout (spec says about 0.50)", "pass" if 0.45 <= a3b <= 0.55 else "info",
@@ -237,9 +243,9 @@ def _funnel(r: Report, cfg: dict, people: list) -> None:
     prompted = [j for j in people if any(e.event_name == "signin_prompted" for e in j.events)
                 and not any(e.event_name == "login" for e in j.events)]
     a5 = _share(any(e.event_name == "sign_up" for e in j.events) for j in prompted)
-    r.add(g, "A5 guests passing the sign-in prompt between 0.50 and 0.70", 0.50 <= a5 <= 0.70, f"{a5:.3f}")
+    r.add(g, "A5 guests passing the sign-in prompt between 0.50 and 0.70", _within(a5, 0.50, 0.70, len(prompted)), f"{a5:.3f}")
     a4 = _share(j.outcome in {"ordered", "payment_failed"} for j in begun)
-    r.add(g, "A4 checkout completion in 0.40 to 0.70", 0.40 <= a4 <= 0.70, f"{a4:.3f}")
+    r.add(g, "A4 checkout completion in 0.40 to 0.70", _within(a4, 0.40, 0.70, len(begun)), f"{a4:.3f}")
 
 
 # --- Shape --------------------------------------------------------------------

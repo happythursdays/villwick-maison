@@ -34,3 +34,4 @@ Thumbs.db
 CLAUDE.md
 
 .pytest_cache/
+simulator/output/
