@@ -291,7 +291,11 @@ def _planted(r: Report, sim: Simulation, cfg: dict, catalog: Catalog, promotions
     r.add(g, "P2 mobile adds to cart less than desktop", mobile < desktop, f"mobile {mobile:.3f}, desktop {desktop:.3f}")
     r.add(g, "P2 mobile drops more at the sign-in prompt", stop("mobile") > stop("desktop"),
           f"mobile {stop('mobile'):.2f}, desktop {stop('desktop'):.2f}")
-    r.note(g, "P3 rings abandon at the shipping step", "not_implemented", "checkout does not yet know what is in the cart")
+    # P3: of the carts that began checkout, how many left before giving shipping details
+    begun = [j for j in people if j.checkout is not None]
+    leave = lambda ring: _share(j.outcome == "abandoned_shipping" for j in begun if j.has_ring == ring)
+    r.add(g, "P3 rings abandon at the shipping step", leave(True) > leave(False) + 0.05,
+          f"carts with a ring {leave(True):.2f}, others {leave(False):.2f}")
     # P4
     asp = set(sim.aspirational_product_ids)
     wish = _share(w.product_id in asp for w in sim.wishlist)
@@ -316,8 +320,12 @@ def _planted(r: Report, sim: Simulation, cfg: dict, catalog: Catalog, promotions
             label = "P7 no-discount event" if p.discount == 0 else "P6 discount"
             r.note(g, f"{label}: traffic per day inside promotion {p.promotion_id} versus the 14 days before", "info",
                    f"x{lift:.2f} (seasonality overlaps by design)")
-    r.note(g, "P8 margin squeeze between repricings, recovery in year 2", "not_implemented", "price history and metal-cost drift are not applied yet")
-    r.note(g, "P9 demand bump before announced price increases", "not_implemented", "price_changes are not generated yet")
+    book = sim.catalog.price_book if sim.catalog is not None else None
+    if book is None:
+        r.note(g, "P8 margin squeeze between repricings, recovery in year 2", "not_implemented", "no price history (metal prices not supplied)")
+        r.note(g, "P9 demand bump before announced price increases", "not_implemented", "no price history (metal prices not supplied)")
+    else:
+        _price_effects(r, g, sim, cfg, days, detrended)
     # P10
     sets_orders = _share(any(i.bundle_id is not None for i in x.items) for x in orders)
     target = cfg["sets"]["A14_share_of_orders_with_full_set"]
@@ -333,8 +341,70 @@ def _planted(r: Report, sim: Simulation, cfg: dict, catalog: Catalog, promotions
     on = np.mean([detrended(x) for x in days if _is_payday(x, pay)])
     off = np.mean([detrended(x) for x in days if not _is_payday(x, pay)])
     r.add(g, "P12 paydays carry more traffic", on > off, f"ratio {on / off:.2f}")
-    r.note(g, "P13 decoys (chance or confounder patterns)", "not_implemented", "not built yet")
-    r.note(g, "P14 two weak effects near the noise level", "not_implemented", "not built yet")
+    _decoys_and_weak(r, g, people)
+
+
+def _price_effects(r: Report, g: str, sim: Simulation, cfg: dict, days, detrended) -> None:
+    """P8 (margin squeeze, recovery) and P9 (demand around announced increases)."""
+    from datetime import date as _date
+    book, catalog = sim.catalog.price_book, sim.catalog
+    variants = [v for p in catalog.products.values() for v in p.variants]
+    checkpoints = [days[0] + timedelta(days=45 * k) for k in range(0, 16)]
+    margin = [(d, float(np.mean([1 - book.unit_cost(v, d) / book.list_price(v, d) for v in variants])))
+              for d in checkpoints]
+    opening = margin[0][1]
+    year_one = [m for d, m in margin if d < _date(days[0].year + 1, days[0].month, 1)]
+    low = min(year_one)
+    final = margin[-1][1]
+    r.add(g, "P8 list-price margin is squeezed in year 1 and recovers in year 2",
+          low < opening - 0.015 and final > low + 0.005,
+          f"opening {opening:.3f}, year-1 low {low:.3f}, end {final:.3f}")
+    # Realized margin of what was sold, by half year (mix and promotions blur it, so info only).
+    halves: dict[str, list] = defaultdict(lambda: [0.0, 0.0])
+    for x in sim.orders.orders:
+        local = x.placed_at.astimezone(PH_TIME)
+        key = f"{local.year}-H{1 if local.month <= 6 else 2}"
+        for i in x.items:
+            halves[key][0] += float(i.quantity * (i.unit_list_price - i.unit_cost))
+            halves[key][1] += float(i.quantity * i.unit_list_price)
+    r.note(g, "P8 realized list-price margin of items sold, by half year", "info",
+           ", ".join(f"{k} {v[0] / v[1]:.3f}" for k, v in sorted(halves.items()) if v[1]))
+    # P9: sessions in the 7 days before each announced increase versus the 7 days after.
+    before, after = [], []
+    for effective in book.increase_dates:
+        before += [detrended(effective - timedelta(days=k)) for k in range(1, 8)
+                   if (effective - timedelta(days=k)) in set(days)]
+        after += [detrended(effective + timedelta(days=k)) for k in range(0, 7)
+                  if (effective + timedelta(days=k)) in set(days)]
+    if before and after:
+        ratio = np.mean(before) / np.mean(after)
+        r.add(g, "P9 demand bump before announced price increases and a dip after", ratio > 1.0,
+              f"{len(book.increase_dates)} announced increases; sessions per day before versus after x{ratio:.2f}")
+
+
+def _decoys_and_weak(r: Report, g: str, people: list) -> None:
+    """P13 decoys and P14 weak effects: measured, never expected to be large."""
+    new = [j for j in people if j.session.is_new_visitor]
+    cart = lambda js: _share(j.cart_id is not None for j in js)
+    by_source = {s: [j for j in people if j.session.traffic_source == s] for s in ("direct", "organic", "social", "referral", "paid")}
+    others = [j for j in people if j.session.traffic_source not in ("direct", "(not set)")]
+    all_gap = cart(by_source["direct"]) - cart(others)
+    new_gap = (cart([j for j in by_source["direct"] if j.session.is_new_visitor])
+               - cart([j for j in others if j.session.is_new_visitor]))
+    returning_direct = _share(not j.session.is_new_visitor for j in by_source["direct"])
+    returning_other = _share(not j.session.is_new_visitor for j in others)
+    r.add(g, "P13 decoy D1: direct looks strong overall, but the gap shrinks among new visitors",
+          all_gap > 0.005 and new_gap < 0.6 * all_gap,
+          f"cart share gap {all_gap:+.3f} overall, {new_gap:+.3f} among new visitors; "
+          f"returning share direct {returning_direct:.2f} versus other {returning_other:.2f}")
+    wishers = {e.customer_id for j in people for e in j.events if e.event_name == "add_to_wishlist"}
+    r.note(g, "P13 decoy D2: customers who wishlist also visit more", "info",
+           f"{len(wishers):,} customers wishlisted; see ground truth for the planted explanation (visit count)")
+    evening = lambda j: j.session.started_at.astimezone(PH_TIME).hour >= 20
+    ev = cart([j for j in people if evening(j)]) / max(1e-9, cart([j for j in people if not evening(j)]))
+    paid = cart(by_source["paid"]) / max(1e-9, cart(others))
+    r.note(g, "P14 weak effects: evening and paid-traffic cart share relative to the rest", "info",
+           f"evening x{ev:.2f}, paid x{paid:.2f} (planted at about x1.04 and x1.06)")
 
 
 # --- Privacy ------------------------------------------------------------------
@@ -351,9 +421,11 @@ def _privacy(r: Report, sim: Simulation) -> None:
 # --- Volumes ------------------------------------------------------------------
 
 # Estimated rows at the 100,000-session baseline (data dictionary, Tables sheet).
+# wishlist_items, order_items and payments were revised from 6,000, 2,400 and 1,800 (decision of Nov 30, 2026):
+# the old figures conflicted with the approved funnel and cart rules.
 ESTIMATES = {"customers": 3000, "customer_addresses": 4500, "carts": 5500, "cart_items": 8000,
-             "wishlist_items": 6000, "checkout_sessions": 2750, "orders": 1500, "order_items": 2400,
-             "order_status_history": 7500, "payments": 1800, "returns": 150, "sessions": 100000, "events": 700000}
+             "wishlist_items": 2100, "checkout_sessions": 2750, "orders": 1500, "order_items": 2000,
+             "order_status_history": 7500, "payments": 1650, "returns": 150, "sessions": 100000, "events": 700000}
 
 
 def _volumes(r: Report, sim: Simulation, cfg: dict) -> None:
@@ -371,6 +443,14 @@ def _volumes(r: Report, sim: Simulation, cfg: dict) -> None:
     for table, est in ESTIMATES.items():
         want = est * scale
         ratio = actual[table] / want
-        r.add(g, table, 0.8 <= ratio <= 1.2, f"{actual[table]:,} rows against about {want:,.0f} (x{ratio:.2f})")
-    for table in ("consent_log", "price_changes", "banners"):
-        r.note(g, table, "not_implemented", "not generated yet")
+        detail = f"{actual[table]:,} rows against about {want:,.0f} (x{ratio:.2f})"
+        r.add(g, table, 0.8 <= ratio <= 1.2, detail)
+    r.add(g, "consent_log: three rows per customer (terms, privacy, marketing)",
+          len(sim.consent_log) == 3 * len(sim.state.customers), f"{len(sim.consent_log):,} rows")
+    if sim.catalog is not None and sim.catalog.price_book is not None:
+        r.add(g, "price_changes: one row per variant per repricing that moved the price", len(sim.price_changes) > 0,
+              f"{len(sim.price_changes):,} rows")
+    else:
+        r.note(g, "price_changes", "not_implemented", "no price history (metal prices not supplied)")
+    r.add(g, "banners: evergreen slides plus a hero slide and promo slot per campaign", len(sim.banners) > 0,
+          f"{len(sim.banners):,} rows")

@@ -65,6 +65,7 @@ class CartLine:
     bundle_id: int | None
     added_at: datetime
     removed_at: datetime | None = None
+    list_price_at_add: float = 0.0       # catalog price in force on the day of adding (0 = use the current one)
 
 
 @dataclass
@@ -84,10 +85,30 @@ class Journey:
     cart_customer_id: object | None = None     # the guest cart merges into this customer's cart
     checkout: object | None = None             # CheckoutRecord, when checkout began
     payment_method: str | None = None
+    has_ring: bool = False                     # any ring in the cart (drives planted effect P3)
 
     @property
     def has_items(self) -> bool:
         return any(line.removed_at is None for line in self.cart_lines)
+
+
+def _weak_effects(cfg: dict, session) -> float:
+    """Planted effects P14: two small lifts, close to the noise level."""
+    w = cfg["weak_effects"]
+    factor = 1.0
+    if session.started_at.astimezone(PH_TIME).hour >= w["W1_evening_from_hour"]:
+        factor *= w["W1_evening_cart_multiplier"]
+    if session.traffic_source == "paid":
+        factor *= w["W2_paid_cart_multiplier"]
+    return factor
+
+
+def catalog_product(catalog: Catalog, variant_id: int) -> int:
+    """Product id of a variant."""
+    for product in catalog.products.values():
+        if any(v.variant_id == variant_id for v in product.variants):
+            return product.product_id
+    raise KeyError(variant_id)
 
 
 def product_popularity(cfg: dict, catalog: Catalog, rng: np.random.Generator,
@@ -239,10 +260,11 @@ def simulate_browse(
               * mods["returning"]["new" if session.is_new_visitor else "returning"]
               * mods["shopper_type"][shopper]
               * (mods["known_customer"] if is_customer else 1.0)
+              * _weak_effects(cfg, session)
               * day.conversion_factor)
     p_cart = min(p_cart, 0.95)
     if journey.cart_id is None and rng.random() < p_cart:
-        _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids, cart_affinity or {})
+        _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids, cart_affinity or {}, day)
 
     journey.t_end = clock.t
     return journey
@@ -257,7 +279,7 @@ def _browse_bundle(cfg, catalog, journey, emit, rng, active_promos) -> None:
     journey.bundle_seen = bid
 
 
-def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids, affinity) -> None:
+def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, cart_ids, affinity, day) -> None:
     b = cfg["behavior"]
     qty_keys = [int(k) for k in b["quantity"]]
     qty_p = np.array(list(b["quantity"].values()), dtype=float)
@@ -268,7 +290,8 @@ def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, c
     def add_line(variant: Variant, qty: int, price: float, bundle_id=None) -> CartLine:
         ev = emit("add_to_cart", product_id=variant.product_id, variant_id=variant.variant_id,
                   cart_id=cart_id, bundle_id=bundle_id, properties={"quantity": qty, "price": price})
-        line = CartLine(cart_id, variant.variant_id, qty, price, bundle_id, ev.event_timestamp)
+        line = CartLine(cart_id, variant.variant_id, qty, price, bundle_id, ev.event_timestamp,
+                        list_price_at_add=catalog.list_price(variant, day.day))
         journey.cart_lines.append(line)
         return line
 
@@ -277,17 +300,24 @@ def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, c
         for pid in bundle.product_ids:
             product = catalog.products[pid]
             variant = product.variants[int(rng.integers(len(product.variants)))]
-            add_line(variant, 1, round(variant.list_price * (1 - bundle.discount_pct), 2), bundle.bundle_id)
+            add_line(variant, 1, round(catalog.list_price(variant, day.day) * (1 - bundle.discount_pct), 2), bundle.bundle_id)
     else:
         w = np.array([affinity.get(pid, 1.0) for pid in viewed], dtype=float)
-        picks = [viewed[int(rng.choice(len(viewed), p=w / w.sum()))]]
-        if len(viewed) > 1 and rng.random() < b["second_line_prob"]:
-            picks.append(viewed[int(rng.choice(len(viewed), p=w / w.sum()))])
+        first = int(rng.choice(len(viewed), p=w / w.sum()))
+        picks = [viewed[first]]
+        remaining = [i for i in range(len(viewed)) if i != first]
+        for prob in (b["second_line_prob"], b["third_line_prob"]):   # more products from those viewed
+            if not remaining or rng.random() >= prob:
+                break
+            ww = w[remaining]
+            pick = remaining[int(rng.choice(len(remaining), p=ww / ww.sum()))]
+            picks.append(viewed[pick])
+            remaining.remove(pick)
         for pid in dict.fromkeys(picks):                      # no duplicate product lines
             product = catalog.products[pid]
             variant = product.variants[int(rng.integers(len(product.variants)))]
             qty = int(rng.choice(qty_keys, p=qty_p / qty_p.sum()))
-            price = round(variant.list_price * (1 - _discount(active_promos, product)), 2)
+            price = round(catalog.list_price(variant, day.day) * (1 - _discount(active_promos, product)), 2)
             add_line(variant, qty, price)
 
     # Some shoppers take a line back out.
@@ -298,6 +328,9 @@ def _fill_cart(cfg, catalog, journey, emit, clock, rng, active_promos, viewed, c
             line.removed_at = ev.event_timestamp
     if rng.random() < b["view_cart_prob"]:
         emit("view_cart", cart_id=cart_id)
+    rings = {cid for cid, name in catalog.category_names.items() if name == "Rings"}
+    journey.has_ring = any(catalog.products[catalog_product(catalog, line.variant_id)].category_id in rings
+                           for line in journey.cart_lines if line.removed_at is None)
 
 
 def browse_sessions(

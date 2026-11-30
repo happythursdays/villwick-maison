@@ -37,7 +37,8 @@ def test_report_lists_every_group_and_unbuilt_effects(good):
     groups = {c.group.split(" (")[0] for c in report.checks}
     assert {"Integrity", "Time order", "Funnel", "Shape", "Planted patterns", "Privacy", "Volumes"} <= groups
     todo = {c.name for c in report.checks if c.status == "not_implemented"}
-    assert any(n.startswith("P3") for n in todo) and any(n.startswith("P13") for n in todo)
+    assert any(n.startswith("P8") for n in todo) and any(n.startswith("P9") for n in todo)   # no metal prices given
+    assert not any(n.startswith(("P3", "P13", "P14")) for n in todo)
     assert report.counts()["pass"] > 20
 
 

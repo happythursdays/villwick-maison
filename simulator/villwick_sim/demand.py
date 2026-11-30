@@ -39,6 +39,7 @@ class Promotion:
     discount: float = 0.0
     category_ids: tuple[int, ...] = ()
     product_ids: tuple[int, ...] = ()
+    name: str = ""
 
 
 @dataclass(frozen=True)

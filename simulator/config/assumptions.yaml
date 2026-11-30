@@ -27,12 +27,15 @@ volume:
 funnel:
   A1_product_view_share: 0.55            # range 0.45 to 0.65
   A2_add_to_cart_share: 0.045            # range 0.04 to 0.15; set so total carts land near the data dictionary estimate (5,500 at baseline)
-  A3_cart_to_checkout_intent: 0.70       # carts reaching checkout_intent
+  A3_cart_to_checkout_intent: 0.75       # carts reaching checkout_intent
   A3_begin_checkout_overall: 0.50        # carts reaching begin_checkout (customers pass automatically)
   A4_step_pass:                          # checkout completion is the product of these
     shipping: 0.85
-    payment: 0.85
-    final_confirmation: 0.76             # product is about 0.55; range 0.40 to 0.70
+    payment: 0.88
+    final_confirmation: 0.82             # product is about 0.55; range 0.40 to 0.70
+  P3_ring_shipping:                      # planted: rings abandon at the shipping step (subtracted from the shipping pass)
+    drop: 0.20
+    mobile_extra_drop: 0.05
   A5_guest_stops_at_signin_prompt:       # guests who stop; spec table says 60% pass
     base: 0.40
     device_adjustment:                   # added to base
@@ -89,6 +92,7 @@ visitors:
     paid: 0.05
     "(not set)": 0.02
   A19_returning_visitor_share: 0.25
+  D1_returning_direct_share: 0.55        # decoy: returning visitors mostly arrive as 'direct' (confounds channel and conversion)
   returning_weight_by_shopper_type:      # who comes back; buyers return more than browsers
     browser: 1.0
     self_purchaser: 5.0
@@ -147,7 +151,12 @@ visitors:
 # --- Pricing, promotions and sets (A8, A9, A13, A14, A20) ---------------------
 pricing:
   repricing_months: [1, 4, 7, 10]
-  A8_pass_through: 0.85                  # range 0.70 to 1.00
+  A8_pass_through: 0.85                  # range 0.70 to 1.00 (documented central value)
+  A8_pass_through_range: [0.70, 1.00]    # each repricing draws its share from this range
+  P8_year1_squeeze: 0.70                 # planted: in year 1 prices pass on less of the metal rise (squeeze)
+  P8_year2_catch_up: 1.15                # planted: in year 2 prices catch up, so margin recovers
+  P8_year2_margin_rebuild: 0.012         # planted: extra price rise at each year-2 repricing, rebuilding margin
+  announce_min_share: 0.5                # an increase counts as announced when this share of variants rise
   A20_price_change_response:
     bump_before_days: 7
     bump_multiplier: 1.05
@@ -192,8 +201,9 @@ behavior:
   tier_popularity: {Entry: 1.6, Core: 1.0, Signature: 0.5}
   popularity_sigma: 0.5                  # log-normal spread of product popularity
   promo_product_boost: 0.8               # extra weight for products in an active promotion
-  second_line_prob: 0.45                 # a second product added to the same cart
-  quantity: {1: 0.85, 2: 0.12, 3: 0.03}
+  second_line_prob: 0.60                 # a second product added to the same cart, from those viewed
+  third_line_prob: 0.40                  # a third product, given a second
+  quantity: {1: 0.72, 2: 0.22, 3: 0.06}
   remove_line_prob: 0.08
   view_cart_prob: 0.85
   P4_aspirational:                       # planted: wishlisted heavily, rarely bought
@@ -201,8 +211,9 @@ behavior:
     tier: Signature
     view_popularity_boost: 2.5           # viewed more than the tier suggests
     cart_affinity: 0.15                  # weight when choosing which viewed product to add
-    wishlist_boost: 5.0                  # multiplier on the wishlist probability
-  wishlist_prob_per_view: 0.10           # signed-in customers viewing a product
+    guest_pick_boost: 5.0                # multiplier on a guest's heart-tap probability for these products
+    wishlist_boost: 3.0                  # multiplier on the wishlist probability
+  wishlist_prob_per_view: 0.30           # signed-in customers viewing a product
   wishlist_removal_prob: 0.10            # removed in a later session
   bundle_view_prob: {set_shopper: 0.30, other: 0.03, sets_landing_min: 0.20}
   event_gap: {median_seconds: 25, sigma: 0.8}
@@ -211,8 +222,10 @@ behavior:
 # The funnel numbers themselves (A3 to A5) are in the funnel block above.
 checkout:
   status: proposed
-  known_customer_signed_in_share: 0.50   # returning customers whose login is still active
-  register_without_cart_prob: 0.02       # product viewers who create an account without a cart
+  known_customer_signed_in_share: 0.850   # returning customers whose login is still active
+  register_without_cart_prob: 0.0      # product viewers who create an account without a cart
+  wishlist_guest_tap_prob: 0.012         # per product view, guests who tap the wishlist heart (and are asked to sign up)
+  wishlist_guest_register_prob: 0.40     # of those, the share who register on the spot
   login_stop_prob: 0.05                  # returning customers who give up at login (forgot password)
   email_verified_share: 0.90
   verification_status_mix:               # simulated identity check; no real checks exist
@@ -226,8 +239,8 @@ checkout:
 orders:
   A10_return_rate:
     status: planted
-    default: 0.055
-    rings: 0.09                          # sizing
+    default: 0.075
+    rings: 0.13                          # sizing
   return_window_hours: 168               # exactly 7 x 24 hours from delivered_at
   A11_repeat_purchase_share: 0.12        # buyers who buy again within the window
   A12_shipping_days:                     # placed -> shipped
@@ -236,7 +249,7 @@ orders:
   A12_delivery_days:                     # shipped -> delivered
     default: {min: 2, max: 7}
     NCR: {min: 2, max: 4}
-  A21_payment_failure_rate: 0.04
+  A21_payment_failure_rate: 0.15
   A21_cancellation_rate: 0.03            # before shipment
   payment_mix:
     card: 0.45
@@ -275,3 +288,15 @@ data_quality:
   out_of_order_seconds: {min: 1, max: 20}
   duplicate_same_timestamp_share: 0.70   # the rest are repeated one second later
   out_of_order_share_of_noise: 0.50      # noisy events that are out of order rather than duplicated
+
+# --- Weak effects (P14): planted close to the noise level ---------------------
+weak_effects:
+  W1_evening_from_hour: 20               # local hour
+  W1_evening_cart_multiplier: 1.04       # evening sessions add to cart slightly more often
+  W2_paid_cart_multiplier: 1.06          # paid-traffic sessions add to cart slightly more often
+
+# --- Consent log ----------------------------------------------------------------
+consent:
+  versions: ["v1.0", "v1.1"]
+  new_version_from: "2025-09-01"         # customers who sign up from this date accept the newer documents
+  marketing_opt_in_share: 0.35

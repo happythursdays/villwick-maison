@@ -211,7 +211,8 @@ def _build_items(catalog, promos, journey, order_id, item_ids) -> list[OrderItem
             continue
         v = variants[line.variant_id]
         product = catalog.products[v.product_id]
-        list_price = money(v.list_price)
+        list_price = money(line.list_price_at_add or v.list_price)
+        order_day = journey.t_end.astimezone(PH_TIME).date()
         qty = line.quantity
         if line.bundle_id is not None:
             bundle = catalog.bundles[line.bundle_id]
@@ -225,7 +226,7 @@ def _build_items(catalog, promos, journey, order_id, item_ids) -> list[OrderItem
             bundle_discount = Decimal("0.00")
         net = list_price - unit_discount
         items.append(OrderItem(next(item_ids), order_id, v.variant_id, v.product_id, qty, list_price,
-                               unit_discount, net, money(v.unit_cost), promo_id, line.bundle_id,
+                               unit_discount, net, money(catalog.unit_cost(v, order_day)), promo_id, line.bundle_id,
                                bundle_discount, (qty * net - bundle_discount).quantize(CENT)))
     return items
 

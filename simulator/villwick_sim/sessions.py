@@ -87,6 +87,14 @@ def generate_sessions(
     base_weight = np.zeros(capacity)             # how likely each visitor is to come back (by shopper type)
     is_gift = np.zeros(capacity, dtype=bool)
     return_weight = vis["returning_weight_by_shopper_type"]
+    # Decoy D1: returning visitors mostly arrive as 'direct'. They also buy more, so 'direct'
+    # looks like a strong channel although the channel itself has no effect. New visitors get
+    # a mix with less 'direct', so the overall traffic mix still matches A18.
+    mix = vis["A18_traffic_source_mix"]
+    q, r = vis["D1_returning_direct_share"], vis["A19_returning_visitor_share"]
+    new_direct = max(0.0, (mix["direct"] - r * (q + (1 - q) * mix["direct"])) / (1 - r))
+    new_visitor_mix = {k: (new_direct if k == "direct" else v * (1 - new_direct) / (1 - mix["direct"]))
+                       for k, v in mix.items()}
 
     for day in days:
         n = day.sessions
@@ -101,6 +109,8 @@ def generate_sessions(
 
         devices = _pick(rng, vis["A17_device_mix"], n)
         sources = _pick(rng, vis["A18_traffic_source_mix"], n)
+        new_sources = _pick(rng, new_visitor_mix, n)
+        direct_draw = rng.random(n)
         landings = _pick(rng, vis["landing_page_mix"], n)
         shopper_types = _pick(rng, vis["A19_shopper_types"], n)
 
@@ -123,6 +133,7 @@ def generate_sessions(
                 visitor = visitors[index]
                 device = visitor.device_type if keep_device[i] else str(devices[i])
                 is_new = False
+                source = "direct" if direct_draw[i] < vis["D1_returning_direct_share"] else str(sources[i])
             else:
                 visitor = Visitor(_uuid4(rng), str(devices[i]), str(shopper_types[i]))
                 visitors.append(visitor)
@@ -131,6 +142,7 @@ def generate_sessions(
                 is_gift[index] = visitor.shopper_type == "gift_or_occasion"
                 device = visitor.device_type
                 is_new = True
+                source = str(new_sources[i])
 
             local = datetime(day.day.year, day.day.month, day.day.day,
                              int(hours[i]), int(minutes[i]), int(seconds[i]), tzinfo=PH_TIME)
@@ -139,11 +151,11 @@ def generate_sessions(
                 anonymous_id=visitor.anonymous_id,
                 started_at=local.astimezone(timezone.utc),
                 device_type=device,
-                traffic_source=str(sources[i]),
+                traffic_source=source,
                 landing_page=str(landings[i]),
                 is_new_visitor=is_new,
                 visitor_index=index,
-                utm_campaign=_campaign(vis, str(sources[i]), float(campaigns[i]), rng),
+                utm_campaign=_campaign(vis, source, float(campaigns[i]), rng),
             ))
 
     return sessions, visitors

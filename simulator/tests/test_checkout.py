@@ -36,6 +36,12 @@ def names(journey):
     return [e.event_name for e in journey.events]
 
 
+def funnel_names(journey):
+    """Event names without the sign-up prompt a guest gets from the wishlist heart."""
+    return [e.event_name for e in journey.events
+            if not (e.properties or {}).get("reason") == "wishlist"]
+
+
 def test_same_seed_gives_same_result(cfg):
     cfg = dict(cfg, volume=dict(cfg["volume"], tier="dev"))
     (a, sa), (b, sb) = run(cfg), run(cfg)
@@ -65,7 +71,7 @@ def test_checkout_events_follow_the_funnel_order(result):
     rank = {n: i for i, n in enumerate(["checkout_intent", "signin_prompted", "sign_up", "login",
                                         "begin_checkout", "add_shipping_info", "add_payment_info"])}
     for j in result[0]:
-        seq = [n for n in names(j) if n in rank]
+        seq = [n for n in funnel_names(j) if n in rank]
         assert [rank[n] for n in seq] == sorted(rank[n] for n in seq)
         assert not ("sign_up" in seq and "login" in seq)
         if "begin_checkout" in seq:
@@ -83,10 +89,10 @@ def test_checkout_intent_share_matches_assumption(result, cfg):
 def test_guest_pass_rate_at_signin_prompt_follows_a5(result, cfg):
     a5 = cfg["funnel"]["A5_guest_stops_at_signin_prompt"]
     guests = [j for j in result[0]
-              if "signin_prompted" in names(j) and "login" not in names(j)
-              and (j.outcome == "stopped_at_signin" or "sign_up" in names(j))]
+              if "signin_prompted" in funnel_names(j) and "login" not in names(j)
+              and (j.outcome == "stopped_at_signin" or "sign_up" in funnel_names(j))]
     expected = np.mean([1 - (a5["base"] + a5["device_adjustment"][j.session.device_type]) for j in guests])
-    observed = np.mean(["sign_up" in names(j) for j in guests])
+    observed = np.mean(["sign_up" in funnel_names(j) for j in guests])
     assert observed == pytest.approx(expected, abs=0.05)
 
 
@@ -94,7 +100,14 @@ def test_checkout_completion_matches_a4(result, cfg):
     begun = [j for j in result[0] if "begin_checkout" in names(j)]
     done = [j for j in begun if j.outcome == "ready_to_order"]
     p = cfg["funnel"]["A4_step_pass"]
-    assert len(done) / len(begun) == pytest.approx(p["shipping"] * p["payment"] * p["final_confirmation"], abs=0.05)
+    p3 = cfg["funnel"]["P3_ring_shipping"]
+
+    def expected(j):                                     # rings drop the shipping pass (planted P3)
+        ship = p["shipping"] - (p3["drop"] + (p3["mobile_extra_drop"] if j.session.device_type == "mobile" else 0.0)
+                                if j.has_ring else 0.0)
+        return ship * p["payment"] * p["final_confirmation"]
+
+    assert len(done) / len(begun) == pytest.approx(np.mean([expected(j) for j in begun]), abs=0.05)
 
 
 def test_guest_events_have_no_customer_until_sign_in(result):

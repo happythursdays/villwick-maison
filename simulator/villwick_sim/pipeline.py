@@ -13,8 +13,12 @@ import numpy as np
 from .browse import Journey, browse_sessions, plant_aspirational_products
 from .catalog import Catalog
 from .checkout import CheckoutState, new_state, simulate_checkout
+from dataclasses import replace
+
 from .demand import DayDemand, Promotion, daily_demand
+from .extras import Banner, ConsentRecord, make_banners, make_consent_log
 from .orders import OrderResult, place_orders
+from .pricing import PriceBook, PriceChange, build_price_book
 from .quality import QualityReport, add_event_noise, blank_optional_fields, inject_bots
 from .sessions import Visitor, generate_sessions
 from .wishlists import WishlistItem, add_wishlists
@@ -32,15 +36,27 @@ class Simulation:
     aspirational_product_ids: list[int]
     quality: QualityReport
     cfg: dict = field(repr=False, default_factory=dict)
+    catalog: Catalog | None = field(repr=False, default=None)
+    price_changes: list[PriceChange] = field(default_factory=list)
+    banners: list[Banner] = field(default_factory=list)
+    consent_log: list[ConsentRecord] = field(default_factory=list)
 
 
-def simulate(cfg: dict, catalog: Catalog, promotions: list[Promotion], seed: int) -> Simulation:
+def simulate(cfg: dict, catalog: Catalog, promotions: list[Promotion], seed: int,
+             metal_prices: dict | None = None) -> Simulation:
     """Run every stage. The same seed and configuration always give the same data."""
-    rngs = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(10)]
-    days = daily_demand(cfg, rngs[0], promotions=promotions)
+    rngs = [np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(13)]
+    price_changes: list[PriceChange] = []
+    increase_dates: list = []
+    if metal_prices:                                   # price history needs the metal price series
+        book = build_price_book(cfg, catalog, metal_prices, rngs[10])
+        catalog = replace(catalog, price_book=book)
+        price_changes, increase_dates = book.changes, book.increase_dates
+    days = daily_demand(cfg, rngs[0], promotions=promotions, price_increase_dates=increase_dates)
     sessions, visitors = generate_sessions(cfg, days, rngs[1])
     aspirational = plant_aspirational_products(cfg, catalog, rngs[2])
     state = new_state(rngs[3])
+    state.aspirational = frozenset(aspirational)
     journeys = browse_sessions(
         cfg, catalog, days, sessions, visitors, promotions, rngs[4], aspirational,
         is_customer=lambda index: index in state.by_visitor,
@@ -58,7 +74,10 @@ def simulate(cfg: dict, catalog: Catalog, promotions: list[Promotion], seed: int
     add_event_noise(cfg, journeys, report, rngs[9])
     blank_optional_fields(cfg, journeys, state, report, rngs[9])
     journeys.sort(key=lambda j: j.session.started_at)
-    return Simulation(seed, days, visitors, journeys, state, orders, wishlist, aspirational, report, cfg)
+    banners = make_banners(cfg, promotions)
+    consent_log = make_consent_log(cfg, state, rngs[11])
+    return Simulation(seed, days, visitors, journeys, state, orders, wishlist, aspirational, report, cfg,
+                      catalog, price_changes, banners, consent_log)
 
 
 def _code_version() -> str:
@@ -85,6 +104,18 @@ def ground_truth(sim: Simulation) -> dict:
             "A9_promotion_effects": cfg["promotions"]["A9_effects"],
             "A13_set_discount": cfg["sets"]["A13_set_discount"],
             "A20_price_change_response": cfg["pricing"]["A20_price_change_response"],
+            "P3_ring_shipping": cfg["funnel"]["P3_ring_shipping"],
+            "P8_margin_squeeze": {k: cfg["pricing"][k] for k in
+                                  ("A8_pass_through_range", "P8_year1_squeeze", "P8_year2_catch_up")},
+            "P9_announced_increase_dates": [d.isoformat() for d in (
+                sim.catalog.price_book.increase_dates if sim.catalog and sim.catalog.price_book else [])],
+            "P14_weak_effects": cfg["weak_effects"],
+            "P13_decoys": {
+                "D1": "Traffic source 'direct' looks like the best channel because returning visitors, who "
+                      "convert more, mostly arrive as direct. Share: " + str(cfg["visitors"]["D1_returning_direct_share"]),
+                "D2": "Customers who wishlist look more valuable because they visit more often. "
+                      "No effect of wishlisting on buying is planted.",
+            },
         },
         "shopper_type_counts": dict(Counter(v.shopper_type for v in sim.visitors)),
         "data_quality": {
@@ -99,5 +130,8 @@ def ground_truth(sim: Simulation) -> dict:
             "customers": len(sim.state.customers),
             "orders": len(sim.orders.orders),
             "wishlist_items": len(sim.wishlist),
+            "price_changes": len(sim.price_changes),
+            "banners": len(sim.banners),
+            "consent_log": len(sim.consent_log),
         },
     }

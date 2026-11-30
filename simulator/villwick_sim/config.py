@@ -113,7 +113,7 @@ def validate(cfg: dict) -> None:
         raise ConfigError("behavior.extra_products_geometric_p values must be in (0, 1]")
     for name in ("search_before_browse_prob", "filter_prob_per_list", "select_content_prob",
                  "home_extra_list_prob", "new_list_prob_between_products", "banner_view_prob_when_active",
-                 "banner_click_prob", "second_line_prob", "remove_line_prob", "view_cart_prob"):
+                 "banner_click_prob", "second_line_prob", "third_line_prob", "remove_line_prob", "view_cart_prob"):
         _check_share(f"behavior.{name}", b[name])
 
     # Sign-in and checkout
@@ -142,6 +142,25 @@ def validate(cfg: dict) -> None:
                  "A24_missing_optional_field_share", "bot_reuse_share", "duplicate_same_timestamp_share",
                  "out_of_order_share_of_noise"):
         _check_share(f"data_quality.{name}", cfg["data_quality"][name])
+
+    # Planted effects added with price history, wishlists, decoys and weak effects
+    p = cfg["pricing"]
+    low, high = p["A8_pass_through_range"]
+    if not 0 < low <= high <= 1.5:
+        raise ConfigError("pricing.A8_pass_through_range must satisfy 0 < low <= high <= 1.5")
+    for name in ("P8_year1_squeeze", "P8_year2_catch_up"):
+        if p[name] <= 0:
+            raise ConfigError(f"pricing.{name} must be positive")
+    _check_share("pricing.announce_min_share", p["announce_min_share"])
+    p3 = cfg["funnel"]["P3_ring_shipping"]
+    if not 0 <= p3["drop"] + p3["mobile_extra_drop"] < cfg["funnel"]["A4_step_pass"]["shipping"]:
+        raise ConfigError("funnel.P3_ring_shipping drops must leave a positive shipping pass rate")
+    for name in ("wishlist_guest_tap_prob", "wishlist_guest_register_prob"):
+        _check_share(f"checkout.{name}", cfg["checkout"][name])
+    _check_share("visitors.D1_returning_direct_share", visitors["D1_returning_direct_share"])
+    if not 0 <= cfg["weak_effects"]["W1_evening_from_hour"] <= 23:
+        raise ConfigError("weak_effects.W1_evening_from_hour must be a local hour 0 to 23")
+    _check_share("consent.marketing_opt_in_share", cfg["consent"]["marketing_opt_in_share"])
 
     # Return window is exactly 7 x 24 hours
     if cfg["orders"]["return_window_hours"] != 168:

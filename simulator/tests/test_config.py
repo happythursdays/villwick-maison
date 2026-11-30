@@ -65,3 +65,17 @@ def test_landing_page_mix_must_add_up(cfg):
     bad["visitors"]["landing_page_mix"]["/"] = 0.9
     with pytest.raises(ConfigError, match="landing_page_mix"):
         validate(bad)
+
+
+def test_rejects_ring_shipping_drop_that_removes_every_pass():
+    cfg = load_assumptions()
+    cfg["funnel"]["P3_ring_shipping"]["drop"] = 0.9
+    with pytest.raises(ConfigError, match="P3_ring_shipping"):
+        validate(cfg)
+
+
+def test_rejects_pass_through_range_out_of_order():
+    cfg = load_assumptions()
+    cfg["pricing"]["A8_pass_through_range"] = [1.0, 0.7]
+    with pytest.raises(ConfigError, match="A8_pass_through_range"):
+        validate(cfg)

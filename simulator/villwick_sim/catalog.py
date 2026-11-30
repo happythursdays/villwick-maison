@@ -15,7 +15,10 @@ class Variant:
     product_id: int
     size_label: str
     list_price: float
-    unit_cost: float = 0.0               # current unit cost snapshot (metal + stone + labor)
+    unit_cost: float = 0.0               # unit cost snapshot at the end of the window (metal + stone + labor)
+    metal_weight_g: float = 0.0          # inputs for the cost history (pricing.py); 0 means unknown
+    stone_cost: float = 0.0
+    labor_cost: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,7 @@ class Product:
     collection_id: int
     price_tier: str                      # Entry | Core | Signature
     variants: tuple[Variant, ...]
+    metal: str = ""                      # e.g. '18k yellow gold'; used to pick the metal price series
 
 
 @dataclass(frozen=True)
@@ -41,6 +45,15 @@ class Catalog:
     products: dict[int, Product]
     bundles: dict[int, Bundle]
     category_names: dict[int, str] = field(default_factory=dict)
+    price_book: object = None            # pricing.PriceBook once price history is built
+
+    def list_price(self, variant: Variant, day) -> float:
+        """List price in force on a local day (the catalog price when no history exists)."""
+        return variant.list_price if self.price_book is None else self.price_book.list_price(variant, day)
+
+    def unit_cost(self, variant: Variant, day) -> float:
+        """Unit cost on a local day (the catalog snapshot when no history exists)."""
+        return variant.unit_cost if self.price_book is None else self.price_book.unit_cost(variant, day)
 
     @property
     def product_ids(self) -> list[int]:
@@ -51,11 +64,12 @@ def load_catalog(conn) -> Catalog:
     """Read active products, variants and bundles through a psycopg connection."""
     with conn.cursor() as cur:
         cur.execute("""
-            select product_id, name, category_id, collection_id, price_tier
+            select product_id, name, category_id, collection_id, price_tier, metal
             from app.products where is_active order by product_id""")
         product_rows = cur.fetchall()
         cur.execute("""
-            select variant_id, product_id, size_label, list_price, current_unit_cost
+            select variant_id, product_id, size_label, list_price, current_unit_cost,
+                   metal_weight_g, stone_cost, labor_cost
             from app.product_variants where is_active order by variant_id""")
         variant_rows = cur.fetchall()
         cur.execute("""
@@ -68,12 +82,13 @@ def load_catalog(conn) -> Catalog:
         category_rows = cur.fetchall()
 
     variants: dict[int, list[Variant]] = {}
-    for vid, pid, label, price, cost in variant_rows:
-        variants.setdefault(pid, []).append(Variant(vid, pid, label, float(price), float(cost)))
+    for vid, pid, label, price, cost, grams, stone, labor in variant_rows:
+        variants.setdefault(pid, []).append(Variant(vid, pid, label, float(price), float(cost),
+                                                    float(grams), float(stone), float(labor)))
 
     products = {
-        pid: Product(pid, name, cat, col, tier, tuple(variants[pid]))
-        for pid, name, cat, col, tier in product_rows
+        pid: Product(pid, name, cat, col, tier, tuple(variants[pid]), metal)
+        for pid, name, cat, col, tier, metal in product_rows
         if pid in variants                      # a product with no active variant cannot be sold
     }
     members: dict[int, list[int]] = {}
@@ -94,7 +109,7 @@ def load_promotions(conn) -> list:
     with conn.cursor() as cur:
         cur.execute("""
             select promotion_id, start_date, end_date,
-                   case when discount_type = 'percent' then discount_value else 0 end
+                   case when discount_type = 'percent' then discount_value else 0 end, name
             from app.promotions order by promotion_id""")
         promos = cur.fetchall()
         cur.execute("select promotion_id, category_id, product_id from app.promotion_targets")
@@ -107,5 +122,12 @@ def load_promotions(conn) -> list:
         if prod is not None:
             prods.setdefault(pid, []).append(prod)
     return [Promotion(pid, start, end, float(disc), tuple(sorted(cats.get(pid, []))),
-                      tuple(sorted(prods.get(pid, []))))
-            for pid, start, end, disc in promos]
+                      tuple(sorted(prods.get(pid, []))), name)
+            for pid, start, end, disc, name in promos]
+
+
+def load_metal_prices(conn) -> dict:
+    """Monthly metal prices in PHP per gram: {(first_of_month, 'gold'|'silver'|'platinum'): price}."""
+    with conn.cursor() as cur:
+        cur.execute("select price_date, metal, price_php_per_gram from app.metal_prices order by price_date")
+        return {(d, m): float(p) for d, m, p in cur.fetchall()}

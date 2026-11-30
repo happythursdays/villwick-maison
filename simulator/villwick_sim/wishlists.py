@@ -4,6 +4,9 @@ Signed-in customers can wishlist a product they are viewing. The aspirational
 products planted as effect P4 are wishlisted far more often than their tier
 suggests, and bought rarely (browse.py lowers their cart affinity).
 
+A guest who taps the heart is asked to sign up (checkout.py); the ones who register
+leave an add_to_wishlist event that is turned into a row here.
+
 Events: add_to_wishlist right after the product view; remove_from_wishlist at the
 start of a later signed-in session. Table rows: one per add, with removed_at set
 when the removal happened.
@@ -50,6 +53,11 @@ def add_wishlists(cfg: dict, journeys: list[Journey], aspirational: list[int],
         out: list[EventRecord] = []
         for i, e in enumerate(events):
             out.append(e)
+            if e.event_name == "add_to_wishlist" and e.customer_id is not None:
+                # Left by checkout.py when a guest registered from the wishlist heart.
+                items.append(WishlistItem(next(ids), e.customer_id, e.product_id, e.event_timestamp))
+                active.add((e.customer_id, e.product_id))
+                continue
             if e.event_name != "view_item" or e.product_id is None or e.customer_id is None:
                 continue
             key = (e.customer_id, e.product_id)

@@ -77,6 +77,7 @@ class CheckoutState:
     customers: list[Customer] = field(default_factory=list)
     by_visitor: dict[int, Customer] = field(default_factory=dict)
     checkout_ids: "itertools.count" = field(default_factory=lambda: itertools.count(1))
+    aspirational: frozenset = frozenset()      # P4 products, wishlisted more often
 
 
 def new_state(rng: np.random.Generator) -> CheckoutState:
@@ -124,6 +125,51 @@ def _cart_value(journey: Journey) -> float:
     return round(sum(l.quantity * l.unit_price_at_add for l in journey.cart_lines if l.removed_at is None), 2)
 
 
+def _wishlist_signup(cfg, journey, session, state, rng) -> Customer | None:
+    """A guest taps the wishlist heart on a product and is asked to sign up.
+
+    Some register on the spot (the wishlist add is recorded by wishlists.py from the
+    add_to_wishlist event left here); the rest close the prompt. Returns the new customer.
+    """
+    c = cfg["checkout"]
+    views = [(i, e) for i, e in enumerate(journey.events)
+             if e.event_name == "view_item" and e.product_id is not None]
+    boost = cfg["behavior"]["P4_aspirational"]["guest_pick_boost"]
+    chosen = None
+    for i, view in views:                                      # each product view is a chance to tap the heart
+        p = min(0.95, c["wishlist_guest_tap_prob"] * (boost if view.product_id in state.aspirational else 1.0))
+        if rng.random() < p:
+            chosen = (i, view)
+            break
+    if chosen is None:
+        return None
+    i, view = chosen
+    events = journey.events
+    ts = view.event_timestamp + timedelta(seconds=1)
+    if i + 1 < len(events) and events[i + 1].event_timestamp < ts:
+        ts = view.event_timestamp                           # keep the order of events
+    prompt = EventRecord(session.session_id, session.anonymous_id, "signin_prompted", ts,
+                         product_id=view.product_id, properties={"reason": "wishlist"})
+    if journey.t_end is not None and ts > journey.t_end:
+        journey.t_end = ts                                     # the prompt may be the last thing that happened
+    if rng.random() >= c["wishlist_guest_register_prob"]:
+        events.insert(i + 1, prompt)
+        return None
+    customer = _make_customer(cfg, state, journey, session.visitor_index, ts, rng)
+    new = [prompt,
+           EventRecord(session.session_id, session.anonymous_id, "sign_up", ts, customer_id=customer.customer_id,
+                       properties={"method": "email", "reason": "wishlist"}),
+           EventRecord(session.session_id, session.anonymous_id, "add_to_wishlist", ts, product_id=view.product_id,
+                       customer_id=customer.customer_id, properties={"source": "guest_prompt"})]
+    events[i + 1:i + 1] = new
+    for e in events[i + 4:]:                                  # signed in for the rest of the visit
+        e.customer_id = customer.customer_id
+    journey.customer_id = customer.customer_id
+    if journey.cart_id is not None:
+        journey.cart_customer_id = customer.customer_id
+    return customer
+
+
 def simulate_checkout(cfg: dict, journey: Journey, visitor: Visitor, state: CheckoutState,
                       rng: np.random.Generator) -> None:
     """Continue one session from its cart. Modifies the journey in place."""
@@ -139,8 +185,13 @@ def simulate_checkout(cfg: dict, journey: Journey, visitor: Visitor, state: Chec
         for ev in journey.events:                              # signed in for the whole visit
             ev.customer_id = known.customer_id
 
+    registered_now = False
+    if signed_in is None and known is None:
+        signed_in = _wishlist_signup(cfg, journey, session, state, rng)
+        registered_now = signed_in is not None
+
     if journey.cart_id is None:
-        journey.outcome = "browse_only"
+        journey.outcome = "registered_only" if registered_now else "browse_only"
         viewed = any(e.event_name == "view_item" for e in journey.events)
         if (known is None and signed_in is None and viewed
                 and rng.random() < c["register_without_cart_prob"]):
@@ -211,7 +262,11 @@ def simulate_checkout(cfg: dict, journey: Journey, visitor: Visitor, state: Chec
         journey.t_end = clock.t
 
     passes = f["A4_step_pass"]
-    if rng.random() >= passes["shipping"]:
+    ship_pass = passes["shipping"]
+    if journey.has_ring:                                       # planted effect P3: the checkout record does not
+        p3 = f["P3_ring_shipping"]                             # say why; the cart lines do
+        ship_pass -= p3["drop"] + (p3["mobile_extra_drop"] if session.device_type == "mobile" else 0.0)
+    if rng.random() >= max(0.05, ship_pass):
         clock.tick()
         return leave("shipping", "abandoned_shipping")
     emit("add_shipping_info", cart_id=journey.cart_id, checkout_id=checkout_id)
