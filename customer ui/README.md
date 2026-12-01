@@ -1,0 +1,64 @@
+# Customer UI (storefront)
+
+The Maison Vill-Wick shop that customers see (milestone M2). It is written in plain HTML, CSS and JavaScript, with no install step and no build tool.
+
+## Run locally
+
+1. In the Supabase dashboard, open **Settings > API Keys** (or the project's **Connect** button) and copy the project URL and the publishable key. A legacy `anon` key also works. Paste both into `config.js`. Both are safe in the browser because row level security protects the data. The secret key, the service-role key and the database password never go in this folder.
+2. Apply `supabase/migrations/0012_storefront_read_access.sql` to the database, and add `app` to **Exposed schemas** in the Data API settings.
+3. Open the repository root in VS Code, open `customer ui/index.html`, and click **Go Live**. The repository root must be the open folder, because the photos load from the `jewelry pics` folder next to `customer ui`.
+
+Without step 1, the pages still open and show "The collection could not be loaded".
+
+## Files
+
+Each screen has a desktop page and a mobile page. Both pages of a screen share the same script.
+
+| Screen | Desktop | Mobile | Script |
+| --- | --- | --- | --- |
+| Home | `index.html`, `index.css` | `mobile-index.html`, `mobile-index.css` | `index.js` |
+| Shop | `shop.html`, `shop.css` | `mobile-shop.html`, `mobile-shop.css` | `shop.js` |
+| Product | `product.html`, `product.css` | `mobile-product.html`, `mobile-product.css` | `product.js` |
+| Sign in | `signin.html`, `auth.css` | `mobile-signin.html`, `mobile-auth.css` | `auth.js` |
+| Create account | `register.html`, `auth.css` | `mobile-register.html`, `mobile-auth.css` | `auth.js` |
+| Check your email | `verify.html`, `auth.css` | `mobile-verify.html`, `mobile-auth.css` | `auth.js` |
+
+Shared files:
+
+- `style.css`: colors for light and dark mode, fonts, buttons, product cards, and the desktop header and footer.
+- `mobile-style.css`: the mobile header, menu and footer.
+- `config.js`: the Supabase address and public key.
+- `app.js`: the Supabase connection, the signed-in name and Sign out in the header, dark mode for signed-in shoppers, cart count and add to cart, seasonal calendar, mobile menu, and price formatting.
+- `auth.js`: the sign-in, create account and email check forms.
+- `catalog.js`: loads products, prices and sets from Supabase, matches product photos, and builds product cards.
+
+Scripts load in this order at the bottom of each page: the Supabase library (from a CDN), `config.js`, `app.js`, `catalog.js`, then the page script.
+
+## Accounts setup
+
+Sign-in uses Supabase Auth with email and password.
+
+1. Apply `supabase/migrations/0013_customer_accounts.sql`. It adds `theme_preference`, creates the customer record and consent records at sign-up, and lets each signed-in customer read and edit only their own record.
+2. In **Authentication > URL Configuration**, add the address the site runs on to **Redirect URLs**, for example `http://127.0.0.1:5500/**`. The link in the confirmation email returns to `verify.html`.
+3. Email limits: without a custom email (SMTP) provider, Supabase sends only to members of the project's team, about 2 emails an hour, and only with the default email that holds a link. The link works with `verify.html`.
+4. Optional, for a typed code: connect a free SMTP provider in **Authentication > Emails > SMTP Settings**, then add `{{ .Token }}` to the **Confirm signup** email. `verify.html` accepts 6 to 8 digits.
+
+## How it works
+
+- **Phone or desktop page:** a small script at the top of each page sends screens under 768 px wide to the mobile page, and wider screens to the desktop page. Tablets use the desktop page.
+- **Header:** visitors see **Sign in** and **Create account** side by side (a person icon and the menu on phones). Signed-in shoppers see their first name and **Sign out**. Sign-in returns to the page it started from.
+- **Forms:** built from Google's sign-in and sign-up form guidance (Chrome modern web guidance): labels, `autocomplete` for password managers, a **Show** password button, no repeated password box, errors only after a field is left or the form is sent, and one code box with `autocomplete="one-time-code"`.
+- **Light and dark mode:** visitors always see light mode. Dark mode is a setting on the customer record (`theme_preference`), applied after sign-in. A copy is kept in the browser as `vw-account-theme` so pages open in the right mode, and signing out removes it.
+- **Shop filters:** category, set, metal, stone, collection, price, search and sort are kept in the page address (for example `shop.html?category=Rings&metal=18k+white+gold`), so a filtered view can be bookmarked or shared.
+- **Photos:** pages use the web-sized copies in `jewelry pics` (files named `web-*.jpg`, at most 1600 px wide). The originals are not loaded. Product cards use `image_url` from the database when it is filled. Otherwise they use the photo list at the top of `catalog.js`, which only pairs a photo with a piece of the same metal and stone. Pieces without a matching photo show a soft gold placeholder.
+- **Loading:** while data loads, grey skeleton shapes in the shape of the page show in place of products. They shimmer unless the device asks for reduced motion.
+- **Product page:** `product.html?id=3` shows one piece. Metal and stone are shown as facts, not choices, because each product has one metal and one stone (sizes are the only variants). The size list changes the price when sizes differ. Add to cart saves the size in the browser as `vw-cart`. Pieces in a set show the other two pieces of the set. Other pieces show up to four from the same category.
+- **Seasonal calendar:** the top bar, the home page promo banner and one menu link follow the promotion calendar in `docs/blueprint.md`: Valentine's Collection (February 1 to 14), Mother's Day Collection (May 1 to 11), Midyear Edit (June), and Holiday Collection (November 15 to December 24). On other days they show free shipping and the 10% set offer. Add `?preview-date=2026-06-10` to a page address to preview another day.
+
+## Not built yet
+
+- Cart, account settings (with the dark mode choice), password reset and checkout pages. The older `cart` files still depend on Vite and need the same rebuild.
+- Terms of Use and Privacy Policy pages. The sign-up form links to `terms.html` and `privacy.html`, which come with the policy pages in M2.
+- Sale prices and an "On sale" filter. Promotions are not readable by the storefront yet, so the calendar dates are kept in `app.js` for now.
+- Photo hosting for the live site. The `jewelry pics` folder stays off GitHub, so the photos need another home before deployment.
+- The newsletter form checks the email address but does not store it.

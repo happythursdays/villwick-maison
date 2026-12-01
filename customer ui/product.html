@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maison Vill-Wick</title>
+  <meta name="description" content="Fine jewelry in 18k gold, platinum and sterling silver.">
+  <script>
+    // Phones get the mobile page, and a signed-in shopper's dark mode is set before the page paints
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      location.replace('mobile-product.html' + location.search + location.hash);
+    }
+    try {
+      if (localStorage.getItem('vw-account-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="product.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <p class="topbar" id="campaignBar">Free shipping on every order. Matching sets are 10% off together.</p>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+      <span class="wordmark-top">MAISON</span>
+      <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="shop.html?category=Rings">Rings</a>
+      <a href="shop.html?category=Necklaces">Necklaces</a>
+      <a href="shop.html?category=Earrings">Earrings</a>
+      <a href="shop.html?category=Bracelets">Bracelets</a>
+      <a href="shop.html?view=sets">Sets</a>
+      <a href="shop.html" id="campaignNav" hidden>Offers</a>
+    </nav>
+    <div class="header-actions">
+      <a href="shop.html#shopSearch">Search</a>
+      <div class="account-links" id="accountLinks">
+        <a href="signin.html" id="signInLink">Sign in</a>
+        <a href="register.html" class="header-cta">Create account</a>
+      </div>
+      <a href="cart.html" id="cartLink">Cart (0)</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <p class="crumbs" id="crumbs">
+      <a href="index.html">Home</a> / <span class="skeleton skeleton-inline" aria-hidden="true"></span>
+    </p>
+
+    <!-- The skeleton below is replaced once the piece loads -->
+    <div id="productArea" aria-busy="true">
+      <section class="product-layout" aria-hidden="true">
+        <div class="skeleton product-photo"></div>
+        <div class="product-info">
+          <div class="skeleton skeleton-line is-short"></div>
+          <div class="skeleton skeleton-title"></div>
+          <div class="skeleton skeleton-price"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line is-short"></div>
+          <div class="skeleton skeleton-select"></div>
+          <div class="skeleton skeleton-button"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="related" id="relatedSection" hidden aria-labelledby="relatedTitle">
+      <div class="section-mark" aria-hidden="true"></div>
+      <h2 id="relatedTitle">You may also like</h2>
+      <p class="related-lead" id="relatedLead"></p>
+      <div class="related-grid" id="relatedGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+          <span class="wordmark-top">MAISON</span>
+          <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+        </a>
+        <p class="footer-blurb">Fine jewelry made to be worn every day.</p>
+      </div>
+      <nav class="footer-col" aria-label="Shop">
+        <p class="footer-title">SHOP</p>
+        <a href="shop.html?category=Rings">Rings</a>
+        <a href="shop.html?category=Necklaces">Necklaces</a>
+        <a href="shop.html?category=Earrings">Earrings</a>
+        <a href="shop.html?category=Bracelets">Bracelets</a>
+        <a href="shop.html?view=sets">Sets</a>
+      </nav>
+      <nav class="footer-col" aria-label="Help">
+        <p class="footer-title">HELP</p>
+        <a href="shipping.html">Shipping</a>
+        <a href="returns.html">Returns</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+      <div class="footer-col">
+        <p class="footer-title">CONTACT</p>
+        <span>Manila, Philippines</span>
+        <a href="credits.html">Credits</a>
+      </div>
+    </div>
+    <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="catalog.js"></script>
+  <script src="product.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+/* ==========================================
+   1. Page heading
+   ========================================== */
+.shop-head { padding: 40px 64px 0; }
+.crumbs { font-size: 14px; color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+.shop-head h1 { margin: 14px 0 6px; font-size: 52px; }
+.shop-count { font-size: 16px; color: var(--muted); }
+
+/* ==========================================
+   2. Toolbar: category chips, search, sort
+   ========================================== */
+.shop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 64px 0;
+}
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.chip {
+  padding: 8px 18px;
+  font-size: 14px;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid var(--outline);
+}
+.chip:hover { background: var(--surf); }
+.chip[aria-pressed='true'] { background: var(--strong); color: var(--strong-text); }
+
+.toolbar-right { display: flex; align-items: center; gap: 12px; }
+
+.search-box input,
+.sort-box {
+  padding: 10px 16px;
+  font-size: 15px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.search-box input { width: 220px; color: var(--text); }
+.search-box input:focus { border-color: var(--outline); outline: none; }
+
+.sort-box { display: flex; align-items: center; gap: 6px; }
+.sort-box select { padding: 0; cursor: pointer; background: transparent; border: 0; }
+
+/* ==========================================
+   3. Filters and grid
+   ========================================== */
+.shop-layout { display: grid; grid-template-columns: 230px 1fr; gap: 48px; padding: 40px 64px 80px; }
+
+.filter-group { min-width: 0; margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--line); }
+.filter-group legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
+
+.filter-option {
+  clear: both;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 9px;
+  font-size: 15px;
+  color: var(--body);
+  cursor: pointer;
+}
+.filter-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--label); }
+.filter-option .filter-count { margin-left: auto; font-size: 13px; color: var(--muted); }
+
+.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.active-filters:not(:empty) { margin-bottom: 24px; }
+
+.remove-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--surf);
+  border: 1px solid var(--line);
+}
+.remove-chip:hover { border-color: var(--outline); }
+
+.clear-all { padding: 5px 4px; font-size: 13px; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
+.product-grid > .notice { grid-column: 1 / -1; }
+
+.empty-state { grid-column: 1 / -1; padding: 64px 0; text-align: center; }
+.empty-state h2 { margin-bottom: 8px; font-size: 28px; }
+.empty-state p { margin-bottom: 20px; color: var(--muted); }
+
+/* ==========================================
+   4. Tablet
+   ========================================== */
+@media (max-width: 1100px) {
+  .shop-head,
+  .shop-toolbar { padding-inline: 32px; }
+  .shop-layout { grid-template-columns: 200px 1fr; gap: 32px; padding: 32px 32px 64px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
+  .search-box input { width: 160px; }
+}

@@ -1,0 +1,264 @@
+// ==========================================
+// Shared page code: cart count, seasonal calendar, menu, helpers
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  // ==========================================
+  // 1. Page elements
+  // ==========================================
+  const cartLink = document.getElementById('cartLink');
+  const menuButton = document.getElementById('menuButton');
+  const menuDialog = document.getElementById('menuDialog');
+  const menuClose = document.getElementById('menuClose');
+
+  const CART_KEY = 'vw-cart';
+
+  // ==========================================
+  // 2. Helpers other scripts use
+  // ==========================================
+  const pesoFormat = new Intl.NumberFormat('en-PH', {
+    style: 'currency',
+    currency: 'PHP',
+    maximumFractionDigits: 0
+  });
+
+  function formatPrice(amount) {
+    return pesoFormat.format(Number(amount));
+  }
+
+  // Product text comes from the database, so escape it before it goes into HTML
+  function escapeHtml(text) {
+    return String(text ?? '').replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+  }
+
+  window.villwick = window.villwick || {};
+  window.villwick.formatPrice = formatPrice;
+  window.villwick.escapeHtml = escapeHtml;
+
+  // ==========================================
+  // 3. Dark mode (signed-in shoppers only)
+  // ==========================================
+  // Visitors always see light mode. Account settings will call setAccountTheme,
+  // and signing out will call clearAccountTheme.
+  const THEME_KEY = 'vw-account-theme';
+
+  function setAccountTheme(theme) {
+    if (theme === 'dark') document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) { /* storage blocked */ }
+  }
+
+  function clearAccountTheme() {
+    delete document.documentElement.dataset.theme;
+    try { localStorage.removeItem(THEME_KEY); } catch (e) { /* storage blocked */ }
+  }
+
+  window.villwick.setAccountTheme = setAccountTheme;
+  window.villwick.clearAccountTheme = clearAccountTheme;
+
+  // ==========================================
+  // 4. Cart count in the header
+  // ==========================================
+  function cartCount() {
+    try {
+      const items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      return items.reduce((total, item) => total + (Number(item.qty) || 0), 0);
+    } catch (e) {
+      return 0;
+    }
+  }
+
+  function showCartCount() {
+    if (cartLink) cartLink.textContent = `Cart (${cartCount()})`;
+  }
+
+  // Adds one of a size, or one more if that size is already in the cart
+  function addToCart(item) {
+    let items = [];
+    try { items = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { items = []; }
+    const found = items.find((i) => i.variant_id === item.variant_id);
+    if (found) found.qty += 1;
+    else items.push({ ...item, qty: 1 });
+    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { return false; }
+    showCartCount();
+    return true;
+  }
+
+  window.villwick.addToCart = addToCart;
+  showCartCount();
+  // Keeps the count right when the cart changes in another tab
+  window.addEventListener('storage', showCartCount);
+
+  // ==========================================
+  // 5. Seasonal calendar (top bar, promo banner, menu link)
+  // ==========================================
+  // Same yearly dates as the promotion calendar in docs/blueprint.md
+  const CAMPAIGNS = [
+    {
+      start: '02-01', end: '02-14',
+      bar: "The Valentine's Collection. Gifts worth keeping. Free shipping on every order.",
+      barShort: "The Valentine's Collection. Gifts worth keeping.",
+      eyebrow: "Valentine's Collection", title: 'Gifts worth keeping',
+      text: 'Rings, pendants and studs chosen for February 14.',
+      cta: 'Shop the collection', nav: "Valentine's", query: "collection=Valentine's"
+    },
+    {
+      start: '05-01', end: '05-11',
+      bar: "The Mother's Day Collection. Pieces she will keep. Free shipping on every order.",
+      barShort: "The Mother's Day Collection.",
+      eyebrow: "Mother's Day Collection", title: 'Pieces she will keep',
+      text: "Pendants and pearls chosen for Mother's Day.",
+      cta: 'Shop the collection', nav: "Mother's Day", query: "collection=Mother's Day"
+    },
+    {
+      start: '06-01', end: '06-30',
+      bar: 'Midyear Edit: 15% off bracelets and earrings until June 30. Free shipping on every order.',
+      barShort: 'Midyear Edit: 15% off bracelets and earrings until June 30.',
+      eyebrow: 'Midyear Edit', title: '15% off bracelets and earrings',
+      text: 'A private offer on bracelets and earrings, until June 30.',
+      cta: 'Shop the edit', nav: 'Midyear Edit', query: 'category=Bracelets,Earrings'
+    },
+    {
+      start: '11-15', end: '12-24',
+      bar: 'The Holiday Collection. Order by December 15 for holiday delivery. Free shipping on every order.',
+      barShort: 'The Holiday Collection. Order by December 15.',
+      eyebrow: 'Holiday Collection', title: 'Gifts worth keeping',
+      text: 'Order by December 15 for holiday delivery, in a keepsake box.',
+      cta: 'Shop the collection', nav: 'Holiday', query: 'collection=Holiday'
+    }
+  ];
+
+  const campaignBar = document.getElementById('campaignBar');
+  const campaignNav = document.getElementById('campaignNav');
+  const promoEyebrow = document.getElementById('promoEyebrow');
+  const promoTitle = document.getElementById('promoTitle');
+  const promoText = document.getElementById('promoText');
+  const promoLink = document.getElementById('promoLink');
+
+  // ?preview-date=2026-06-10 shows how the site looks on another day
+  function todayMonthDay() {
+    const preview = new URLSearchParams(location.search).get('preview-date');
+    if (preview && /^\d{4}-\d{2}-\d{2}$/.test(preview)) return preview.slice(5);
+    const now = new Date();
+    return `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function currentCampaign() {
+    const today = todayMonthDay();
+    return CAMPAIGNS.find((c) => today >= c.start && today <= c.end) || null;
+  }
+
+  // Outside a campaign the HTML keeps its everyday text about free shipping and sets
+  const campaign = currentCampaign();
+  if (campaign) {
+    const shopPage = location.pathname.includes('mobile-') ? 'mobile-shop.html' : 'shop.html';
+    const link = `${shopPage}?${campaign.query}`;
+
+    if (campaignBar) {
+      campaignBar.textContent = campaignBar.dataset.short === 'true' ? campaign.barShort : campaign.bar;
+    }
+    if (campaignNav) {
+      campaignNav.textContent = campaign.nav;
+      campaignNav.href = link;
+      campaignNav.dataset.category = campaign.query;
+      campaignNav.hidden = false;
+    }
+    if (promoEyebrow) promoEyebrow.textContent = campaign.eyebrow;
+    if (promoTitle) promoTitle.textContent = campaign.title;
+    if (promoText) promoText.textContent = campaign.text;
+    if (promoLink) {
+      promoLink.href = link;
+      if (!promoLink.classList.contains('m-promo')) promoLink.textContent = campaign.cta;
+    }
+  }
+
+  // ==========================================
+  // 6. Supabase connection (shared by every page)
+  // ==========================================
+  const config = typeof VILLWICK_CONFIG !== 'undefined' ? VILLWICK_CONFIG : {};
+  const hasLibrary = typeof supabase !== 'undefined' && supabase.createClient;
+  const client = hasLibrary && config.supabaseUrl && config.supabaseAnonKey
+    ? supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, { db: { schema: 'app' } })
+    : null;
+  window.villwick.client = client;
+
+  // ==========================================
+  // 7. Signed-in state in the header
+  // ==========================================
+  const accountLinks = document.getElementById('accountLinks');
+  const accountShortcut = document.getElementById('accountShortcut');
+  const signInLink = document.getElementById('signInLink');
+
+  // Sends shoppers back to this page after they sign in
+  if (!/signin|register|verify/.test(location.pathname)) {
+    const here = location.pathname.split('/').pop() + location.search;
+    [signInLink, accountShortcut].forEach((link) => {
+      if (link) link.href = `${link.getAttribute('href')}?next=${encodeURIComponent(here)}`;
+    });
+  }
+
+  async function signOut() {
+    if (client) await client.auth.signOut();
+    clearAccountTheme();
+    location.reload();
+  }
+
+  function showSignedIn(firstName) {
+    const hello = firstName ? `Hi, ${escapeHtml(firstName)}` : 'Signed in';
+    if (accountLinks) {
+      accountLinks.innerHTML = `
+        <span class="account-hello">${hello}</span>
+        <button type="button" class="link-btn" id="signOutButton">Sign out</button>`;
+      document.getElementById('signOutButton').addEventListener('click', signOut);
+    }
+    // On phones the person icon opens the menu, where Sign out sits
+    if (accountShortcut && menuDialog) {
+      accountShortcut.setAttribute('aria-label', firstName ? `Account menu, signed in as ${firstName}` : 'Account menu');
+      accountShortcut.setAttribute('href', '#');
+      accountShortcut.onclick = (e) => {
+        e.preventDefault();
+        menuDialog.showModal();
+      };
+    }
+  }
+
+  // Reads the saved session in this browser, then the account's name and dark mode choice
+  async function loadAccount() {
+    if (!client) return;
+    const { data } = await client.auth.getSession();
+    const user = data.session ? data.session.user : null;
+    window.villwick.user = user;
+    if (!user) {
+      clearAccountTheme();
+      return;
+    }
+    showSignedIn(user.user_metadata && user.user_metadata.first_name);
+
+    const { data: customer } = await client
+      .from('customers')
+      .select('first_name, theme_preference')
+      .eq('auth_user_id', user.id)
+      .maybeSingle();
+    if (customer) {
+      showSignedIn(customer.first_name);
+      setAccountTheme(customer.theme_preference);
+    }
+  }
+
+  window.villwick.signOut = signOut;
+  window.villwick.refreshAccount = () => loadAccount().catch(() => {});
+  window.villwick.accountReady = loadAccount().catch(() => {});
+
+  // ==========================================
+  // 6. Mobile menu
+  // ==========================================
+  if (menuButton && menuDialog) {
+    menuButton.addEventListener('click', () => menuDialog.showModal());
+    if (menuClose) menuClose.addEventListener('click', () => menuDialog.close());
+    // Tapping the dark area outside the drawer closes it
+    menuDialog.addEventListener('click', (e) => {
+      if (e.target === menuDialog) menuDialog.close();
+    });
+  }
+});

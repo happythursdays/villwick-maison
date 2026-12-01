@@ -1,0 +1,100 @@
+/* ==========================================
+   1. Hero
+   ========================================== */
+.m-hero { background: var(--surf); }
+.m-hero-photo { aspect-ratio: 1 / 1; }
+.m-hero-text { padding: 28px 20px 36px; }
+.m-hero h1 { margin-bottom: 14px; font-size: 38px; line-height: 1.1; }
+.m-hero-lead { margin-bottom: 24px; font-size: 16px; color: var(--body); }
+
+/* ==========================================
+   2. Belt
+   ========================================== */
+.m-belt-section { padding-top: 40px; overflow: hidden; }
+.m-belt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 20px 24px; }
+.m-belt-head h2 { font-size: 28px; }
+
+.m-belt-pause {
+  padding: 6px 12px;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+
+.m-belt-window { overflow: hidden; }
+.m-belt-track { display: flex; gap: 14px; width: max-content; padding-left: 20px; }
+.m-belt-track > .card { flex: none; width: 180px; }
+.m-belt-track > .notice { width: 100vw; padding-right: 20px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .m-belt-track.is-moving { animation: belt 60s linear infinite; }
+  .m-belt-track.is-paused { animation-play-state: paused; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-belt-window { overflow-x: auto; }
+  .m-belt-pause { display: none; }
+}
+
+@keyframes belt {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ==========================================
+   3. Categories and featured
+   ========================================== */
+.m-category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.m-category-tile { text-align: center; }
+.m-category-photo { aspect-ratio: 1 / 1; border-radius: 50%; }
+.m-category-tile span { display: block; margin-top: 8px; font-family: var(--serif); font-size: 18px; }
+
+.m-product-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 14px; }
+
+/* ==========================================
+   4. Promotion, journal and newsletter
+   ========================================== */
+.m-promo {
+  display: block;
+  margin: 40px 20px 0;
+  padding: 28px 22px;
+  background: var(--banner);
+  color: var(--banner-text);
+}
+.m-promo-eyebrow { display: block; margin-bottom: 10px; font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; }
+.m-promo-title { display: block; font-family: var(--serif); font-size: 26px; line-height: 1.2; }
+.m-promo-text { display: block; margin-top: 10px; font-size: 15px; }
+
+.m-journal-photo { aspect-ratio: 4 / 5; }
+.m-section .m-journal-title { margin: 20px 0 8px; font-size: 28px; line-height: 1.2; }
+.m-journal-text { margin-bottom: 18px; font-size: 16px; color: var(--body); }
+
+.m-list {
+  margin-top: 48px;
+  padding: 48px 20px;
+  text-align: center;
+  background: var(--banner);
+  color: var(--banner-text);
+}
+.m-list h2 { margin-bottom: 12px; font-size: 28px; }
+.m-list-text { margin-bottom: 28px; font-size: 15px; }
+.m-list-form { display: flex; flex-direction: column; }
+.m-list-form input {
+  padding: 16px;
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--banner-text);
+}
+.m-list-btn {
+  padding: 16px 30px;
+  font-size: 16px;
+  font-weight: 500;
+  background: var(--strong);
+  color: var(--strong-text);
+  border: 1px solid var(--banner-text);
+}
+.m-list-note { margin-top: 14px; font-size: 13px; }
+
+/* The mobile page has its own footer spacing after the newsletter band */
+main:has(.m-list) + .m-footer { margin-top: 0; }

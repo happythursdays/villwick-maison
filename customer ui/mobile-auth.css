@@ -1,0 +1,31 @@
+/* ==========================================
+   1. Form page on phones (no photo, form first)
+   ========================================== */
+.auth-panel { padding: 28px 20px 40px; }
+.auth-panel h1 { margin-bottom: 18px; font-size: 32px; }
+.auth-panel .eyebrow { margin-bottom: 8px; font-size: 11px; }
+
+.auth-switch { margin-top: 20px; font-size: 15px; color: var(--muted); }
+.auth-switch a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==========================================
+   2. Create account
+   ========================================== */
+.name-row { display: grid; grid-template-columns: 1fr; }
+.perks { display: grid; gap: 6px; margin: 24px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--body); }
+.perks li::before { content: '\25C6'; margin-right: 10px; font-size: 9px; color: var(--dot); }
+.checks { margin: 6px 0 18px; }
+
+/* ==========================================
+   3. Check your email
+   ========================================== */
+.verify { padding: 36px 20px 48px; text-align: center; }
+.verify-icon { display: inline-grid; place-items: center; width: 60px; height: 60px; margin-bottom: 14px; border-radius: 50%; background: var(--surf); color: var(--label); }
+.verify h1 { margin: 6px 0 12px; font-size: 30px; }
+.verify-text { margin-bottom: 22px; font-size: 15px; color: var(--body); }
+.verify form { text-align: left; }
+.otp-input { font-family: ui-monospace, monospace; font-size: 22px; letter-spacing: 0.35em; text-align: center; }
+.verify-help { margin-top: 20px; font-size: 14px; color: var(--muted); }
+.verify-help a,
+.verify-help .link-btn { color: var(--text); }
+.resend-note { min-height: 1.6em; margin-top: 6px; font-size: 14px; color: var(--muted); }

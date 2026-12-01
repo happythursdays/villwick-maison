@@ -1,0 +1,18 @@
+.cart { max-width: 48rem; }
+.cart-list { margin-top: 2rem; }
+.cart-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+.cart-name { color: var(--text); }
+.cart-size { font-size: 0.875rem; color: var(--muted); }
+.cart-qty { font-size: 0.875rem; }
+.cart-qty input { width: 4rem; padding: 0.25rem 0.5rem; border: 1px solid var(--line); background: transparent; }
+.cart-total { display: flex; justify-content: space-between; margin-top: 1.5rem; font-size: 1.25rem; color: var(--text); }
+.cart-note { font-size: 0.875rem; color: var(--muted); }
+.cart a { text-decoration: underline; }

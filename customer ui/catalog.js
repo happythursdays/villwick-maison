@@ -1,0 +1,166 @@
+// ==========================================
+// Catalog: loads products from Supabase and builds product cards
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+  // ==========================================
+  // 1. Supabase client
+  // ==========================================
+  // The connection is made once in app.js
+  const client = window.villwick.client;
+
+  const { escapeHtml, formatPrice } = window.villwick;
+
+  // ==========================================
+  // 2. Product photos
+  // ==========================================
+  // Used until image_url is filled in the database. Original photos only, matched to each piece's metal and stone.
+  const PHOTO_FOLDER = '../jewelry pics/';
+  const PRODUCT_PHOTOS = {
+    'Solene Solitaire Ring': 'web-ring-4.jpg',
+    'Etoile Diamond Ring': 'web-ring-2.jpg',
+    'Aube Diamond Band': 'web-3-rings.jpg',
+    'Rosalie Heart Ring': 'web-ring-1.jpg',
+    'Perle Pearl Pendant': 'web-necklace-3.jpg',
+    'Mother and Child Pendant': 'web-necklace-5.jpg',
+    'Perle Drop Earrings': 'web-earrings-1.jpg'
+  };
+
+  function photoFor(product) {
+    if (product.image_url) return product.image_url;
+    const file = PRODUCT_PHOTOS[product.name];
+    return file ? encodeURI(PHOTO_FOLDER + file) : null;
+  }
+
+  // ==========================================
+  // 3. Load the catalog once per page
+  // ==========================================
+  let catalogPromise = null;
+
+  function loadCatalog() {
+    if (!catalogPromise) catalogPromise = fetchCatalog();
+    return catalogPromise;
+  }
+
+  async function fetchCatalog() {
+    if (!client) {
+      throw new Error('Add the Supabase address and public key to config.js.');
+    }
+
+    const [cats, cols, prods, vars, sets, setItems] = await Promise.all([
+      client.from('categories').select('category_id, name'),
+      client.from('collections').select('collection_id, name'),
+      client.from('products').select('product_id, sku_base, name, description, category_id, collection_id, metal, primary_stone, stone_note, price_tier, image_url').order('product_id'),
+      client.from('product_variants').select('variant_id, product_id, size_label, list_price').order('variant_id'),
+      client.from('bundles').select('bundle_id, name, discount_pct'),
+      client.from('bundle_items').select('bundle_id, product_id')
+    ]);
+
+    for (const result of [cats, cols, prods, vars, sets, setItems]) {
+      if (result.error) throw result.error;
+    }
+
+    return buildProducts(cats.data, cols.data, prods.data, vars.data, sets.data, setItems.data);
+  }
+
+  // Joins the tables into one simple list the pages can filter
+  function buildProducts(categories, collections, products, variants, sets, setItems) {
+    const categoryName = new Map(categories.map((c) => [c.category_id, c.name]));
+    const collectionName = new Map(collections.map((c) => [c.collection_id, c.name]));
+    // Sets are stored as "Celeste Set", the pages only need "Celeste"
+    const setName = new Map(sets.map((s) => [s.bundle_id, s.name.replace(/\s+set$/i, '')]));
+
+    const variantsByProduct = new Map();
+    for (const v of variants) {
+      if (!variantsByProduct.has(v.product_id)) variantsByProduct.set(v.product_id, []);
+      variantsByProduct.get(v.product_id).push({ id: v.variant_id, size: v.size_label, price: Number(v.list_price) });
+    }
+
+    const setByProduct = new Map();
+    for (const item of setItems) {
+      setByProduct.set(item.product_id, setName.get(item.bundle_id));
+    }
+
+    return products.map((p) => {
+      const sizes = variantsByProduct.get(p.product_id) || [];
+      const prices = sizes.map((v) => v.price);
+      return {
+        id: p.product_id,
+        sku: p.sku_base,
+        name: p.name,
+        description: p.description,
+        stoneNote: p.stone_note,
+        sizes,
+        category: categoryName.get(p.category_id),
+        collection: collectionName.get(p.collection_id),
+        metal: p.metal,
+        stone: p.primary_stone,
+        tier: p.price_tier,
+        imageUrl: photoFor(p),
+        set: setByProduct.get(p.product_id) || null,
+        price: prices.length ? Math.min(...prices) : null,
+        hasPriceRange: prices.length > 1 && Math.min(...prices) !== Math.max(...prices)
+      };
+    });
+  }
+
+  // ==========================================
+  // 4. Product card markup
+  // ==========================================
+  function productMeta(p) {
+    const stone = p.stone && p.stone !== 'None' ? p.stone.toLowerCase() : '';
+    return stone ? `${p.metal}, ${stone}` : p.metal;
+  }
+
+  function productBadge(p) {
+    if (p.set) return `${p.set} set`;
+    if (p.collection && p.collection !== 'Everyday') return p.collection;
+    return '';
+  }
+
+  function productCard(p, options = {}) {
+    const link = `product.html?id=${p.id}`;
+    const name = escapeHtml(p.name);
+    const badge = options.hideBadge ? '' : productBadge(p);
+    const photo = p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" alt="" loading="lazy">` : '';
+    const price = p.price == null ? '' : `${p.hasPriceRange ? 'From ' : ''}${formatPrice(p.price)}`;
+    const hidden = options.hidden ? ' tabindex="-1"' : '';
+
+    return `
+      <article class="card"${options.hidden ? ' aria-hidden="true"' : ''}>
+        <a href="${link}" class="photo card-photo${options.square ? ' is-square' : ''}" aria-label="${name}"${hidden}>
+          ${photo}
+          ${badge ? `<span class="card-badge">${escapeHtml(badge)}</span>` : ''}
+        </a>
+        <div class="card-info">
+          <a href="${link}" class="card-name"${hidden}>${name}</a>
+          <span class="card-meta">${escapeHtml(productMeta(p))}</span>
+          ${price ? `<span class="card-price">${price}</span>` : ''}
+        </div>
+      </article>`;
+  }
+
+  // Grey stand-in cards shown while the catalog loads
+  function skeletonCards(count, options = {}) {
+    const card = `
+      <div class="card skeleton-card" aria-hidden="true">
+        <div class="skeleton card-photo${options.square ? ' is-square' : ''}"></div>
+        <div class="skeleton skeleton-line"></div>
+        <div class="skeleton skeleton-line is-short"></div>
+      </div>`;
+    return card.repeat(count);
+  }
+
+  function errorMessage(err) {
+    return `
+      <div class="notice" role="alert">
+        <h2>The collection could not be loaded</h2>
+        <p>${escapeHtml(err.message || err)}</p>
+      </div>`;
+  }
+
+  window.villwick.loadCatalog = loadCatalog;
+  window.villwick.productCard = productCard;
+  window.villwick.productMeta = productMeta;
+  window.villwick.errorMessage = errorMessage;
+  window.villwick.skeletonCards = skeletonCards;
+});

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Maison Vill-Wick | Fine jewelry</title>
+  <meta name="description" content="Rings, necklaces, earrings and bracelets in 18k gold, platinum and sterling silver.">
+  <script>
+    // Phones get the mobile page, and a signed-in shopper's dark mode is set before the page paints
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      location.replace('mobile-index.html' + location.search + location.hash);
+    }
+    try {
+      if (localStorage.getItem('vw-account-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <p class="topbar" id="campaignBar">Free shipping on every order. Matching sets are 10% off together.</p>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+      <span class="wordmark-top">MAISON</span>
+      <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="shop.html?category=Rings">Rings</a>
+      <a href="shop.html?category=Necklaces">Necklaces</a>
+      <a href="shop.html?category=Earrings">Earrings</a>
+      <a href="shop.html?category=Bracelets">Bracelets</a>
+      <a href="shop.html?view=sets">Sets</a>
+      <a href="shop.html" id="campaignNav" hidden>Offers</a>
+    </nav>
+    <div class="header-actions">
+      <a href="shop.html#shopSearch">Search</a>
+      <div class="account-links" id="accountLinks">
+        <a href="signin.html" id="signInLink">Sign in</a>
+        <a href="register.html" class="header-cta">Create account</a>
+      </div>
+      <a href="cart.html" id="cartLink">Cart (0)</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">New collection</p>
+        <h1>Quiet gold, worn every day</h1>
+        <p class="hero-lead">Rings, pendants and earrings in 18k gold and platinum, set with diamonds, sapphires and pearls.</p>
+        <div class="hero-actions">
+          <a href="shop.html?category=Rings" class="btn">Shop rings</a>
+          <a href="shop.html?view=sets" class="btn btn-outline">Build a set</a>
+        </div>
+      </div>
+      <div class="photo hero-photo"><img src="../jewelry%20pics/web-2-rings.jpg" alt="Two diamond rings in rose gold on a soft blue backdrop" fetchpriority="high"></div>
+    </section>
+
+    <!-- Moving belt of pieces -->
+    <section class="belt-section" aria-labelledby="beltTitle">
+      <div class="section-head belt-head">
+        <div>
+          <div class="section-mark" aria-hidden="true"></div>
+          <h2 id="beltTitle">Fresh off the belt</h2>
+        </div>
+        <button type="button" class="belt-pause" id="beltPause" aria-pressed="false">Pause</button>
+      </div>
+      <div class="belt-window">
+        <div class="belt-track" id="beltTrack" aria-busy="true">
+          <div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="section" aria-labelledby="categoryTitle">
+      <div class="section-mark" aria-hidden="true"></div>
+      <h2 id="categoryTitle">Shop by category</h2>
+      <div class="category-grid">
+        <a href="shop.html?category=Rings" class="category-tile">
+          <div class="photo category-photo"><img src="../jewelry%20pics/web-ring-model.jpg" alt="" loading="lazy"></div>
+          <span>Rings</span>
+        </a>
+        <a href="shop.html?category=Necklaces" class="category-tile">
+          <div class="photo category-photo"><img src="../jewelry%20pics/web-necklace-1.jpg" alt="" loading="lazy"></div>
+          <span>Necklaces</span>
+        </a>
+        <a href="shop.html?category=Earrings" class="category-tile">
+          <div class="photo category-photo"><img src="../jewelry%20pics/web-earrings-1.jpg" alt="" loading="lazy"></div>
+          <span>Earrings</span>
+        </a>
+        <a href="shop.html?category=Bracelets" class="category-tile">
+          <div class="photo category-photo"><img src="../jewelry%20pics/web-ring-model-2.jpg" alt="" loading="lazy"></div>
+          <span>Bracelets</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Featured pieces -->
+    <section class="section" aria-labelledby="featuredTitle">
+      <div class="section-mark" aria-hidden="true"></div>
+      <h2 id="featuredTitle">Featured pieces</h2>
+      <p class="section-lead">Our most loved designs, made in small batches.</p>
+      <div class="featured-layout">
+        <div id="featuredLead"><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div></div>
+        <div class="featured-grid" id="featuredGrid" aria-busy="true"><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo is-square"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo is-square"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo is-square"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo is-square"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div></div>
+      </div>
+    </section>
+
+    <!-- Promotion banner -->
+    <section class="promo">
+      <div>
+        <p class="promo-eyebrow" id="promoEyebrow">Matching sets</p>
+        <h2 id="promoTitle">A ring, pendant and earrings, made to match</h2>
+        <p class="promo-text" id="promoText">Buy all three pieces of a set and save 10%.</p>
+      </div>
+      <a href="shop.html?view=sets" class="btn btn-outline promo-btn" id="promoLink">Shop sets</a>
+    </section>
+
+    <!-- Sets -->
+    <section class="section" aria-labelledby="setsTitle">
+      <div class="section-mark" aria-hidden="true"></div>
+      <h2 id="setsTitle">Sets, 10% off together</h2>
+      <p class="section-lead">Pair a ring, pendant and earrings and save.</p>
+      <div class="sets-grid">
+        <a href="shop.html?set=Celeste" class="set-tile">
+          <div class="photo set-photo"><img src="../jewelry%20pics/web-set-2.jpg" alt="" loading="lazy"></div>
+          <span class="set-name">Celeste set</span>
+          <span class="set-meta">Ring, pendant, earrings</span>
+        </a>
+        <a href="shop.html?set=Perle" class="set-tile">
+          <div class="photo set-photo"><img src="../jewelry%20pics/web-set-4.jpg" alt="" loading="lazy"></div>
+          <span class="set-name">Perle set</span>
+          <span class="set-meta">Ring, pendant, earrings</span>
+        </a>
+        <a href="shop.html?set=Rosalie" class="set-tile">
+          <div class="photo set-photo"><img src="../jewelry%20pics/web-set-3.jpg" alt="" loading="lazy"></div>
+          <span class="set-name">Rosalie set</span>
+          <span class="set-meta">Ring, pendant, earrings</span>
+        </a>
+        <a href="shop.html?set=Etoile" class="set-tile">
+          <div class="photo set-photo"><img src="../jewelry%20pics/web-3-rings.jpg" alt="" loading="lazy"></div>
+          <span class="set-name">Etoile set</span>
+          <span class="set-meta">Ring, pendant, earrings</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Journal -->
+    <section class="split">
+      <div class="photo split-photo"><img src="../jewelry%20pics/web-necklace-model-2.jpg" alt="Layered gold and pearl necklaces worn together" loading="lazy"></div>
+      <div class="split-text">
+        <p class="eyebrow">The Journal</p>
+        <h2>Layer it, stack it, make it yours</h2>
+        <p>Mix pearls with fine gold chains. Start with one piece and add as the collection grows.</p>
+        <div class="split-links">
+          <a href="shop.html?stone=Freshwater%20pearl" class="text-link">Shop pearls</a>
+          <a href="shop.html?category=Necklaces" class="text-link">Shop necklaces</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gifting -->
+    <section class="split split-flip">
+      <div class="split-text">
+        <p class="eyebrow">Gifting</p>
+        <h2>Gold leaf, made for giving</h2>
+        <p>A necklace and earrings that arrive ready to give, in a keepsake box. Order by December 15 for holiday delivery.</p>
+        <div class="split-links">
+          <a href="shop.html?collection=Holiday" class="text-link">Shop gifts</a>
+          <a href="shop.html?category=Earrings" class="text-link">Shop earrings</a>
+        </div>
+      </div>
+      <div class="photo split-photo"><img src="../jewelry%20pics/web-set-1.jpg" alt="A gold leaf necklace with matching earrings" loading="lazy"></div>
+    </section>
+
+    <!-- One design, three looks -->
+    <section class="section" aria-labelledby="looksTitle">
+      <div class="section-mark" aria-hidden="true"></div>
+      <h2 id="looksTitle">One design, made your way</h2>
+      <p class="section-lead">Choose a metal and a stone. The same ring, three looks.</p>
+      <div class="looks-grid">
+        <a href="shop.html?category=Rings&amp;metal=18k%20rose%20gold" class="look-tile">
+          <div class="photo look-photo" aria-hidden="true"></div>
+          <span>Rose gold, diamond</span>
+        </a>
+        <a href="shop.html?category=Rings&amp;metal=18k%20yellow%20gold" class="look-tile">
+          <div class="photo look-photo" aria-hidden="true"></div>
+          <span>Yellow gold, sapphire</span>
+        </a>
+        <a href="shop.html?category=Rings&amp;metal=18k%20white%20gold" class="look-tile">
+          <div class="photo look-photo" aria-hidden="true"></div>
+          <span>White gold, emerald</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="maison-list" aria-labelledby="listTitle">
+      <p class="promo-eyebrow">The Maison List</p>
+      <h2 id="listTitle">First look at new pieces</h2>
+      <p class="list-text">Join for new collections, seasonal offers and care tips. One email a month.</p>
+      <form class="list-form" id="listForm" novalidate>
+        <label class="sr-only" for="listEmail">Email address</label>
+        <input type="email" id="listEmail" placeholder="Email address" autocomplete="email" required>
+        <button type="submit" class="list-btn">Subscribe</button>
+      </form>
+      <p class="list-note" id="listNote" role="status">You can unsubscribe at any time.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+          <span class="wordmark-top">MAISON</span>
+          <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+        </a>
+        <p class="footer-blurb">Fine jewelry made to be worn every day.</p>
+      </div>
+      <nav class="footer-col" aria-label="Shop">
+        <p class="footer-title">SHOP</p>
+        <a href="shop.html?category=Rings">Rings</a>
+        <a href="shop.html?category=Necklaces">Necklaces</a>
+        <a href="shop.html?category=Earrings">Earrings</a>
+        <a href="shop.html?category=Bracelets">Bracelets</a>
+        <a href="shop.html?view=sets">Sets</a>
+      </nav>
+      <nav class="footer-col" aria-label="Help">
+        <p class="footer-title">HELP</p>
+        <a href="shipping.html">Shipping</a>
+        <a href="returns.html">Returns</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+      <div class="footer-col">
+        <p class="footer-title">CONTACT</p>
+        <span>Manila, Philippines</span>
+        <a href="credits.html">Credits</a>
+      </div>
+    </div>
+    <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="catalog.js"></script>
+  <script src="index.js"></script>
+</body>
+</html>

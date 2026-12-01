@@ -1,0 +1,47 @@
+/* ==========================================
+   1. Photo beside the form
+   ========================================== */
+.auth { display: grid; grid-template-columns: 1fr 1fr; min-height: 680px; }
+.auth-photo { min-height: 100%; }
+
+.auth-panel { width: 100%; max-width: 560px; padding: 72px 64px 88px; }
+.auth-panel h1 { margin-bottom: 24px; font-size: 44px; }
+.auth-panel .eyebrow { margin-bottom: 10px; }
+
+.auth-switch { margin-top: 24px; font-size: 15px; color: var(--muted); }
+.auth-switch a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==========================================
+   2. Create account
+   ========================================== */
+.name-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.perks { display: grid; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; font-size: 15px; color: var(--body); }
+.perks li::before { content: '\25C6'; margin-right: 10px; font-size: 10px; color: var(--dot); }
+
+.checks { margin: 6px 0 22px; }
+
+/* ==========================================
+   3. Check your email
+   ========================================== */
+.verify { max-width: 520px; margin: 0 auto; padding: 72px 24px 96px; text-align: center; }
+.verify-icon { display: inline-grid; place-items: center; width: 72px; height: 72px; margin-bottom: 18px; border-radius: 50%; background: var(--surf); color: var(--label); }
+.verify h1 { margin: 8px 0 14px; font-size: 40px; }
+.verify-text { margin-bottom: 26px; font-size: 16px; color: var(--body); }
+.verify form { text-align: left; }
+
+.otp-input { font-family: ui-monospace, monospace; font-size: 22px; letter-spacing: 0.35em; text-align: center; }
+
+.verify-help { margin-top: 22px; font-size: 14px; color: var(--muted); }
+.verify-help a,
+.verify-help .link-btn { color: var(--text); }
+.resend-note { min-height: 1.6em; margin-top: 6px; font-size: 14px; color: var(--muted); }
+
+/* ==========================================
+   4. Tablet
+   ========================================== */
+@media (max-width: 1100px) {
+  .auth { grid-template-columns: 0.8fr 1fr; }
+  .auth-panel { padding: 56px 32px 72px; }
+  .auth-panel h1 { font-size: 38px; }
+}
