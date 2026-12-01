@@ -326,12 +326,12 @@ button, input, select { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--line);
 }
 
-.main-nav { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 15px; }
+.main-nav { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 15px; white-space: nowrap; }
 .main-nav a { padding-bottom: 3px; border-bottom: 1px solid transparent; }
 .main-nav a:hover,
 .main-nav a[aria-current='page'] { border-bottom-color: var(--outline); }
 
-.header-actions { display: flex; align-items: center; gap: 24px; font-size: 15px; }
+.header-actions { display: flex; align-items: center; gap: 24px; font-size: 15px; white-space: nowrap; }
 
 /* Sign in and Create account sit together so the two choices read as one group */
 .account-links { display: flex; align-items: center; gap: 16px; }
@@ -356,10 +356,45 @@ button, input, select { font: inherit; color: inherit; }
   border-top: 1px solid var(--foot-line);
 }
 
-/* Tablets use the desktop page, so tighten it a little */
+/* Narrower screens keep one row by tightening the spacing */
+@media (max-width: 1279px) {
+  .site-header { gap: 20px; padding: 22px 40px; }
+  .main-nav { gap: 8px 22px; }
+  .header-actions,
+  .account-links { gap: 18px; }
+}
+
 @media (max-width: 1100px) {
-  .site-header { flex-wrap: wrap; padding: 20px 32px; }
-  .main-nav { order: 3; width: 100%; gap: 8px 24px; }
+  .site-header { gap: 16px; padding: 18px 24px; }
+  .site-header .wordmark-main { font-size: 24px; }
+  .main-nav,
+  .header-actions { font-size: 14px; }
+  .main-nav { gap: 8px 16px; }
+  .header-actions,
+  .account-links { gap: 14px; }
+  .header-cta { padding: 6px 10px; font-size: 13px; }
+}
+
+/* Small tablets held upright */
+@media (max-width: 940px) {
+  .site-header { gap: 12px; padding: 16px 20px; }
+  .site-header .wordmark-top { font-size: 9px; }
+  .site-header .wordmark-main { font-size: 20px; letter-spacing: 0.1em; }
+  .main-nav,
+  .header-actions { font-size: 13px; }
+  .main-nav { flex-wrap: nowrap; gap: 8px 12px; }
+  .header-actions,
+  .account-links { gap: 10px; }
+  .header-cta { padding: 5px 8px; font-size: 12px; }
+}
+
+@media (max-width: 800px) {
+  .site-header { padding: 16px 14px; }
+  .main-nav { gap: 8px 10px; }
+}
+
+/* Tablets use the desktop page, so tighten the rest a little */
+@media (max-width: 1100px) {
   .site-footer { padding: 48px 32px 24px; }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
