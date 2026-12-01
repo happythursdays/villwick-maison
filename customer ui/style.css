@@ -29,8 +29,46 @@
   /* Fluid spacing: the space at the page edges and between sections grows with the screen */
   --page-x: clamp(1.5rem, -2.92rem + 7.69vw, 4rem);
   --section-y: clamp(3.5rem, 2.04rem + 3.85vw, 5.5rem);
+  /* Side margin on phone pages */
+  --m-page-x: 1.25rem;
   --header-x: clamp(0.75rem, -2.82rem + 7.44vw, 4rem);
-  --h2: clamp(1.875rem, 1.3rem + 1.3vw, 2.375rem);
+
+  /* Type scale: every font size on the site comes from this list (the logo keeps its own) */
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 0.9375rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.625rem;
+  --fs-h3: clamp(1.5rem, 1.3rem + 0.6vw, 1.75rem);
+  --fs-h2: clamp(1.625rem, 1.2rem + 1.4vw, 2.375rem);
+  --fs-h2-feature: clamp(1.75rem, 1.2rem + 1.75vw, 2.75rem);
+  --fs-h1: clamp(2rem, 1.6rem + 1.25vw, 2.75rem);
+  --fs-display: clamp(2.25rem, 1.5rem + 2.9vw, 4.25rem);
+  /* Header text shrinks between two steps of the scale so it stays on one row */
+  --fs-nav: clamp(var(--fs-xs), 0.67rem + 0.3vw, var(--fs-md));
+  --fs-nav-sm: clamp(0.75rem, 0.61rem + 0.3vw, var(--fs-sm));
+
+  /* Spacing scale */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+
+  /* Box padding shared by every button, field and chip */
+  --pad-btn: 1rem 2rem;
+  --pad-btn-sm: 0.375rem 0.875rem;
+  --pad-field: 0.75rem 0.875rem;
+  --pad-field-sm: 0.625rem 1rem;
+  --pad-chip: 0.5rem 1.125rem;
+  --pad-tag: 0.3125rem 0.75rem;
+  --field-height: 3rem;
 
   --serif: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
   --sans: 'Jost', system-ui, sans-serif;
@@ -129,7 +167,7 @@ button, input, select { font: inherit; color: inherit; }
    ========================================== */
 .eyebrow {
   margin-bottom: 0.875rem;
-  font-size: 0.8125rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--label);
@@ -137,12 +175,12 @@ button, input, select { font: inherit; color: inherit; }
 
 .section-mark { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 1rem; }
 .section-mark::before { content: ''; width: 2.75rem; height: 1px; background: var(--dot); }
-.section-mark::after { content: '\25C6'; font-size: 0.625rem; color: var(--dot); }
+.section-mark::after { content: '\25C6'; font-size: var(--fs-2xs); color: var(--dot); }
 
 .btn {
   display: inline-block;
-  padding: 1rem 2rem;
-  font-size: 1rem;
+  padding: var(--pad-btn);
+  font-size: var(--fs-base);
   font-weight: 500;
   letter-spacing: 0.04em;
   text-align: center;
@@ -154,7 +192,7 @@ button, input, select { font: inherit; color: inherit; }
 .btn:hover { filter: brightness(0.96); }
 .btn-outline { background: transparent; color: var(--outline); border-color: var(--outline); }
 
-.text-link { padding-bottom: 0.1875rem; font-size: 1rem; border-bottom: 1px solid var(--outline); }
+.text-link { padding-bottom: 0.1875rem; font-size: var(--fs-base); border-bottom: 1px solid var(--outline); }
 
 .wordmark { display: inline-block; line-height: 1; }
 .wordmark-top { display: block; margin-bottom: 0.3125rem; font-size: 0.625rem; letter-spacing: 0.42em; color: var(--label); }
@@ -173,7 +211,7 @@ button, input, select { font: inherit; color: inherit; }
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 1.75rem;
+  font-size: var(--fs-h3);
   color: var(--dot);
   opacity: 0.8;
 }
@@ -183,15 +221,15 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Form fields: errors only show after a field is left or the form is sent */
 .field { display: flex; flex-direction: column; gap: 0.375rem; margin-bottom: 1.125rem; }
-.field-label { font-size: 0.875rem; color: var(--text); }
+.field-label { font-size: var(--fs-sm); color: var(--text); }
 .field-label .optional { color: var(--muted); }
-.field-hint { font-size: 0.8125rem; color: var(--muted); }
+.field-hint { font-size: var(--fs-xs); color: var(--muted); }
 
 .text-input {
   width: 100%;
-  min-height: 3rem;
-  padding: 0.75rem 0.875rem;
-  font-size: 1rem;
+  min-height: var(--field-height);
+  padding: var(--pad-field);
+  font-size: var(--fs-base);
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line);
@@ -200,14 +238,14 @@ button, input, select { font: inherit; color: inherit; }
 .text-input:focus { border-color: var(--outline); outline: none; box-shadow: 0 0 0 1px var(--outline); }
 .text-input:user-invalid { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
 
-.error-msg { display: none; font-size: 0.875rem; color: var(--error); }
+.error-msg { display: none; font-size: var(--fs-sm); color: var(--error); }
 .error-icon {
   display: inline-grid;
   place-items: center;
   width: 1rem;
   height: 1rem;
   margin-right: 0.25rem;
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   font-weight: 500;
   border-radius: 50%;
   background: var(--error);
@@ -223,7 +261,7 @@ button, input, select { font: inherit; color: inherit; }
   right: 0.5rem;
   transform: translateY(-50%);
   padding: 0.375rem 0.5rem;
-  font-size: 0.8125rem;
+  font-size: var(--fs-xs);
   cursor: pointer;
   background: none;
   border: 0;
@@ -232,14 +270,14 @@ button, input, select { font: inherit; color: inherit; }
   color: var(--text);
 }
 
-.check { display: flex; align-items: flex-start; gap: 0.625rem; margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--body); cursor: pointer; }
+.check { display: flex; align-items: flex-start; gap: 0.625rem; margin-bottom: 0.75rem; font-size: var(--fs-sm); color: var(--body); cursor: pointer; }
 .check input { flex: none; width: 1.125rem; height: 1.125rem; margin: 2px 0 0; accent-color: var(--label); }
 .check a { text-decoration: underline; text-underline-offset: 3px; }
 
 .form-message {
-  margin-bottom: 1.25rem;
-  padding: 0.75rem 0.875rem;
-  font-size: 0.9375rem;
+  margin-bottom: var(--space-md);
+  padding: var(--pad-field);
+  font-size: var(--fs-md);
   background: var(--surf);
   border-left: 3px solid var(--error);
 }
@@ -249,6 +287,71 @@ button, input, select { font: inherit; color: inherit; }
 
 .btn:disabled { opacity: 0.6; cursor: wait; }
 .btn-block { display: block; width: 100%; }
+
+/* Shared controls: chips, filters, selects, swatches and accordions look the same on both page sizes */
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+.chip { padding: var(--pad-chip); font-size: var(--fs-sm); cursor: pointer; background: transparent; border: 1px solid var(--outline); }
+.chip:hover { background: var(--surf); }
+.chip[aria-pressed='true'] { background: var(--strong); color: var(--strong-text); }
+
+.remove-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: var(--pad-tag);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  background: var(--surf);
+  border: 1px solid var(--line);
+}
+.remove-chip:hover { border-color: var(--outline); }
+.clear-all { padding: var(--space-3xs); font-size: var(--fs-xs); cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+
+.filter-group { min-width: 0; margin: 0; padding: var(--space-sm) 0; border: 0; border-top: 1px solid var(--line); }
+/* Float keeps the legend inside the box so the first option sits under it */
+.filter-group legend { float: left; width: 100%; margin-bottom: var(--space-xs); padding: 0; font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
+.filter-option { clear: both; display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-3xs) 0; font-size: var(--fs-md); color: var(--body); cursor: pointer; }
+.filter-option input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--label); }
+.filter-option .filter-count { margin-left: auto; font-size: var(--fs-xs); color: var(--muted); }
+
+/* Selects and tool buttons share the text field's size */
+.select-input {
+  width: 100%;
+  min-height: var(--field-height);
+  padding: var(--pad-field);
+  font-size: var(--fs-base);
+  text-align: left;
+  cursor: pointer;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 0;
+}
+.select-input:focus-visible { border-color: var(--outline); outline: none; box-shadow: 0 0 0 1px var(--outline); }
+
+.small-btn { padding: var(--pad-btn-sm); font-size: var(--fs-xs); cursor: pointer; background: transparent; border: 1px solid var(--line); }
+.small-btn:hover { border-color: var(--outline); }
+
+/* Metal and stone colors live here so pages never need inline styles */
+.swatch { display: inline-block; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--line); background: var(--back); }
+.swatch-18k-white-gold { background: #e2e2e4; }
+.swatch-18k-yellow-gold { background: #e0b84f; }
+.swatch-18k-rose-gold { background: #e7b98e; }
+.swatch-platinum-950 { background: #d9dadc; }
+.swatch-sterling-silver-925 { background: #c9ccd1; }
+.swatch-diamond { background: #f4f7fa; }
+.swatch-sapphire { background: #3b5ba9; }
+.swatch-emerald { background: #2e8b67; }
+.swatch-freshwater-pearl { background: #efe8dc; }
+
+.more-list { border-top: 1px solid var(--line); }
+.more { border-bottom: 1px solid var(--line); }
+.more summary { display: flex; justify-content: space-between; padding: var(--space-sm) 0; font-size: var(--fs-base); cursor: pointer; list-style: none; }
+.more summary::-webkit-details-marker { display: none; }
+.more summary::after { content: '+'; }
+.more[open] summary::after { content: '\2212'; }
+.more p { padding-bottom: var(--space-sm); font-size: var(--fs-md); color: var(--body); }
+.more p a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================
    4. Product card
@@ -267,8 +370,8 @@ button, input, select { font: inherit; color: inherit; }
   top: 0.75rem;
   left: 0.75rem;
   z-index: 1;
-  padding: 0.3125rem 0.6875rem;
-  font-size: 0.75rem;
+  padding: var(--pad-tag);
+  font-size: var(--fs-xs);
   font-weight: 500;
   letter-spacing: 0.06em;
   background: var(--bg);
@@ -276,9 +379,9 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .card-info { display: flex; flex-direction: column; gap: 0.1875rem; }
-.card-name { font-family: var(--serif); font-size: 1.3125rem; font-weight: 500; line-height: 1.25; }
-.card-meta { font-size: 0.875rem; color: var(--muted); }
-.card-price { margin-top: 0.1875rem; font-size: 1rem; color: var(--label); }
+.card-name { font-family: var(--serif); font-size: var(--fs-xl); font-weight: 500; line-height: 1.25; }
+.card-meta { font-size: var(--fs-sm); color: var(--muted); }
+.card-price { margin-top: 0.1875rem; font-size: var(--fs-base); color: var(--label); }
 
 @media (prefers-reduced-motion: no-preference) {
   .card-photo img { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -314,9 +417,10 @@ button, input, select { font: inherit; color: inherit; }
 /* ==========================================
    5. Desktop header and footer
    ========================================== */
+.topbar a { text-decoration: underline; text-underline-offset: 3px; }
 .topbar {
   padding: 0.5625rem 1rem;
-  font-size: 0.8125rem;
+  font-size: var(--fs-xs);
   letter-spacing: 0.03em;
   text-align: center;
   background: var(--topbar);
@@ -337,32 +441,38 @@ button, input, select { font: inherit; color: inherit; }
 .site-header .wordmark-main { font-size: clamp(1.25rem, 0.54rem + 1.49vw, 1.875rem); letter-spacing: clamp(0.1em, 0.33vw - 0.03rem, 0.14em); }
 .site-header .wordmark-top { font-size: clamp(0.5625rem, 0.49rem + 0.15vw, 0.625rem); }
 
-.main-nav { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(0.5rem, -1.06rem + 3.27vw, 2rem); font-size: clamp(0.8125rem, 0.67rem + 0.3vw, 0.9375rem); white-space: nowrap; }
+.main-nav { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(0.5rem, -1.06rem + 3.27vw, 2rem); font-size: var(--fs-nav); white-space: nowrap; }
 .main-nav a { padding-bottom: 0.1875rem; border-bottom: 1px solid transparent; }
+/* On narrow tablets the seasonal link moves to the top bar so the header keeps one row */
+@media (max-width: 59.9375em) {
+  #campaignNav { display: none; }
+}
 .main-nav a:hover,
 .main-nav a[aria-current='page'] { border-bottom-color: var(--outline); }
 
-.header-actions { display: flex; align-items: center; gap: clamp(0.625rem, -0.375rem + 2.08vw, 1.5rem); font-size: clamp(0.8125rem, 0.67rem + 0.3vw, 0.9375rem); white-space: nowrap; }
+.header-actions { display: flex; align-items: center; gap: clamp(0.625rem, -0.375rem + 2.08vw, 1.5rem); font-size: var(--fs-nav); white-space: nowrap; }
 
 /* Sign in and Create account sit together so the two choices read as one group */
 .account-links { display: flex; align-items: center; gap: clamp(0.625rem, 0.18rem + 0.89vw, 1rem); }
-.header-cta { padding: clamp(0.3125rem, 0.17rem + 0.3vw, 0.4375rem) clamp(0.5rem, 0.07rem + 0.89vw, 0.875rem); font-size: clamp(0.75rem, 0.61rem + 0.3vw, 0.875rem); border: 1px solid var(--outline); }
+.header-cta { padding: clamp(0.3125rem, 0.17rem + 0.3vw, 0.4375rem) clamp(0.5rem, 0.07rem + 0.89vw, 0.875rem); font-size: var(--fs-nav-sm); border: 1px solid var(--outline); }
 .header-cta:hover { background: var(--strong); color: var(--strong-text); }
 .account-hello { color: var(--muted); }
+/* Icon-only links keep a text name for screen readers in aria-label */
+.icon-link { display: inline-grid; place-items: center; width: 2rem; height: 2rem; }
 .link-btn { padding: 0; font-size: inherit; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 
 .site-footer { padding: clamp(3rem, 2.4rem + 1.2vw, 3.5rem) var(--page-x) 1.75rem; background: var(--foot); }
 .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 0.8rem + 1.5vw, 2.5rem); }
-.footer-blurb { max-width: 18.75rem; margin-top: 1.125rem; font-size: 0.9375rem; color: var(--body); }
-.footer-title { margin-bottom: 0.875rem; font-size: 0.8125rem; letter-spacing: 0.16em; color: var(--label); }
+.footer-blurb { max-width: 18.75rem; margin-top: 1.125rem; font-size: var(--fs-md); color: var(--body); }
+.footer-title { margin-bottom: 0.875rem; font-size: var(--fs-xs); letter-spacing: 0.16em; color: var(--label); }
 .footer-col a,
-.footer-col span { display: block; margin-bottom: 0.5625rem; font-size: 0.9375rem; color: var(--body); }
+.footer-col span { display: block; margin-bottom: 0.5625rem; font-size: var(--fs-md); color: var(--body); }
 .footer-col a:hover { color: var(--text); }
 .footer-note {
   margin-top: 2.5rem;
   padding-top: 1.25rem;
-  font-size: 0.8125rem;
+  font-size: var(--fs-xs);
   color: var(--muted);
   border-top: 1px solid var(--foot-line);
 }
@@ -371,4 +481,4 @@ button, input, select { font: inherit; color: inherit; }
    6. Messages
    ========================================== */
 .notice { padding: 4rem 0; text-align: center; color: var(--muted); }
-.notice h2 { margin-bottom: 0.5rem; color: var(--text); font-size: 1.75rem; }
+.notice h2 { margin-bottom: 0.5rem; color: var(--text); font-size: var(--fs-h3); }
