@@ -2,10 +2,10 @@
    1. Page heading
    ========================================== */
 .shop-head { padding: 2.5rem var(--page-x) 0; }
-.crumbs { font-size: 0.875rem; color: var(--muted); }
+.crumbs { font-size: var(--fs-sm); color: var(--muted); }
 .crumbs a:hover { color: var(--text); }
-.shop-head h1 { margin: 0.875rem 0 0.375rem; font-size: clamp(2.5rem, 1.6rem + 2.2vw, 3.25rem); }
-.shop-count { font-size: 1rem; color: var(--muted); }
+.shop-head h1 { margin: 0.875rem 0 0.375rem; font-size: var(--fs-h1); }
+.shop-count { font-size: var(--fs-base); color: var(--muted); }
 
 /* ==========================================
    2. Toolbar: category chips, search, sort
@@ -19,32 +19,11 @@
   padding: 1.75rem var(--page-x) 0;
 }
 
-.chip-row { display: flex; flex-wrap: wrap; gap: 0.625rem; }
-
-.chip {
-  padding: 0.5rem 1.125rem;
-  font-size: 0.875rem;
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--outline);
-}
-.chip:hover { background: var(--surf); }
-.chip[aria-pressed='true'] { background: var(--strong); color: var(--strong-text); }
 
 .toolbar-right { display: flex; align-items: center; gap: 0.75rem; }
 
-.search-box input,
-.sort-box {
-  padding: 0.625rem 1rem;
-  font-size: 0.9375rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
-}
-.search-box input { width: clamp(10rem, 0.77rem + 14.42vw, 13.75rem); color: var(--text); }
-.search-box input:focus { border-color: var(--outline); outline: none; }
-
-.sort-box { display: flex; align-items: center; gap: 0.375rem; }
-.sort-box select { padding: 0; cursor: pointer; background: transparent; border: 0; }
+.search-box .text-input { width: clamp(10rem, 0.77rem + 14.42vw, 13.75rem); }
+.sort-box .select-input { width: auto; }
 
 /* ==========================================
    3. Filters and grid
@@ -56,38 +35,11 @@
   padding: clamp(2rem, 1.23rem + 1.2vw, 2.5rem) var(--page-x) 5rem;
 }
 
-.filter-group { min-width: 0; margin: 0; padding: 1.125rem 0; border: 0; border-top: 1px solid var(--line); }
-.filter-group legend { float: left; width: 100%; margin-bottom: 0.75rem; padding: 0; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
 
-.filter-option {
-  clear: both;
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin-bottom: 0.5625rem;
-  font-size: 0.9375rem;
-  color: var(--body);
-  cursor: pointer;
-}
-.filter-option input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--label); }
-.filter-option .filter-count { margin-left: auto; font-size: 0.8125rem; color: var(--muted); }
 
 .active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .active-filters:not(:empty) { margin-bottom: 1.5rem; }
 
-.remove-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.3125rem 0.75rem;
-  font-size: 0.8125rem;
-  cursor: pointer;
-  background: var(--surf);
-  border: 1px solid var(--line);
-}
-.remove-chip:hover { border-color: var(--outline); }
-
-.clear-all { padding: 0.3125rem 0.25rem; font-size: 0.8125rem; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Up to 3 columns, fewer when each card would get narrower than 13rem */
 .product-grid {
@@ -98,5 +50,5 @@
 .product-grid > .notice { grid-column: 1 / -1; }
 
 .empty-state { grid-column: 1 / -1; padding: 4rem 0; text-align: center; }
-.empty-state h2 { margin-bottom: 0.5rem; font-size: 1.75rem; }
+.empty-state h2 { margin-bottom: 0.5rem; font-size: var(--fs-h3); }
 .empty-state p { margin-bottom: 1.25rem; color: var(--muted); }

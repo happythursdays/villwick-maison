@@ -19,24 +19,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const isMobile = location.pathname.includes('mobile-');
   const shopPage = isMobile ? 'mobile-shop.html' : 'shop.html';
   const homePage = isMobile ? 'mobile-index.html' : 'index.html';
+  const pagePrefix = isMobile ? 'mobile-' : '';
   const productId = Number(new URLSearchParams(location.search).get('id'));
 
   // ==========================================
   // 2. Words and colors for each piece
   // ==========================================
-  const METAL_COLORS = {
-    '18k white gold': '#e2e2e4',
-    '18k yellow gold': '#e0b84f',
-    '18k rose gold': '#e7b98e',
-    'Platinum 950': '#d9dadc',
-    'Sterling silver 925': '#c9ccd1'
-  };
-  const STONE_COLORS = {
-    Diamond: '#f4f7fa',
-    Sapphire: '#3b5ba9',
-    Emerald: '#2e8b67',
-    'Freshwater pearl': '#efe8dc'
-  };
+  // Swatch colors live in style.css as .swatch-<name> classes
+  const SWATCH_NAMES = ['18k white gold', '18k yellow gold', '18k rose gold', 'Platinum 950', 'Sterling silver 925', 'Diamond', 'Sapphire', 'Emerald', 'Freshwater pearl'];
   const SIZE_LABELS = { Rings: 'Ring size', Necklaces: 'Chain length', Bracelets: 'Length' };
 
   function shortDescription(p) {
@@ -45,8 +35,10 @@ document.addEventListener('DOMContentLoaded', () => {
     return `Made in ${p.metal}.`;
   }
 
-  function swatch(color) {
-    return color ? `<span class="swatch" style="background:${color}" aria-hidden="true"></span>` : '';
+  function swatch(name) {
+    if (!SWATCH_NAMES.includes(name)) return '';
+    const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    return `<span class="swatch swatch-${slug}" aria-hidden="true"></span>`;
   }
 
   function detailsList(p) {
@@ -82,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return `
       <label class="size-field">
         <span>${label}</span>
-        <select id="sizeSelect">${options}</select>
+        <select id="sizeSelect" class="select-input">${options}</select>
       </label>`;
   }
 
@@ -110,8 +102,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <p class="product-desc">${escapeHtml(shortDescription(p))}</p>
 
           <dl class="product-facts">
-            <div><dt>Metal</dt><dd>${swatch(METAL_COLORS[p.metal])}${escapeHtml(p.metal)}</dd></div>
-            <div><dt>Stone</dt><dd>${swatch(STONE_COLORS[p.stone])}${escapeHtml(p.stone === 'None' ? 'No stone' : p.stone)}</dd></div>
+            <div><dt>Metal</dt><dd>${swatch(p.metal)}${escapeHtml(p.metal)}</dd></div>
+            <div><dt>Stone</dt><dd>${swatch(p.stone)}${escapeHtml(p.stone === 'None' ? 'No stone' : p.stone)}</dd></div>
           </dl>
 
           ${setNote}
@@ -129,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </details>
             <details class="more">
               <summary>Shipping and returns</summary>
-              <p>Free shipping on every order. Returns are accepted within 7 days of delivery.</p>
+              <p>Ships within the Philippines. Returns are accepted within 7 days of delivery. Read the <a href="${pagePrefix}shipping.html">shipping</a> and <a href="${pagePrefix}returns.html">returns</a> policies.</p>
             </details>
             ${sizeGuide}
             <details class="more">

@@ -3,7 +3,7 @@
    ========================================== */
 .topbar {
   padding: 0.5rem 0.75rem;
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   text-align: center;
   background: var(--topbar);
   color: var(--topbar-text);
@@ -18,7 +18,7 @@
   justify-content: space-between;
   gap: 0.25rem 0.75rem;
   align-items: center;
-  padding: 0.875rem 1.25rem;
+  padding: 0.875rem var(--m-page-x);
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
@@ -31,10 +31,9 @@
 .m-header-right { flex: 1 1 0; min-width: max-content; }
 .m-header-left { display: flex; justify-content: flex-start; }
 .m-header-right { display: flex; justify-content: flex-end; align-items: center; gap: 0.875rem; white-space: nowrap; }
-.icon-link { display: inline-grid; place-items: center; width: 2rem; height: 2rem; }
 
 .m-header button,
-.m-header a { padding: 0.375rem 0; font-size: 0.875rem; }
+.m-header a { padding: 0.375rem 0; font-size: var(--fs-sm); }
 
 .plain-btn { background: none; border: 0; cursor: pointer; }
 
@@ -59,35 +58,36 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1.125rem 1.25rem;
+  padding: 1.125rem var(--m-page-x);
   border-bottom: 1px solid var(--line);
 }
 
-.m-menu nav { display: flex; flex-direction: column; padding: 0.5rem 1.25rem; }
-.m-menu nav a { padding: 0.875rem 0; font-family: var(--serif); font-size: 1.375rem; border-bottom: 1px solid var(--line); }
-.m-account { display: flex; flex-direction: column; gap: 0.625rem; padding: 1.25rem 1.25rem 0; }
-.m-account .account-hello { font-size: 0.9375rem; color: var(--muted); }
-.m-account .link-btn { align-self: flex-start; padding: 0; font-size: 0.9375rem; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
-.m-menu-extra { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; font-size: 0.9375rem; }
+.m-menu nav { display: flex; flex-direction: column; padding: 0.5rem var(--m-page-x); }
+.m-menu nav a { padding: 0.875rem 0; font-family: var(--serif); font-size: var(--fs-xl); border-bottom: 1px solid var(--line); }
+.m-account { display: flex; flex-direction: column; gap: 0.625rem; padding: 1.25rem var(--m-page-x) 0; }
+.m-account .account-hello { font-size: var(--fs-md); color: var(--muted); }
+.m-account .link-btn { align-self: flex-start; padding: 0; font-size: var(--fs-md); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.m-menu-extra { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; font-size: var(--fs-md); }
 
 /* ==========================================
    3. Shared mobile layout
    ========================================== */
-.m-section { padding: 2.5rem 1.25rem 0; }
-.m-section h2 { margin-bottom: 1.25rem; font-size: clamp(1.625rem, 1.42rem + 1.06vw, 2rem); }
+.m-section { padding: 2.5rem var(--m-page-x) 0; }
+.m-section h2 { margin-bottom: 1.25rem; font-size: var(--fs-h2); }
 
 .btn-block { display: block; width: 100%; }
 
-.card-name { font-size: 1.0625rem; }
-.card-meta { font-size: 0.8125rem; }
-.card-price { font-size: 0.9375rem; }
+.card-name { font-size: var(--fs-lg); }
+.card-meta { font-size: var(--fs-xs); }
+.card-price { font-size: var(--fs-md); }
 
 /* ==========================================
    4. Mobile footer
    ========================================== */
-.m-footer { margin-top: 3rem; padding: 2.25rem 1.25rem 1.5rem; background: var(--foot); }
+.m-footer { margin-top: 3rem; padding: 2.25rem var(--m-page-x) 1.5rem; background: var(--foot); }
 .m-footer .wordmark-top { font-size: 0.5rem; }
 .m-footer .wordmark-main { font-size: 1.375rem; }
-.m-footer-links { display: flex; flex-wrap: wrap; gap: 0.625rem 1.25rem; margin: 1.125rem 0; font-size: 0.875rem; color: var(--body); }
-.m-footer-blurb { margin-bottom: 0.875rem; font-size: 0.875rem; color: var(--body); }
-.footer-note { padding-top: 0.875rem; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--foot-line); }
+.m-footer-links { display: flex; flex-wrap: wrap; gap: 0.625rem 1.25rem; margin: 1.125rem 0; font-size: var(--fs-sm); color: var(--body); }
+.m-footer-links + .m-footer-links { margin-top: 0; padding-top: var(--space-xs); border-top: 1px solid var(--foot-line); }
+.m-footer-blurb { margin-bottom: 0.875rem; font-size: var(--fs-sm); color: var(--body); }
+.footer-note { padding-top: 0.875rem; font-size: var(--fs-xs); color: var(--muted); border-top: 1px solid var(--foot-line); }

@@ -7,7 +7,7 @@
 .product-layout,
 .related { max-width: 79.5rem; margin-inline: auto; }
 
-.crumbs { padding: 1.75rem var(--page-x) 0; font-size: 0.875rem; color: var(--muted); }
+.crumbs { padding: 1.75rem var(--page-x) 0; font-size: var(--fs-sm); color: var(--muted); }
 .crumbs a:hover { color: var(--text); }
 
 .product-layout {
@@ -30,24 +30,17 @@
 /* ==========================================
    2. Name, price and facts
    ========================================== */
-.product-info h1 { margin: 0.625rem 0 0.5rem; font-size: clamp(2.25rem, 1.33rem + 1.44vw, 2.625rem); line-height: 1.1; }
-.product-price { font-family: var(--serif); font-size: 1.625rem; color: var(--label); }
-.product-desc { margin: 1.375rem 0; font-size: 1.0625rem; line-height: 1.7; color: var(--body); }
+.product-info h1 { margin: 0.625rem 0 0.5rem; font-size: var(--fs-h1); line-height: 1.1; }
+.product-price { font-family: var(--serif); font-size: var(--fs-2xl); color: var(--label); }
+.product-desc { margin: 1.375rem 0; font-size: var(--fs-lg); line-height: 1.7; color: var(--body); }
 
 .product-facts { display: grid; gap: 0.75rem; margin: 0 0 1.375rem; }
 .product-facts div { display: flex; align-items: center; gap: 0.75rem; }
-.product-facts dt { width: 3.5rem; font-size: 0.875rem; color: var(--muted); }
-.product-facts dd { display: flex; align-items: center; gap: 0.625rem; margin: 0; font-size: 1rem; }
+.product-facts dt { width: 3.5rem; font-size: var(--fs-sm); color: var(--muted); }
+.product-facts dd { display: flex; align-items: center; gap: 0.625rem; margin: 0; font-size: var(--fs-base); }
 
-.swatch {
-  display: inline-block;
-  width: 1.625rem;
-  height: 1.625rem;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-}
 
-.set-note { margin-bottom: 1.375rem; padding: 0.875rem 1rem; font-size: 0.9375rem; background: var(--surf); }
+.set-note { margin-bottom: 1.375rem; padding: 0.875rem 1rem; font-size: var(--fs-md); background: var(--surf); }
 .set-note a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================
@@ -55,43 +48,20 @@
    ========================================== */
 .add-form { display: flex; flex-direction: column; gap: 0.875rem; }
 
-.size-field { display: flex; flex-direction: column; gap: 0.375rem; max-width: 15rem; font-size: 0.875rem; color: var(--muted); }
-.size-field select {
-  padding: 0.8125rem 0.875rem;
-  font-size: 1rem;
-  cursor: pointer;
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--line);
-}
+.size-field { display: flex; flex-direction: column; gap: 0.375rem; max-width: 15rem; font-size: var(--fs-sm); color: var(--muted); }
 
-.one-size { font-size: 0.9375rem; color: var(--muted); }
+.one-size { font-size: var(--fs-md); color: var(--muted); }
 
 .add-btn { width: 100%; }
-.add-note { min-height: 1.6em; font-size: 0.875rem; color: var(--muted); }
+.add-note { min-height: 1.6em; font-size: var(--fs-sm); color: var(--muted); }
 .add-note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================
    4. Expandable sections
    ========================================== */
-.more-list { margin-top: 1.125rem; border-top: 1px solid var(--line); }
-.more { border-bottom: 1px solid var(--line); }
+.more-list { margin-top: var(--space-md); }
 
-.more summary {
-  display: flex;
-  justify-content: space-between;
-  padding: 1rem 0;
-  font-size: 1rem;
-  cursor: pointer;
-  list-style: none;
-}
-.more summary::-webkit-details-marker { display: none; }
-.more summary::after { content: '+'; }
-.more[open] summary::after { content: '\2212'; }
-
-.more p { padding-bottom: 1.125rem; font-size: 0.9375rem; color: var(--body); }
-
-.details-list { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; padding-bottom: 1.125rem; font-size: 0.9375rem; }
+.details-list { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; padding-bottom: 1.125rem; font-size: var(--fs-md); }
 .details-list dt { color: var(--muted); }
 .details-list dd { margin: 0; color: var(--body); }
 
@@ -99,8 +69,8 @@
    5. Related pieces
    ========================================== */
 .related { padding: var(--section-y) var(--page-x) 0; }
-.related h2 { font-size: var(--h2); }
-.related-lead { max-width: 35rem; margin-top: 0.625rem; font-size: 1rem; color: var(--muted); }
+.related h2 { font-size: var(--fs-h2); }
+.related-lead { max-width: 35rem; margin-top: 0.625rem; font-size: var(--fs-base); color: var(--muted); }
 /* Up to 4 columns, fewer when each card would get narrower than 12rem */
 .related-grid {
   display: grid;

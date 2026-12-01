@@ -178,7 +178,12 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
     if (mainNav) {
-      const current = state.view === 'sets' || state.set ? 'sets' : state.category.join(',');
+      // Matches each link's data-category, including the seasonal link's query
+      const current = state.view === 'sets' || state.set ? 'sets'
+        : state.category.length > 1 ? `category=${state.category.join(',')}`
+        : state.category.length === 1 ? state.category[0]
+        : state.collection.length === 1 ? `collection=${state.collection[0]}`
+        : '';
       mainNav.querySelectorAll('a').forEach((link) => {
         if (link.dataset.category === current) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');

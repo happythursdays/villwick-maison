@@ -32,6 +32,7 @@
       <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
     </a>
     <nav class="main-nav" aria-label="Main" id="mainNav">
+      <a href="shop.html" data-category="">Shop all</a>
       <a href="shop.html?category=Rings" data-category="Rings">Rings</a>
       <a href="shop.html?category=Necklaces" data-category="Necklaces">Necklaces</a>
       <a href="shop.html?category=Earrings" data-category="Earrings">Earrings</a>
@@ -40,7 +41,7 @@
       <a href="shop.html" id="campaignNav" hidden>Offers</a>
     </nav>
     <div class="header-actions">
-      <a href="#shopSearch">Search</a>
+      <a href="#shopSearch" class="icon-link" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
       <a href="cart.html" id="cartLink">Cart (0)</a>
       <div class="account-links" id="accountLinks">
         <a href="signin.html" id="signInLink">Sign in</a>
@@ -68,12 +69,12 @@
       <div class="toolbar-right">
         <label class="search-box">
           <span class="sr-only">Search jewelry</span>
-          <input type="search" id="shopSearch" placeholder="Search" autocomplete="off">
+          <input type="search" class="text-input" id="shopSearch" placeholder="Search" autocomplete="off">
         </label>
         <label class="sort-box">
-          <span>Sort:</span>
-          <select id="sortSelect">
-            <option value="featured">Featured</option>
+          <span class="sr-only">Sort</span>
+          <select id="sortSelect" class="select-input">
+            <option value="featured">Sort: Featured</option>
             <option value="price-asc">Price, low to high</option>
             <option value="price-desc">Price, high to low</option>
             <option value="name">Name, A to Z</option>
@@ -89,6 +90,7 @@
 
       <div>
         <div class="active-filters" id="activeFilters"></div>
+        <h2 class="sr-only">Pieces</h2>
         <div class="product-grid" id="productGrid" aria-busy="true">
           <div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div>
         </div>
@@ -107,6 +109,7 @@
       </div>
       <nav class="footer-col" aria-label="Shop">
         <p class="footer-title">SHOP</p>
+        <a href="shop.html">Shop all</a>
         <a href="shop.html?category=Rings">Rings</a>
         <a href="shop.html?category=Necklaces">Necklaces</a>
         <a href="shop.html?category=Earrings">Earrings</a>
@@ -119,11 +122,11 @@
         <a href="returns.html">Returns</a>
         <a href="privacy.html">Privacy</a>
         <a href="terms.html">Terms</a>
+        <a href="credits.html">Credits</a>
       </nav>
       <div class="footer-col">
         <p class="footer-title">CONTACT</p>
         <span>Manila, Philippines</span>
-        <a href="credits.html">Credits</a>
       </div>
     </div>
     <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
