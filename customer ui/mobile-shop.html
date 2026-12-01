@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
   <title>Shop all | Maison Vill-Wick</title>
   <meta name="description" content="Browse Maison Vill-Wick rings, necklaces, earrings, bracelets and matching sets.">
   <script>
     // Bigger screens get the desktop page, and a signed-in shopper's dark mode is set before the page paints
-    if (window.matchMedia('(min-width: 768px)').matches) {
+    if (window.matchMedia('(min-width: 48em)').matches) {
       location.replace('shop.html' + location.search + location.hash);
     }
     try {

@@ -43,9 +43,22 @@ Sign-in uses Supabase Auth with email and password.
 3. Email limits: without a custom email (SMTP) provider, Supabase sends only to members of the project's team, about 2 emails an hour, and only with the default email that holds a link. The link works with `verify.html`.
 4. Optional, for a typed code: connect a free SMTP provider in **Authentication > Emails > SMTP Settings**, then add `{{ .Token }}` to the **Confirm signup** email. `verify.html` accepts 6 to 8 digits.
 
+## Saving to GitHub
+
+The folder name `customer ui` has a space, so Git commands need quotes around it. Without quotes, Git reads two names (`customer` and `ui`) and skips the folder.
+
+```
+git add "customer ui"
+git commit -m "Short description of the change"
+git push
+```
+
+Single quotes (`'customer ui'`) also work in PowerShell.
+
 ## How it works
 
-- **Phone or desktop page:** a small script at the top of each page sends screens under 768 px wide to the mobile page, and wider screens to the desktop page. Tablets use the desktop page.
+- **Phone or desktop page:** a small script at the top of each page sends screens under 48em (768 px at the default text size) to the mobile page, and wider screens to the desktop page. Tablets use the desktop page.
+- **Sizes and units:** text and spacing use `rem`, so pages follow the shopper's text size setting, and each page has `<meta name="text-scale" content="scale">` so phones apply the system text size. Headings, page edges and section spacing scale smoothly with `clamp()` (shared values `--page-x`, `--section-y`, `--header-x` and `--h2` sit at the top of `style.css`). Product grids use `minmax()` and fill the space on their own: up to 3 columns on the shop page and up to 4 for related pieces. Borders, outlines and shadows stay in `px`. Pages are checked at 320 px wide and with text at 200%.
 - **Header:** visitors see **Sign in** and **Create account** side by side (a person icon and the menu on phones). Signed-in shoppers see their first name and **Sign out**. Sign-in returns to the page it started from.
 - **Forms:** built from Google's sign-in and sign-up form guidance (Chrome modern web guidance): labels, `autocomplete` for password managers, a **Show** password button, no repeated password box, errors only after a field is left or the form is sent, and one code box with `autocomplete="one-time-code"`.
 - **Light and dark mode:** visitors always see light mode. Dark mode is a setting on the customer record (`theme_preference`), applied after sign-in. A copy is kept in the browser as `vw-account-theme` so pages open in the right mode, and signing out removes it.
