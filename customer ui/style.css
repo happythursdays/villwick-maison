@@ -26,6 +26,12 @@
   --glow: rgba(227, 184, 90, 0.35);
   --error: #a1342b;
 
+  /* Fluid spacing: the space at the page edges and between sections grows with the screen */
+  --page-x: clamp(1.5rem, -2.92rem + 7.69vw, 4rem);
+  --section-y: clamp(3.5rem, 2.04rem + 3.85vw, 5.5rem);
+  --header-x: clamp(0.75rem, -2.82rem + 7.44vw, 4rem);
+  --h2: clamp(1.875rem, 1.3rem + 1.3vw, 2.375rem);
+
   --serif: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
   --sans: 'Jost', system-ui, sans-serif;
   color-scheme: light;
@@ -100,14 +106,14 @@ button, input, select { font: inherit; color: inherit; }
 
 .skip-link {
   position: absolute;
-  left: 16px;
-  top: -64px;
+  left: 1rem;
+  top: -4rem;
   z-index: 100;
-  padding: 12px 16px;
+  padding: 0.75rem 1rem;
   background: var(--strong);
   color: var(--strong-text);
 }
-.skip-link:focus { top: 16px; }
+.skip-link:focus { top: 1rem; }
 
 .sr-only {
   position: absolute;
@@ -122,21 +128,21 @@ button, input, select { font: inherit; color: inherit; }
    3. Small shared pieces
    ========================================== */
 .eyebrow {
-  margin-bottom: 14px;
-  font-size: 13px;
+  margin-bottom: 0.875rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--label);
 }
 
-.section-mark { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-.section-mark::before { content: ''; width: 44px; height: 1px; background: var(--dot); }
-.section-mark::after { content: '\25C6'; font-size: 10px; color: var(--dot); }
+.section-mark { display: flex; align-items: center; gap: 0.625rem; margin-bottom: 1rem; }
+.section-mark::before { content: ''; width: 2.75rem; height: 1px; background: var(--dot); }
+.section-mark::after { content: '\25C6'; font-size: 0.625rem; color: var(--dot); }
 
 .btn {
   display: inline-block;
-  padding: 16px 32px;
-  font-size: 16px;
+  padding: 1rem 2rem;
+  font-size: 1rem;
   font-weight: 500;
   letter-spacing: 0.04em;
   text-align: center;
@@ -148,11 +154,11 @@ button, input, select { font: inherit; color: inherit; }
 .btn:hover { filter: brightness(0.96); }
 .btn-outline { background: transparent; color: var(--outline); border-color: var(--outline); }
 
-.text-link { padding-bottom: 3px; font-size: 16px; border-bottom: 1px solid var(--outline); }
+.text-link { padding-bottom: 0.1875rem; font-size: 1rem; border-bottom: 1px solid var(--outline); }
 
 .wordmark { display: inline-block; line-height: 1; }
-.wordmark-top { display: block; margin-bottom: 5px; font-size: 10px; letter-spacing: 0.42em; color: var(--label); }
-.wordmark-main { display: block; font-family: var(--serif); font-size: 30px; font-weight: 500; letter-spacing: 0.14em; }
+.wordmark-top { display: block; margin-bottom: 0.3125rem; font-size: 0.625rem; letter-spacing: 0.42em; color: var(--label); }
+.wordmark-main { display: block; font-family: var(--serif); font-size: 1.875rem; font-weight: 500; letter-spacing: 0.14em; }
 .wordmark-dot { color: var(--dot); }
 
 /* Stand-in for a photo until the web-sized images are added */
@@ -167,7 +173,7 @@ button, input, select { font: inherit; color: inherit; }
   inset: 0;
   display: grid;
   place-items: center;
-  font-size: 28px;
+  font-size: 1.75rem;
   color: var(--dot);
   opacity: 0.8;
 }
@@ -176,16 +182,16 @@ button, input, select { font: inherit; color: inherit; }
 .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
 /* Form fields: errors only show after a field is left or the form is sent */
-.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
-.field-label { font-size: 14px; color: var(--text); }
+.field { display: flex; flex-direction: column; gap: 0.375rem; margin-bottom: 1.125rem; }
+.field-label { font-size: 0.875rem; color: var(--text); }
 .field-label .optional { color: var(--muted); }
-.field-hint { font-size: 13px; color: var(--muted); }
+.field-hint { font-size: 0.8125rem; color: var(--muted); }
 
 .text-input {
   width: 100%;
-  min-height: 48px;
-  padding: 12px 14px;
-  font-size: 16px;
+  min-height: 3rem;
+  padding: 0.75rem 0.875rem;
+  font-size: 1rem;
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line);
@@ -194,14 +200,14 @@ button, input, select { font: inherit; color: inherit; }
 .text-input:focus { border-color: var(--outline); outline: none; box-shadow: 0 0 0 1px var(--outline); }
 .text-input:user-invalid { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
 
-.error-msg { display: none; font-size: 14px; color: var(--error); }
+.error-msg { display: none; font-size: 0.875rem; color: var(--error); }
 .error-icon {
   display: inline-grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
-  margin-right: 4px;
-  font-size: 11px;
+  width: 1rem;
+  height: 1rem;
+  margin-right: 0.25rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   border-radius: 50%;
   background: var(--error);
@@ -210,14 +216,14 @@ button, input, select { font: inherit; color: inherit; }
 .field:has(:user-invalid) .error-msg { display: block; }
 
 .password-wrap { position: relative; }
-.password-wrap .text-input { padding-right: 72px; }
+.password-wrap .text-input { padding-right: 4.5rem; }
 .show-password {
   position: absolute;
   top: 50%;
-  right: 8px;
+  right: 0.5rem;
   transform: translateY(-50%);
-  padding: 6px 8px;
-  font-size: 13px;
+  padding: 0.375rem 0.5rem;
+  font-size: 0.8125rem;
   cursor: pointer;
   background: none;
   border: 0;
@@ -226,14 +232,14 @@ button, input, select { font: inherit; color: inherit; }
   color: var(--text);
 }
 
-.check { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; font-size: 14px; color: var(--body); cursor: pointer; }
-.check input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--label); }
+.check { display: flex; align-items: flex-start; gap: 0.625rem; margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--body); cursor: pointer; }
+.check input { flex: none; width: 1.125rem; height: 1.125rem; margin: 2px 0 0; accent-color: var(--label); }
 .check a { text-decoration: underline; text-underline-offset: 3px; }
 
 .form-message {
-  margin-bottom: 20px;
-  padding: 12px 14px;
-  font-size: 15px;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.9375rem;
   background: var(--surf);
   border-left: 3px solid var(--error);
 }
@@ -247,7 +253,7 @@ button, input, select { font: inherit; color: inherit; }
 /* ==========================================
    4. Product card
    ========================================== */
-.card { display: flex; flex-direction: column; gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 0.75rem; }
 
 .card-photo {
   display: block;
@@ -258,21 +264,21 @@ button, input, select { font: inherit; color: inherit; }
 
 .card-badge {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 0.75rem;
+  left: 0.75rem;
   z-index: 1;
-  padding: 5px 11px;
-  font-size: 12px;
+  padding: 0.3125rem 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.06em;
   background: var(--bg);
   color: var(--text);
 }
 
-.card-info { display: flex; flex-direction: column; gap: 3px; }
-.card-name { font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.25; }
-.card-meta { font-size: 14px; color: var(--muted); }
-.card-price { margin-top: 3px; font-size: 16px; color: var(--label); }
+.card-info { display: flex; flex-direction: column; gap: 0.1875rem; }
+.card-name { font-family: var(--serif); font-size: 1.3125rem; font-weight: 500; line-height: 1.25; }
+.card-meta { font-size: 0.875rem; color: var(--muted); }
+.card-price { margin-top: 0.1875rem; font-size: 1rem; color: var(--label); }
 
 @media (prefers-reduced-motion: no-preference) {
   .card-photo img { transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -285,9 +291,9 @@ button, input, select { font: inherit; color: inherit; }
   overflow: hidden;
   background: var(--back);
 }
-.skeleton-line { height: 14px; width: 80%; }
+.skeleton-line { height: 0.875rem; width: 80%; }
 .skeleton-line.is-short { width: 45%; }
-.skeleton-card { gap: 10px; }
+.skeleton-card { gap: 0.625rem; }
 .skeleton-card .card-photo { box-shadow: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -309,8 +315,8 @@ button, input, select { font: inherit; color: inherit; }
    5. Desktop header and footer
    ========================================== */
 .topbar {
-  padding: 9px 16px;
-  font-size: 13px;
+  padding: 0.5625rem 1rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.03em;
   text-align: center;
   background: var(--topbar);
@@ -319,88 +325,50 @@ button, input, select { font: inherit; color: inherit; }
 
 .site-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 22px 64px;
+  gap: 0.75rem clamp(0.75rem, -0.1rem + 1.79vw, 1.5rem);
+  padding: clamp(1rem, 0.6rem + 0.8vw, 1.375rem) var(--header-x);
   border-bottom: 1px solid var(--line);
 }
 
-.main-nav { display: flex; flex-wrap: wrap; gap: 8px 32px; font-size: 15px; white-space: nowrap; }
-.main-nav a { padding-bottom: 3px; border-bottom: 1px solid transparent; }
+/* Shrinks smoothly with the screen so the header stays on one row */
+.site-header .wordmark-main { font-size: clamp(1.25rem, 0.54rem + 1.49vw, 1.875rem); letter-spacing: clamp(0.1em, 0.33vw - 0.03rem, 0.14em); }
+.site-header .wordmark-top { font-size: clamp(0.5625rem, 0.49rem + 0.15vw, 0.625rem); }
+
+.main-nav { display: flex; flex-wrap: wrap; gap: 0.5rem clamp(0.5rem, -1.06rem + 3.27vw, 2rem); font-size: clamp(0.8125rem, 0.67rem + 0.3vw, 0.9375rem); white-space: nowrap; }
+.main-nav a { padding-bottom: 0.1875rem; border-bottom: 1px solid transparent; }
 .main-nav a:hover,
 .main-nav a[aria-current='page'] { border-bottom-color: var(--outline); }
 
-.header-actions { display: flex; align-items: center; gap: 24px; font-size: 15px; white-space: nowrap; }
+.header-actions { display: flex; align-items: center; gap: clamp(0.625rem, -0.375rem + 2.08vw, 1.5rem); font-size: clamp(0.8125rem, 0.67rem + 0.3vw, 0.9375rem); white-space: nowrap; }
 
 /* Sign in and Create account sit together so the two choices read as one group */
-.account-links { display: flex; align-items: center; gap: 16px; }
-.header-cta { padding: 7px 14px; font-size: 14px; border: 1px solid var(--outline); }
+.account-links { display: flex; align-items: center; gap: clamp(0.625rem, 0.18rem + 0.89vw, 1rem); }
+.header-cta { padding: clamp(0.3125rem, 0.17rem + 0.3vw, 0.4375rem) clamp(0.5rem, 0.07rem + 0.89vw, 0.875rem); font-size: clamp(0.75rem, 0.61rem + 0.3vw, 0.875rem); border: 1px solid var(--outline); }
 .header-cta:hover { background: var(--strong); color: var(--strong-text); }
 .account-hello { color: var(--muted); }
 .link-btn { padding: 0; font-size: inherit; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 
 
-.site-footer { padding: 56px 64px 28px; background: var(--foot); }
-.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; }
-.footer-blurb { max-width: 300px; margin-top: 18px; font-size: 15px; color: var(--body); }
-.footer-title { margin-bottom: 14px; font-size: 13px; letter-spacing: 0.16em; color: var(--label); }
+.site-footer { padding: clamp(3rem, 2.4rem + 1.2vw, 3.5rem) var(--page-x) 1.75rem; background: var(--foot); }
+.footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 0.8rem + 1.5vw, 2.5rem); }
+.footer-blurb { max-width: 18.75rem; margin-top: 1.125rem; font-size: 0.9375rem; color: var(--body); }
+.footer-title { margin-bottom: 0.875rem; font-size: 0.8125rem; letter-spacing: 0.16em; color: var(--label); }
 .footer-col a,
-.footer-col span { display: block; margin-bottom: 9px; font-size: 15px; color: var(--body); }
+.footer-col span { display: block; margin-bottom: 0.5625rem; font-size: 0.9375rem; color: var(--body); }
 .footer-col a:hover { color: var(--text); }
 .footer-note {
-  margin-top: 40px;
-  padding-top: 20px;
-  font-size: 13px;
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  font-size: 0.8125rem;
   color: var(--muted);
   border-top: 1px solid var(--foot-line);
-}
-
-/* Narrower screens keep one row by tightening the spacing */
-@media (max-width: 1279px) {
-  .site-header { gap: 20px; padding: 22px 40px; }
-  .main-nav { gap: 8px 22px; }
-  .header-actions,
-  .account-links { gap: 18px; }
-}
-
-@media (max-width: 1100px) {
-  .site-header { gap: 16px; padding: 18px 24px; }
-  .site-header .wordmark-main { font-size: 24px; }
-  .main-nav,
-  .header-actions { font-size: 14px; }
-  .main-nav { gap: 8px 16px; }
-  .header-actions,
-  .account-links { gap: 14px; }
-  .header-cta { padding: 6px 10px; font-size: 13px; }
-}
-
-/* Small tablets held upright */
-@media (max-width: 940px) {
-  .site-header { gap: 12px; padding: 16px 20px; }
-  .site-header .wordmark-top { font-size: 9px; }
-  .site-header .wordmark-main { font-size: 20px; letter-spacing: 0.1em; }
-  .main-nav,
-  .header-actions { font-size: 13px; }
-  .main-nav { flex-wrap: nowrap; gap: 8px 12px; }
-  .header-actions,
-  .account-links { gap: 10px; }
-  .header-cta { padding: 5px 8px; font-size: 12px; }
-}
-
-@media (max-width: 800px) {
-  .site-header { padding: 16px 14px; }
-  .main-nav { gap: 8px 10px; }
-}
-
-/* Tablets use the desktop page, so tighten the rest a little */
-@media (max-width: 1100px) {
-  .site-footer { padding: 48px 32px 24px; }
-  .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
 /* ==========================================
    6. Messages
    ========================================== */
-.notice { padding: 64px 0; text-align: center; color: var(--muted); }
-.notice h2 { margin-bottom: 8px; color: var(--text); font-size: 28px; }
+.notice { padding: 4rem 0; text-align: center; color: var(--muted); }
+.notice h2 { margin-bottom: 0.5rem; color: var(--text); font-size: 1.75rem; }

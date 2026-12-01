@@ -1,11 +1,11 @@
 /* ==========================================
    1. Page heading
    ========================================== */
-.shop-head { padding: 40px 64px 0; }
-.crumbs { font-size: 14px; color: var(--muted); }
+.shop-head { padding: 2.5rem var(--page-x) 0; }
+.crumbs { font-size: 0.875rem; color: var(--muted); }
 .crumbs a:hover { color: var(--text); }
-.shop-head h1 { margin: 14px 0 6px; font-size: 52px; }
-.shop-count { font-size: 16px; color: var(--muted); }
+.shop-head h1 { margin: 0.875rem 0 0.375rem; font-size: clamp(2.5rem, 1.6rem + 2.2vw, 3.25rem); }
+.shop-count { font-size: 1rem; color: var(--muted); }
 
 /* ==========================================
    2. Toolbar: category chips, search, sort
@@ -15,15 +15,15 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 28px 64px 0;
+  gap: 1rem;
+  padding: 1.75rem var(--page-x) 0;
 }
 
-.chip-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 
 .chip {
-  padding: 8px 18px;
-  font-size: 14px;
+  padding: 0.5rem 1.125rem;
+  font-size: 0.875rem;
   cursor: pointer;
   background: transparent;
   border: 1px solid var(--outline);
@@ -31,73 +31,72 @@
 .chip:hover { background: var(--surf); }
 .chip[aria-pressed='true'] { background: var(--strong); color: var(--strong-text); }
 
-.toolbar-right { display: flex; align-items: center; gap: 12px; }
+.toolbar-right { display: flex; align-items: center; gap: 0.75rem; }
 
 .search-box input,
 .sort-box {
-  padding: 10px 16px;
-  font-size: 15px;
+  padding: 0.625rem 1rem;
+  font-size: 0.9375rem;
   background: var(--bg);
   border: 1px solid var(--line);
 }
-.search-box input { width: 220px; color: var(--text); }
+.search-box input { width: clamp(10rem, 0.77rem + 14.42vw, 13.75rem); color: var(--text); }
 .search-box input:focus { border-color: var(--outline); outline: none; }
 
-.sort-box { display: flex; align-items: center; gap: 6px; }
+.sort-box { display: flex; align-items: center; gap: 0.375rem; }
 .sort-box select { padding: 0; cursor: pointer; background: transparent; border: 0; }
 
 /* ==========================================
    3. Filters and grid
    ========================================== */
-.shop-layout { display: grid; grid-template-columns: 230px 1fr; gap: 48px; padding: 40px 64px 80px; }
+.shop-layout {
+  display: grid;
+  grid-template-columns: clamp(12.5rem, 7.89rem + 7.21vw, 14.375rem) minmax(0, 1fr);
+  gap: clamp(2rem, -0.46rem + 3.85vw, 3rem);
+  padding: clamp(2rem, 1.23rem + 1.2vw, 2.5rem) var(--page-x) 5rem;
+}
 
-.filter-group { min-width: 0; margin: 0; padding: 18px 0; border: 0; border-top: 1px solid var(--line); }
-.filter-group legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
+.filter-group { min-width: 0; margin: 0; padding: 1.125rem 0; border: 0; border-top: 1px solid var(--line); }
+.filter-group legend { float: left; width: 100%; margin-bottom: 0.75rem; padding: 0; font-size: 0.8125rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
 
 .filter-option {
   clear: both;
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 9px;
-  font-size: 15px;
+  gap: 0.625rem;
+  margin-bottom: 0.5625rem;
+  font-size: 0.9375rem;
   color: var(--body);
   cursor: pointer;
 }
-.filter-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--label); }
-.filter-option .filter-count { margin-left: auto; font-size: 13px; color: var(--muted); }
+.filter-option input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--label); }
+.filter-option .filter-count { margin-left: auto; font-size: 0.8125rem; color: var(--muted); }
 
-.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.active-filters:not(:empty) { margin-bottom: 24px; }
+.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.active-filters:not(:empty) { margin-bottom: 1.5rem; }
 
 .remove-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 12px;
-  font-size: 13px;
+  gap: 0.5rem;
+  padding: 0.3125rem 0.75rem;
+  font-size: 0.8125rem;
   cursor: pointer;
   background: var(--surf);
   border: 1px solid var(--line);
 }
 .remove-chip:hover { border-color: var(--outline); }
 
-.clear-all { padding: 5px 4px; font-size: 13px; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.clear-all { padding: 0.3125rem 0.25rem; font-size: 0.8125rem; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
 
-.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
+/* Up to 3 columns, fewer when each card would get narrower than 13rem */
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(13rem, (100% - 3rem) / 3)), 1fr));
+  gap: 2.5rem 1.5rem;
+}
 .product-grid > .notice { grid-column: 1 / -1; }
 
-.empty-state { grid-column: 1 / -1; padding: 64px 0; text-align: center; }
-.empty-state h2 { margin-bottom: 8px; font-size: 28px; }
-.empty-state p { margin-bottom: 20px; color: var(--muted); }
-
-/* ==========================================
-   4. Tablet
-   ========================================== */
-@media (max-width: 1100px) {
-  .shop-head,
-  .shop-toolbar { padding-inline: 32px; }
-  .shop-layout { grid-template-columns: 200px 1fr; gap: 32px; padding: 32px 32px 64px; }
-  .product-grid { grid-template-columns: repeat(2, 1fr); }
-  .search-box input { width: 160px; }
-}
+.empty-state { grid-column: 1 / -1; padding: 4rem 0; text-align: center; }
+.empty-state h2 { margin-bottom: 0.5rem; font-size: 1.75rem; }
+.empty-state p { margin-bottom: 1.25rem; color: var(--muted); }

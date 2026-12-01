@@ -2,8 +2,8 @@
    1. Mobile header
    ========================================== */
 .topbar {
-  padding: 8px 12px;
-  font-size: 11px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.6875rem;
   text-align: center;
   background: var(--topbar);
   color: var(--topbar-text);
@@ -13,23 +13,28 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
   align-items: center;
-  padding: 14px 20px;
+  padding: 0.875rem 1.25rem;
   background: var(--bg);
   border-bottom: 1px solid var(--line);
 }
 
-.m-header .wordmark-top { font-size: 8px; }
-.m-header .wordmark-main { font-size: 22px; }
+.m-header .wordmark-top { font-size: 0.5rem; }
+.m-header .wordmark-main { font-size: 1.375rem; }
 
-.m-header-left { justify-self: start; }
-.m-header-right { justify-self: end; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.icon-link { display: inline-grid; place-items: center; width: 32px; height: 32px; }
+/* Equal sides keep the logo centred; with very large text the right side moves to a second line */
+.m-header-left,
+.m-header-right { flex: 1 1 0; min-width: max-content; }
+.m-header-left { display: flex; justify-content: flex-start; }
+.m-header-right { display: flex; justify-content: flex-end; align-items: center; gap: 0.875rem; white-space: nowrap; }
+.icon-link { display: inline-grid; place-items: center; width: 2rem; height: 2rem; }
 
 .m-header button,
-.m-header a { padding: 6px 0; font-size: 14px; }
+.m-header a { padding: 0.375rem 0; font-size: 0.875rem; }
 
 .plain-btn { background: none; border: 0; cursor: pointer; }
 
@@ -37,7 +42,7 @@
    2. Menu drawer
    ========================================== */
 .m-menu {
-  width: min(86vw, 340px);
+  width: min(86vw, 21.25rem);
   max-width: none;
   height: 100dvh;
   max-height: none;
@@ -54,35 +59,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 20px;
+  padding: 1.125rem 1.25rem;
   border-bottom: 1px solid var(--line);
 }
 
-.m-menu nav { display: flex; flex-direction: column; padding: 8px 20px; }
-.m-menu nav a { padding: 14px 0; font-family: var(--serif); font-size: 22px; border-bottom: 1px solid var(--line); }
-.m-account { display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0; }
-.m-account .account-hello { font-size: 15px; color: var(--muted); }
-.m-account .link-btn { align-self: flex-start; padding: 0; font-size: 15px; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
-.m-menu-extra { display: flex; flex-direction: column; gap: 12px; padding: 20px; font-size: 15px; }
+.m-menu nav { display: flex; flex-direction: column; padding: 0.5rem 1.25rem; }
+.m-menu nav a { padding: 0.875rem 0; font-family: var(--serif); font-size: 1.375rem; border-bottom: 1px solid var(--line); }
+.m-account { display: flex; flex-direction: column; gap: 0.625rem; padding: 1.25rem 1.25rem 0; }
+.m-account .account-hello { font-size: 0.9375rem; color: var(--muted); }
+.m-account .link-btn { align-self: flex-start; padding: 0; font-size: 0.9375rem; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }
+.m-menu-extra { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem; font-size: 0.9375rem; }
 
 /* ==========================================
    3. Shared mobile layout
    ========================================== */
-.m-section { padding: 40px 20px 0; }
-.m-section h2 { margin-bottom: 20px; font-size: 28px; }
+.m-section { padding: 2.5rem 1.25rem 0; }
+.m-section h2 { margin-bottom: 1.25rem; font-size: clamp(1.625rem, 1.42rem + 1.06vw, 2rem); }
 
 .btn-block { display: block; width: 100%; }
 
-.card-name { font-size: 17px; }
-.card-meta { font-size: 13px; }
-.card-price { font-size: 15px; }
+.card-name { font-size: 1.0625rem; }
+.card-meta { font-size: 0.8125rem; }
+.card-price { font-size: 0.9375rem; }
 
 /* ==========================================
    4. Mobile footer
    ========================================== */
-.m-footer { margin-top: 48px; padding: 36px 20px 24px; background: var(--foot); }
-.m-footer .wordmark-top { font-size: 8px; }
-.m-footer .wordmark-main { font-size: 22px; }
-.m-footer-links { display: flex; flex-wrap: wrap; gap: 10px 20px; margin: 18px 0; font-size: 14px; color: var(--body); }
-.m-footer-blurb { margin-bottom: 14px; font-size: 14px; color: var(--body); }
-.footer-note { padding-top: 14px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--foot-line); }
+.m-footer { margin-top: 3rem; padding: 2.25rem 1.25rem 1.5rem; background: var(--foot); }
+.m-footer .wordmark-top { font-size: 0.5rem; }
+.m-footer .wordmark-main { font-size: 1.375rem; }
+.m-footer-links { display: flex; flex-wrap: wrap; gap: 0.625rem 1.25rem; margin: 1.125rem 0; font-size: 0.875rem; color: var(--body); }
+.m-footer-blurb { margin-bottom: 0.875rem; font-size: 0.875rem; color: var(--body); }
+.footer-note { padding-top: 0.875rem; font-size: 0.75rem; color: var(--muted); border-top: 1px solid var(--foot-line); }

@@ -1,28 +1,28 @@
 /* ==========================================
    1. Breadcrumb and layout
    ========================================== */
-#main { padding-bottom: 88px; }
+#main { padding-bottom: 5.5rem; }
 /* Photo and details stay together in the middle on wide screens */
 .crumbs,
 .product-layout,
-.related { max-width: 1272px; margin-inline: auto; }
+.related { max-width: 79.5rem; margin-inline: auto; }
 
-.crumbs { padding: 28px 64px 0; font-size: 14px; color: var(--muted); }
+.crumbs { padding: 1.75rem var(--page-x) 0; font-size: 0.875rem; color: var(--muted); }
 .crumbs a:hover { color: var(--text); }
 
 .product-layout {
   display: grid;
-  grid-template-columns: auto minmax(0, 560px);
+  grid-template-columns: auto minmax(0, 35rem);
   justify-content: start;
-  gap: 64px;
+  gap: clamp(2.5rem, -1.19rem + 5.77vw, 4rem);
   align-items: start;
-  padding: 24px 64px 0;
+  padding: 1.5rem var(--page-x) 0;
 }
 
 /* Sized so the whole photo fits on screen beside the details */
 .product-photo {
-  width: min(520px, calc((100vh - 240px) * 0.8));
-  min-width: 320px;
+  width: min(clamp(25rem, 6.54rem + 28.85vw, 32.5rem), (100dvh - 15rem) * 0.8);
+  min-width: clamp(17.5rem, 11.34rem + 9.62vw, 20rem);
   aspect-ratio: 4 / 5;
   box-shadow: 0 22px 32px -22px var(--shadow);
 }
@@ -30,58 +30,58 @@
 /* ==========================================
    2. Name, price and facts
    ========================================== */
-.product-info h1 { margin: 10px 0 8px; font-size: 42px; line-height: 1.1; }
-.product-price { font-family: var(--serif); font-size: 26px; color: var(--label); }
-.product-desc { margin: 22px 0; font-size: 17px; line-height: 1.7; color: var(--body); }
+.product-info h1 { margin: 0.625rem 0 0.5rem; font-size: clamp(2.25rem, 1.33rem + 1.44vw, 2.625rem); line-height: 1.1; }
+.product-price { font-family: var(--serif); font-size: 1.625rem; color: var(--label); }
+.product-desc { margin: 1.375rem 0; font-size: 1.0625rem; line-height: 1.7; color: var(--body); }
 
-.product-facts { display: grid; gap: 12px; margin: 0 0 22px; }
-.product-facts div { display: flex; align-items: center; gap: 12px; }
-.product-facts dt { width: 56px; font-size: 14px; color: var(--muted); }
-.product-facts dd { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; }
+.product-facts { display: grid; gap: 0.75rem; margin: 0 0 1.375rem; }
+.product-facts div { display: flex; align-items: center; gap: 0.75rem; }
+.product-facts dt { width: 3.5rem; font-size: 0.875rem; color: var(--muted); }
+.product-facts dd { display: flex; align-items: center; gap: 0.625rem; margin: 0; font-size: 1rem; }
 
 .swatch {
   display: inline-block;
-  width: 26px;
-  height: 26px;
+  width: 1.625rem;
+  height: 1.625rem;
   border-radius: 50%;
   border: 1px solid var(--line);
 }
 
-.set-note { margin-bottom: 22px; padding: 14px 16px; font-size: 15px; background: var(--surf); }
+.set-note { margin-bottom: 1.375rem; padding: 0.875rem 1rem; font-size: 0.9375rem; background: var(--surf); }
 .set-note a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================
    3. Size and add to cart
    ========================================== */
-.add-form { display: flex; flex-direction: column; gap: 14px; }
+.add-form { display: flex; flex-direction: column; gap: 0.875rem; }
 
-.size-field { display: flex; flex-direction: column; gap: 6px; max-width: 240px; font-size: 14px; color: var(--muted); }
+.size-field { display: flex; flex-direction: column; gap: 0.375rem; max-width: 15rem; font-size: 0.875rem; color: var(--muted); }
 .size-field select {
-  padding: 13px 14px;
-  font-size: 16px;
+  padding: 0.8125rem 0.875rem;
+  font-size: 1rem;
   cursor: pointer;
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--line);
 }
 
-.one-size { font-size: 15px; color: var(--muted); }
+.one-size { font-size: 0.9375rem; color: var(--muted); }
 
 .add-btn { width: 100%; }
-.add-note { min-height: 1.6em; font-size: 14px; color: var(--muted); }
+.add-note { min-height: 1.6em; font-size: 0.875rem; color: var(--muted); }
 .add-note a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==========================================
    4. Expandable sections
    ========================================== */
-.more-list { margin-top: 18px; border-top: 1px solid var(--line); }
+.more-list { margin-top: 1.125rem; border-top: 1px solid var(--line); }
 .more { border-bottom: 1px solid var(--line); }
 
 .more summary {
   display: flex;
   justify-content: space-between;
-  padding: 16px 0;
-  font-size: 16px;
+  padding: 1rem 0;
+  font-size: 1rem;
   cursor: pointer;
   list-style: none;
 }
@@ -89,38 +89,32 @@
 .more summary::after { content: '+'; }
 .more[open] summary::after { content: '\2212'; }
 
-.more p { padding-bottom: 18px; font-size: 15px; color: var(--body); }
+.more p { padding-bottom: 1.125rem; font-size: 0.9375rem; color: var(--body); }
 
-.details-list { display: grid; grid-template-columns: 120px 1fr; gap: 8px 16px; margin: 0; padding-bottom: 18px; font-size: 15px; }
+.details-list { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0.5rem 1rem; margin: 0; padding-bottom: 1.125rem; font-size: 0.9375rem; }
 .details-list dt { color: var(--muted); }
 .details-list dd { margin: 0; color: var(--body); }
 
 /* ==========================================
    5. Related pieces
    ========================================== */
-.related { padding: 88px 64px 0; }
-.related h2 { font-size: 38px; }
-.related-lead { max-width: 560px; margin-top: 10px; font-size: 16px; color: var(--muted); }
-.related-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 36px; }
+.related { padding: var(--section-y) var(--page-x) 0; }
+.related h2 { font-size: var(--h2); }
+.related-lead { max-width: 35rem; margin-top: 0.625rem; font-size: 1rem; color: var(--muted); }
+/* Up to 4 columns, fewer when each card would get narrower than 12rem */
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(12rem, (100% - 4.5rem) / 4)), 1fr));
+  gap: 1.5rem;
+  margin-top: 2.25rem;
+}
 
 /* ==========================================
    6. Loading skeleton shapes
    ========================================== */
-.skeleton-inline { display: inline-block; width: 160px; height: 12px; vertical-align: middle; }
-.product-info .skeleton { margin-bottom: 16px; }
-.skeleton-title { height: 44px; width: 75%; }
-.skeleton-price { height: 26px; width: 30%; }
-.skeleton-select { height: 48px; width: 240px; margin-top: 24px; }
-.skeleton-button { height: 54px; width: 100%; }
-
-/* ==========================================
-   7. Tablet
-   ========================================== */
-@media (max-width: 1100px) {
-  .crumbs { padding-inline: 32px; }
-  .product-layout { gap: 40px; padding: 24px 32px 0; }
-  .product-photo { width: min(400px, calc((100vh - 240px) * 0.8)); min-width: 280px; }
-  .product-info h1 { font-size: 36px; }
-  .related { padding: 72px 32px 0; }
-  .related-grid { grid-template-columns: repeat(3, 1fr); }
-}
+.skeleton-inline { display: inline-block; width: 10rem; height: 0.75rem; vertical-align: middle; }
+.product-info .skeleton { margin-bottom: 1rem; }
+.skeleton-title { height: 2.75rem; width: 75%; }
+.skeleton-price { height: 1.625rem; width: 30%; }
+.skeleton-select { height: 3rem; width: 15rem; margin-top: 1.5rem; }
+.skeleton-button { height: 3.375rem; width: 100%; }
