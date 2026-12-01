@@ -15,8 +15,8 @@
   padding: clamp(3.5rem, -0.93rem + 7.69vw, 6rem) var(--page-x);
 }
 
-.hero h1 { margin-bottom: 1.25rem; font-size: clamp(2.5rem, 1.5rem + 3vw, 4.25rem); line-height: 1.05; }
-.hero-lead { max-width: 30rem; margin-bottom: 2.25rem; font-size: 1.125rem; line-height: 1.65; color: var(--body); }
+.hero h1 { margin-bottom: 1.25rem; font-size: var(--fs-display); line-height: 1.05; }
+.hero-lead { max-width: 30rem; margin-bottom: 2.25rem; font-size: var(--fs-lg); line-height: 1.65; color: var(--body); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
 .hero-photo { min-height: 100%; }
 
@@ -25,8 +25,8 @@
    ========================================== */
 .section { padding: var(--section-y) var(--page-x) 0; }
 .section h2,
-.section-head h2 { font-size: var(--h2); }
-.section-lead { max-width: 35rem; margin-top: 0.625rem; font-size: 1rem; color: var(--muted); }
+.section-head h2 { font-size: var(--fs-h2); }
+.section-lead { max-width: 35rem; margin-top: 0.625rem; font-size: var(--fs-base); color: var(--muted); }
 
 /* ==========================================
    3. Belt (moving row of pieces)
@@ -40,15 +40,6 @@
   gap: 1rem;
   padding: 0 var(--page-x) 1.75rem;
 }
-
-.belt-pause {
-  padding: 0.375rem 0.875rem;
-  font-size: 0.8125rem;
-  cursor: pointer;
-  background: transparent;
-  border: 1px solid var(--line);
-}
-.belt-pause:hover { border-color: var(--outline); }
 
 .belt-window { overflow: hidden; }
 .belt-track { display: flex; gap: 1.5rem; width: max-content; padding-left: var(--page-x); }
@@ -65,7 +56,7 @@
 /* Without motion the belt becomes a row people can scroll */
 @media (prefers-reduced-motion: reduce) {
   .belt-window { overflow-x: auto; }
-  .belt-pause { display: none; }
+  .belt-head .small-btn { display: none; }
 }
 
 @keyframes belt {
@@ -79,7 +70,7 @@
 .category-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; }
 .category-tile { text-align: center; }
 .category-photo { aspect-ratio: 1 / 1; border-radius: 50%; }
-.category-tile span { display: block; margin-top: 1rem; font-family: var(--serif); font-size: clamp(1.25rem, 0.9rem + 0.6vw, 1.5rem); }
+.category-tile span { display: block; margin-top: 1rem; font-family: var(--serif); font-size: var(--fs-xl); }
 .category-tile:hover span { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
 
 /* ==========================================
@@ -87,9 +78,9 @@
    ========================================== */
 .featured-layout { display: grid; grid-template-columns: 1.1fr 1.4fr; gap: 1.5rem; margin-top: 2.25rem; }
 .featured-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1.5rem; align-content: start; }
-#featuredLead .card-name { font-size: 1.625rem; }
-#featuredLead .card-meta { font-size: 0.9375rem; }
-#featuredLead .card-price { font-size: 1.0625rem; }
+#featuredLead .card-name { font-size: var(--fs-2xl); }
+#featuredLead .card-meta { font-size: var(--fs-md); }
+#featuredLead .card-price { font-size: var(--fs-lg); }
 
 /* ==========================================
    6. Promotion banner and newsletter
@@ -104,9 +95,9 @@
   background: var(--banner);
   color: var(--banner-text);
 }
-.promo h2 { font-size: clamp(2rem, 1.4rem + 1.3vw, 2.5rem); }
-.promo-eyebrow { margin-bottom: 0.75rem; font-size: 0.8125rem; letter-spacing: 0.28em; text-transform: uppercase; }
-.promo-text { margin-top: 0.625rem; font-size: 1.0625rem; }
+.promo h2 { font-size: var(--fs-h2-feature); }
+.promo-eyebrow { margin-bottom: 0.75rem; font-size: var(--fs-xs); letter-spacing: 0.28em; text-transform: uppercase; }
+.promo-text { margin-top: 0.625rem; font-size: var(--fs-lg); }
 .promo-btn { flex: none; color: var(--banner-text); border-color: var(--banner-text); }
 
 .maison-list {
@@ -116,47 +107,47 @@
   background: var(--banner);
   color: var(--banner-text);
 }
-.maison-list h2 { margin-bottom: 0.75rem; font-size: clamp(2rem, 1.4rem + 1.3vw, 2.5rem); }
-.list-text { max-width: 32.5rem; margin: 0 auto 1.75rem; font-size: 1.0625rem; }
+.maison-list h2 { margin-bottom: 0.75rem; font-size: var(--fs-h2-feature); }
+.list-text { max-width: 32.5rem; margin: 0 auto 1.75rem; font-size: var(--fs-lg); }
 .list-form { display: flex; max-width: 32.5rem; margin: 0 auto; }
 .list-form input {
   flex: 1;
   min-width: 0;
   padding: 1rem;
-  font-size: 1rem;
+  font-size: var(--fs-base);
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--banner-text);
 }
 .list-btn {
-  padding: 1rem 1.875rem;
-  font-size: 1rem;
+  padding: var(--pad-btn);
+  font-size: var(--fs-base);
   font-weight: 500;
   cursor: pointer;
   background: var(--strong);
   color: var(--strong-text);
   border: 1px solid var(--banner-text);
 }
-.list-note { margin-top: 0.875rem; font-size: 0.8125rem; }
+.list-note { margin-top: 0.875rem; font-size: var(--fs-xs); }
 
 /* ==========================================
    7. Sets, looks and split stories
    ========================================== */
 .sets-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; }
 .set-photo { aspect-ratio: 1 / 1; box-shadow: 0 22px 32px -22px var(--shadow); }
-.set-name { display: block; margin-top: 0.875rem; font-family: var(--serif); font-size: 1.375rem; }
-.set-meta { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--muted); }
+.set-name { display: block; margin-top: 0.875rem; font-family: var(--serif); font-size: var(--fs-xl); }
+.set-meta { display: block; margin-top: 0.25rem; font-size: var(--fs-sm); color: var(--muted); }
 
 .looks-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; }
 .look-photo { aspect-ratio: 4 / 5; box-shadow: 0 22px 32px -22px var(--shadow); }
-.look-tile span { display: block; margin-top: 0.75rem; font-size: 1rem; color: var(--body); }
+.look-tile span { display: block; margin-top: 0.75rem; font-size: var(--fs-base); color: var(--body); }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--section-y); }
 .split-photo { min-height: clamp(25rem, 9.04rem + 28.85vw, 35rem); }
 .split-text { display: flex; flex-direction: column; justify-content: center; padding: clamp(2.5rem, 1.75rem + 1.2vw, 3rem) clamp(2rem, -4.38rem + 11.54vw, 6rem); }
 .split-flip .split-text { background: var(--surf); }
-.split h2 { margin-bottom: 1.125rem; font-size: clamp(2.125rem, 1.5rem + 1.4vw, 2.75rem); }
-.split-text > p:not(.eyebrow) { max-width: 28.75rem; margin-bottom: 1.75rem; font-size: 1.125rem; line-height: 1.7; color: var(--body); }
+.split h2 { margin-bottom: 1.125rem; font-size: var(--fs-h2-feature); }
+.split-text > p:not(.eyebrow) { max-width: 28.75rem; margin-bottom: 1.75rem; font-size: var(--fs-lg); line-height: 1.7; color: var(--body); }
 .split-links { display: flex; gap: 1.75rem; }
 
 /* ==========================================

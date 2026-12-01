@@ -22,10 +22,15 @@ Each screen has a desktop page and a mobile page. Both pages of a screen share t
 | Sign in | `signin.html`, `auth.css` | `mobile-signin.html`, `mobile-auth.css` | `auth.js` |
 | Create account | `register.html`, `auth.css` | `mobile-register.html`, `mobile-auth.css` | `auth.js` |
 | Check your email | `verify.html`, `auth.css` | `mobile-verify.html`, `mobile-auth.css` | `auth.js` |
+| Shipping | `shipping.html`, `policy.css` | `mobile-shipping.html`, `mobile-policy.css` | none |
+| Returns | `returns.html`, `policy.css` | `mobile-returns.html`, `mobile-policy.css` | none |
+| Privacy Policy | `privacy.html`, `policy.css` | `mobile-privacy.html`, `mobile-policy.css` | none |
+| Terms of Use | `terms.html`, `policy.css` | `mobile-terms.html`, `mobile-policy.css` | none |
+| Credits | `credits.html`, `policy.css` | `mobile-credits.html`, `mobile-policy.css` | none |
 
 Shared files:
 
-- `style.css`: colors for light and dark mode, fonts, buttons, product cards, and the desktop header and footer.
+- `style.css`: colors for light and dark mode, the type and spacing scales, fonts, shared controls (buttons, fields, selects, chips, filters, swatches, expandable sections), product cards, and the desktop header and footer.
 - `mobile-style.css`: the mobile header, menu and footer.
 - `config.js`: the Supabase address and public key.
 - `app.js`: the Supabase connection, the signed-in name and Sign out in the header, dark mode for signed-in shoppers, cart count and add to cart, seasonal calendar, mobile menu, and price formatting.
@@ -58,20 +63,25 @@ Single quotes (`'customer ui'`) also work in PowerShell.
 ## How it works
 
 - **Phone or desktop page:** a small script at the top of each page sends screens under 48em (768 px at the default text size) to the mobile page, and wider screens to the desktop page. Tablets use the desktop page.
-- **Sizes and units:** text and spacing use `rem`, so pages follow the shopper's text size setting, and each page has `<meta name="text-scale" content="scale">` so phones apply the system text size. Headings, page edges and section spacing scale smoothly with `clamp()` (shared values `--page-x`, `--section-y`, `--header-x` and `--h2` sit at the top of `style.css`). Product grids use `minmax()` and fill the space on their own: up to 3 columns on the shop page and up to 4 for related pieces. Borders, outlines and shadows stay in `px`. Pages are checked at 320 px wide and with text at 200%.
-- **Header:** visitors see **Sign in** and **Create account** side by side (a person icon and the menu on phones). Signed-in shoppers see their first name and **Sign out**. Sign-in returns to the page it started from.
+- **Sizes and units:** text and spacing use `rem`, so pages follow the shopper's text size setting, and each page has `<meta name="text-scale" content="scale">` so phones apply the system text size. Headings, page edges and section spacing scale smoothly with `clamp()` (shared values `--page-x`, `--section-y`, `--header-x` and `--m-page-x` sit at the top of `style.css`). Product grids use `minmax()` and fill the space on their own: up to 3 columns on the shop page and up to 4 for related pieces. Borders, outlines and shadows stay in `px`. Pages are checked at 320 px wide and with text at 200%.
+- **Type scale:** every font size comes from the `--fs-*` values at the top of `style.css`: eight fixed steps from `--fs-2xs` to `--fs-2xl`, and fluid heading sizes `--fs-h3`, `--fs-h2`, `--fs-h2-feature`, `--fs-h1` and `--fs-display`. Each page has one `h1`. Section titles are `h2`, and product names on cards are `h3`. Only the logo uses its own sizes.
+- **Spacing and padding:** spacing uses the `--space-*` steps, and controls share padding values (`--pad-btn`, `--pad-btn-sm`, `--pad-field`, `--pad-chip`, `--pad-tag`, and `--field-height`). Shared controls are styled once in `style.css`; page files only set layout.
+- **No inline styles:** pages and scripts never use `style=""`. Metal and stone swatches use classes such as `.swatch-18k-rose-gold`, defined in `style.css`.
+- **Header:** the main menu starts with **Shop all**, then the categories, Sets and the seasonal link. Search is a magnifier icon. Visitors see **Sign in** and **Create account** side by side (a person icon and the menu on phones). The header stays on one row from 1440 px down to 768 px; below 60em the seasonal link moves to the top bar, which links to the same offer. Signed-in shoppers see their first name and **Sign out**. Sign-in returns to the page it started from.
 - **Forms:** built from Google's sign-in and sign-up form guidance (Chrome modern web guidance): labels, `autocomplete` for password managers, a **Show** password button, no repeated password box, errors only after a field is left or the form is sent, and one code box with `autocomplete="one-time-code"`.
 - **Light and dark mode:** visitors always see light mode. Dark mode is a setting on the customer record (`theme_preference`), applied after sign-in. A copy is kept in the browser as `vw-account-theme` so pages open in the right mode, and signing out removes it.
 - **Shop filters:** category, set, metal, stone, collection, price, search and sort are kept in the page address (for example `shop.html?category=Rings&metal=18k+white+gold`), so a filtered view can be bookmarked or shared.
 - **Photos:** pages use the web-sized copies in `jewelry pics` (files named `web-*.jpg`, at most 1600 px wide). The originals are not loaded. Product cards use `image_url` from the database when it is filled. Otherwise they use the photo list at the top of `catalog.js`, which only pairs a photo with a piece of the same metal and stone. Pieces without a matching photo show a soft gold placeholder.
 - **Loading:** while data loads, grey skeleton shapes in the shape of the page show in place of products. They shimmer unless the device asks for reduced motion.
 - **Product page:** `product.html?id=3` shows one piece. Metal and stone are shown as facts, not choices, because each product has one metal and one stone (sizes are the only variants). The size list changes the price when sizes differ. Add to cart saves the size in the browser as `vw-cart`. Pieces in a set show the other two pieces of the set. Other pieces show up to four from the same category.
+- **Footer:** desktop and mobile footers both list the shop links and the Shipping, Returns, Privacy, Terms and Credits pages. The mobile menu also has Search.
+- **Policy pages:** Shipping, Returns, Privacy Policy, Terms of Use and Credits follow standard store templates and are marked as drafts. Each shows a last updated date and a version. The version matches `TERMS_VERSION` in `auth.js`, which is saved in the consent records at sign-up, so both change together. The Privacy Policy follows the notice structure of the Philippine Data Privacy Act of 2012 (RA 10173).
 - **Seasonal calendar:** the top bar, the home page promo banner and one menu link follow the promotion calendar in `docs/blueprint.md`: Valentine's Collection (February 1 to 14), Mother's Day Collection (May 1 to 11), Midyear Edit (June), and Holiday Collection (November 15 to December 24). On other days they show free shipping and the 10% set offer. Add `?preview-date=2026-06-10` to a page address to preview another day.
 
 ## Not built yet
 
 - Cart, account settings (with the dark mode choice), password reset and checkout pages. The older `cart` files still depend on Vite and need the same rebuild.
-- Terms of Use and Privacy Policy pages. The sign-up form links to `terms.html` and `privacy.html`, which come with the policy pages in M2.
+- Final wording for the policy pages: return pickup cost, shipping fees, the privacy contact and the data retention period.
 - Sale prices and an "On sale" filter. Promotions are not readable by the storefront yet, so the calendar dates are kept in `app.js` for now.
 - Photo hosting for the live site. The `jewelry pics` folder stays off GitHub, so the photos need another home before deployment.
 - The newsletter form checks the email address but does not store it.

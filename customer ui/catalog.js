@@ -132,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ${badge ? `<span class="card-badge">${escapeHtml(badge)}</span>` : ''}
         </a>
         <div class="card-info">
-          <a href="${link}" class="card-name"${hidden}>${name}</a>
+          <h3 class="card-name"><a href="${link}"${hidden}>${name}</a></h3>
           <span class="card-meta">${escapeHtml(productMeta(p))}</span>
           ${price ? `<span class="card-price">${price}</span>` : ''}
         </div>

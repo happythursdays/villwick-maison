@@ -155,8 +155,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const shopPage = location.pathname.includes('mobile-') ? 'mobile-shop.html' : 'shop.html';
     const link = `${shopPage}?${campaign.query}`;
 
+    // The bar links to the offer too, so it stays reachable when the header hides its link
     if (campaignBar) {
-      campaignBar.textContent = campaignBar.dataset.short === 'true' ? campaign.barShort : campaign.bar;
+      const barLink = document.createElement('a');
+      barLink.href = link;
+      barLink.textContent = campaignBar.dataset.short === 'true' ? campaign.barShort : campaign.bar;
+      campaignBar.replaceChildren(barLink);
     }
     if (campaignNav) {
       campaignNav.textContent = campaign.nav;
@@ -259,6 +263,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Tapping the dark area outside the drawer closes it
     menuDialog.addEventListener('click', (e) => {
       if (e.target === menuDialog) menuDialog.close();
+    });
+    // A link to a spot on the same page would stay hidden behind the open menu
+    menuDialog.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => menuDialog.close());
     });
   }
 });

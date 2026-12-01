@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     verify: isMobile ? 'mobile-verify.html' : 'verify.html'
   };
   const PENDING_KEY = 'vw-pending-email';
-  const TERMS_VERSION = '2026-11-30';
+  const TERMS_VERSION = '2026-12-01';
 
   // ==========================================
   // 2. Small helpers
