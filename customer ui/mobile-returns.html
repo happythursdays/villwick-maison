@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
+  <title>Returns | Maison Vill-Wick</title>
+  <meta name="description" content="How to return a Maison Vill-Wick piece within 7 days of delivery.">
+  <script>
+    // Bigger screens get the desktop page, and a signed-in shopper's dark mode is set before the page paints
+    if (window.matchMedia('(min-width: 48em)').matches) {
+      location.replace('returns.html' + location.search + location.hash);
+    }
+    try {
+      if (localStorage.getItem('vw-account-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile-style.css">
+  <link rel="stylesheet" href="mobile-policy.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <p class="topbar" id="campaignBar" data-short="true">Free shipping on every order.</p>
+
+  <header class="m-header">
+    <div class="m-header-left">
+      <button type="button" class="plain-btn" id="menuButton" aria-haspopup="dialog">Menu</button>
+    </div>
+    <a href="mobile-index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+      <span class="wordmark-top">MAISON</span>
+      <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+    </a>
+    <div class="m-header-right">
+      <a href="cart.html" id="cartLink">Cart (0)</a>
+      <a href="mobile-signin.html" id="accountShortcut" class="icon-link" aria-label="Sign in"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
+    </div>
+  </header>
+
+  <dialog class="m-menu" id="menuDialog" aria-label="Menu">
+    <div class="m-menu-top">
+      <span class="eyebrow">Menu</span>
+      <button type="button" class="plain-btn" id="menuClose">Close</button>
+    </div>
+    <nav aria-label="Main">
+      <a href="mobile-shop.html">Shop all</a>
+      <a href="mobile-shop.html?category=Rings">Rings</a>
+      <a href="mobile-shop.html?category=Necklaces">Necklaces</a>
+      <a href="mobile-shop.html?category=Earrings">Earrings</a>
+      <a href="mobile-shop.html?category=Bracelets">Bracelets</a>
+      <a href="mobile-shop.html?view=sets">Sets</a>
+      <a href="mobile-shop.html" id="campaignNav" hidden>Offers</a>
+    </nav>
+    <div class="m-account" id="accountLinks">
+      <a href="mobile-signin.html" class="btn btn-block" id="signInLink">Sign in</a>
+      <a href="mobile-register.html" class="btn btn-outline btn-block">Create account</a>
+    </div>
+    <div class="m-menu-extra">
+      <a href="mobile-shop.html#shopSearch">Search</a>
+    </div>
+  </dialog>
+
+  <main id="main" class="policy">
+    <header class="policy-head">
+      <p class="crumbs"><a href="mobile-index.html">Home</a> / Help</p>
+      <h1>Returns</h1>
+      <p class="policy-meta">Last updated <time datetime="2026-12-01">December 1, 2026</time> &middot; Version 2026-12-01</p>
+      <p class="policy-intro">Pieces can be returned within 7 days of delivery. This page explains what qualifies and how a refund works.</p>
+      <p class="policy-demo"><strong>Demo store.</strong> Maison Vill-Wick is a fictional brand. This page follows a standard template and is a working draft. No real orders, payments or deliveries take place.</p>
+    </header>
+
+    <details class="policy-toc">
+      <summary>On this page</summary>
+      <ol>
+        <li><a href="#window">Return window</a></li>
+        <li><a href="#eligible">What can be returned</a></li>
+        <li><a href="#not-eligible">What cannot be returned</a></li>
+        <li><a href="#how">How to return a piece</a></li>
+        <li><a href="#refunds">Refunds</a></li>
+        <li><a href="#damaged">Damaged or wrong items</a></li>
+      </ol>
+    </details>
+
+    <article class="policy-body">
+      <section class="policy-section" id="window" aria-labelledby="window-title">
+        <h2 id="window-title">Return window</h2>
+        <p>A return can be requested for <strong>7 days (7 &times; 24 hours) from the moment an order is marked delivered</strong>. The window closes at the same time of day, 7 days later.</p>
+        <p>Requests made after the window closes cannot be accepted, and no late refunds are given.</p>
+      </section>
+
+      <section class="policy-section" id="eligible" aria-labelledby="eligible-title">
+        <h2 id="eligible-title">What can be returned</h2>
+        <ul>
+          <li>The piece is unworn, undamaged and in its original condition.</li>
+          <li>It comes back with its box, pouch, certificate and any tags.</li>
+          <li>Pieces bought as a set can be returned one by one. The set discount is then taken off the refund for the pieces kept.</li>
+        </ul>
+      </section>
+
+      <section class="policy-section" id="not-eligible" aria-labelledby="not-eligible-title">
+        <h2 id="not-eligible-title">What cannot be returned</h2>
+        <ul>
+          <li>Pieces that are worn, resized, engraved or altered after delivery.</li>
+          <li>Pieces with damage that was not there on delivery.</li>
+          <li>Earrings with a broken hygiene seal.</li>
+        </ul>
+      </section>
+
+      <section class="policy-section" id="how" aria-labelledby="how-title">
+        <h2 id="how-title">How to return a piece</h2>
+        <ol>
+          <li>Sign in and open the order in order history.</li>
+          <li>Choose the pieces to return and a reason, then send the request before the window closes.</li>
+          <li>Pack each piece in its original box and hand the parcel to the courier on the pickup date given.</li>
+        </ol>
+        <p>Return pickup cost and arrangements are confirmed when the request is accepted.</p>
+      </section>
+
+      <section class="policy-section" id="refunds" aria-labelledby="refunds-title">
+        <h2 id="refunds-title">Refunds</h2>
+        <p>Each returned piece is inspected when it arrives. An approved return is refunded to the original payment method. A piece that fails inspection is sent back, and the order is treated as complete.</p>
+        <p>Refunds cover the price paid for the piece. Original shipping fees are not refunded unless the piece arrived damaged or was sent in error.</p>
+      </section>
+
+      <section class="policy-section" id="damaged" aria-labelledby="damaged-title">
+        <h2 id="damaged-title">Damaged or wrong items</h2>
+        <p>If a piece arrives damaged or is not the piece ordered, contact the Maison within the 7-day window with the order number and photos. The Maison covers the return cost and sends a replacement or a full refund.</p>
+      </section>
+
+      <nav class="policy-related" aria-label="Other policies">
+        <p class="policy-toc-title">Other policies</p>
+        <a href="mobile-shipping.html">Shipping</a>
+        <a href="mobile-privacy.html">Privacy Policy</a>
+        <a href="mobile-terms.html">Terms of Use</a>
+        <a href="mobile-credits.html">Credits</a>
+      </nav>
+    </article>
+  </main>
+
+  <footer class="m-footer">
+    <a href="mobile-index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+      <span class="wordmark-top">MAISON</span>
+      <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+    </a>
+    <nav class="m-footer-links" aria-label="Shop">
+      <a href="mobile-shop.html">Shop all</a>
+      <a href="mobile-shop.html?category=Rings">Rings</a>
+      <a href="mobile-shop.html?category=Necklaces">Necklaces</a>
+      <a href="mobile-shop.html?category=Earrings">Earrings</a>
+      <a href="mobile-shop.html?category=Bracelets">Bracelets</a>
+      <a href="mobile-shop.html?view=sets">Sets</a>
+    </nav>
+    <nav class="m-footer-links" aria-label="Help">
+      <a href="mobile-shipping.html">Shipping</a>
+      <a href="mobile-returns.html" aria-current="page">Returns</a>
+      <a href="mobile-privacy.html">Privacy</a>
+      <a href="mobile-terms.html">Terms</a>
+      <a href="mobile-credits.html">Credits</a>
+    </nav>
+    <p class="m-footer-blurb">Fine jewelry made to be worn every day. Manila, Philippines.</p>
+    <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

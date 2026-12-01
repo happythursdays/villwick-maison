@@ -1,0 +1,65 @@
+/* ==========================================
+   1. Layout: contents list beside the text
+   ========================================== */
+.policy {
+  display: grid;
+  grid-template-columns: clamp(12.5rem, 7.89rem + 7.21vw, 15rem) minmax(0, 46rem);
+  grid-template-areas:
+    'head head'
+    'toc body';
+  gap: var(--space-xl) clamp(2rem, -0.46rem + 3.85vw, 4rem);
+  justify-content: center;
+  padding: var(--space-lg) var(--page-x) var(--section-y);
+}
+.policy-head { grid-area: head; max-width: 46rem; }
+.policy-toc { position: sticky; top: var(--space-md); align-self: start; grid-area: toc; }
+.policy-body { grid-area: body; }
+
+/* ==========================================
+   2. Heading block
+   ========================================== */
+.crumbs { margin-bottom: var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
+.crumbs a:hover { color: var(--text); }
+.policy-head h1 { font-size: var(--fs-h1); }
+.policy-meta { margin-top: var(--space-2xs); font-size: var(--fs-sm); color: var(--muted); }
+.policy-intro { margin-top: var(--space-md); font-size: var(--fs-lg); color: var(--body); }
+.policy-demo { margin-top: var(--space-md); padding: var(--pad-field); font-size: var(--fs-md); background: var(--surf); border-left: 3px solid var(--label); }
+
+/* ==========================================
+   3. Contents list
+   ========================================== */
+.policy-toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+.policy-toc li a { display: block; padding: var(--space-3xs) 0 var(--space-3xs) var(--space-sm); font-size: var(--fs-sm); color: var(--body); }
+.policy-toc li a:hover { color: var(--text); }
+.policy-toc-title { margin-bottom: var(--space-xs); font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
+
+/* ==========================================
+   4. Policy text
+   ========================================== */
+.policy-section { padding-bottom: var(--space-lg); scroll-margin-top: var(--space-md); }
+.policy-section + .policy-section { padding-top: var(--space-lg); border-top: 1px solid var(--line); }
+.policy-section h2 { margin-bottom: var(--space-sm); font-size: var(--fs-h3); }
+.policy-section p,
+.policy-section li { font-size: var(--fs-base); line-height: 1.7; color: var(--body); }
+.policy-section p + p,
+.policy-section p + ul,
+.policy-section ul + p,
+.policy-section ol + p,
+.policy-section table + p,
+.policy-section p + table { margin-top: var(--space-sm); }
+.policy-section ul,
+.policy-section ol { margin: 0; padding-left: var(--space-md); }
+.policy-section li + li { margin-top: var(--space-3xs); }
+.policy-section strong { font-weight: 500; color: var(--text); }
+.policy-section a { text-decoration: underline; text-underline-offset: 3px; }
+.policy-section code { font-size: var(--fs-sm); white-space: nowrap; }
+
+.policy-table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
+.policy-table th,
+.policy-table td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.policy-table th { font-weight: 500; color: var(--text); }
+.policy-table td { color: var(--body); }
+
+.policy-related { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); padding-top: var(--space-lg); border-top: 1px solid var(--line); font-size: var(--fs-md); }
+.policy-related .policy-toc-title { flex-basis: 100%; margin-bottom: 0; }
+.policy-related a { text-decoration: underline; text-underline-offset: 3px; }
