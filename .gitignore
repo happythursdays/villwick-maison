@@ -13,6 +13,7 @@ __pycache__/
 *.pyc
 
 # Generated and outside data
+jewelry pics/
 data/generated/
 data/raw/
 powerbi/exports/*.csv
@@ -29,9 +30,6 @@ supabase/.branches/
 !.vscode/extensions.json
 .DS_Store
 Thumbs.db
-
-# Local notes
-CLAUDE.md
 
 .pytest_cache/
 simulator/output/
