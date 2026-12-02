@@ -127,10 +127,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return `
       <article class="card"${options.hidden ? ' aria-hidden="true"' : ''}>
-        <a href="${link}" class="photo card-photo${options.square ? ' is-square' : ''}" aria-label="${name}"${hidden}>
+        <div class="photo card-photo${options.square ? ' is-square' : ''}">
           ${photo}
           ${badge ? `<span class="card-badge">${escapeHtml(badge)}</span>` : ''}
-        </a>
+        </div>
         <div class="card-info">
           <h3 class="card-name"><a href="${link}"${hidden}>${name}</a></h3>
           <span class="card-meta">${escapeHtml(productMeta(p))}</span>
@@ -150,11 +150,13 @@ document.addEventListener('DOMContentLoaded', () => {
     return card.repeat(count);
   }
 
+  // Shoppers get a plain message; the technical reason goes to the console
   function errorMessage(err) {
+    console.warn('Catalog could not load:', err && err.message ? err.message : err);
     return `
       <div class="notice" role="alert">
         <h2>The collection could not be loaded</h2>
-        <p>${escapeHtml(err.message || err)}</p>
+        <p>Check the connection, then refresh the page.</p>
       </div>`;
   }
 

@@ -9,8 +9,20 @@ document.addEventListener('DOMContentLoaded', () => {
   const menuButton = document.getElementById('menuButton');
   const menuDialog = document.getElementById('menuDialog');
   const menuClose = document.getElementById('menuClose');
+  const campaignBar = document.getElementById('campaignBar');
+  const campaignNav = document.getElementById('campaignNav');
+  const promoEyebrow = document.getElementById('promoEyebrow');
+  const promoTitle = document.getElementById('promoTitle');
+  const promoText = document.getElementById('promoText');
+  const promoLink = document.getElementById('promoLink');
+  const accountLinks = document.getElementById('accountLinks');
+  const accountShortcut = document.getElementById('accountShortcut');
+  const signInLink = document.getElementById('signInLink');
 
+  // The cart lives in session storage: closing the tab empties it, and so does signing out
   const CART_KEY = 'vw-cart';
+  // Carts saved before this change sat in local storage; remove them
+  try { localStorage.removeItem(CART_KEY); } catch (e) { /* storage blocked */ }
 
   // ==========================================
   // 2. Helpers other scripts use
@@ -62,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function cartCount() {
     try {
-      const items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      const items = JSON.parse(sessionStorage.getItem(CART_KEY)) || [];
       return items.reduce((total, item) => total + (Number(item.qty) || 0), 0);
     } catch (e) {
       return 0;
@@ -76,11 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Adds one of a size, or one more if that size is already in the cart
   function addToCart(item) {
     let items = [];
-    try { items = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch (e) { items = []; }
+    try { items = JSON.parse(sessionStorage.getItem(CART_KEY)) || []; } catch (e) { items = []; }
     const found = items.find((i) => i.variant_id === item.variant_id);
     if (found) found.qty += 1;
     else items.push({ ...item, qty: 1 });
-    try { localStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { return false; }
+    try { sessionStorage.setItem(CART_KEY, JSON.stringify(items)); } catch (e) { return false; }
     showCartCount();
     return true;
   }
@@ -129,13 +141,6 @@ document.addEventListener('DOMContentLoaded', () => {
       cta: 'Shop the collection', nav: 'Holiday', query: 'collection=Holiday'
     }
   ];
-
-  const campaignBar = document.getElementById('campaignBar');
-  const campaignNav = document.getElementById('campaignNav');
-  const promoEyebrow = document.getElementById('promoEyebrow');
-  const promoTitle = document.getElementById('promoTitle');
-  const promoText = document.getElementById('promoText');
-  const promoLink = document.getElementById('promoLink');
 
   // ?preview-date=2026-06-10 shows how the site looks on another day
   function todayMonthDay() {
@@ -191,12 +196,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 7. Signed-in state in the header
   // ==========================================
-  const accountLinks = document.getElementById('accountLinks');
-  const accountShortcut = document.getElementById('accountShortcut');
-  const signInLink = document.getElementById('signInLink');
-
   // Sends shoppers back to this page after they sign in
-  if (!/signin|register|verify/.test(location.pathname)) {
+  if (!/signin|register|verify|password/.test(location.pathname)) {
     const here = location.pathname.split('/').pop() + location.search;
     [signInLink, accountShortcut].forEach((link) => {
       if (link) link.href = `${link.getAttribute('href')}?next=${encodeURIComponent(here)}`;
@@ -206,25 +207,30 @@ document.addEventListener('DOMContentLoaded', () => {
   async function signOut() {
     if (client) await client.auth.signOut();
     clearAccountTheme();
-    location.reload();
+    try { sessionStorage.removeItem(CART_KEY); } catch (e) { /* storage blocked */ }
+    // Pages only for signed-in shoppers send them home instead
+    if (/account|orders|checkout|confirmation/.test(location.pathname)) {
+      location.href = location.pathname.includes('mobile-') ? 'mobile-index.html' : 'index.html';
+    } else {
+      location.reload();
+    }
   }
 
   function showSignedIn(firstName) {
-    const hello = firstName ? `Hi, ${escapeHtml(firstName)}` : 'Signed in';
+    const isMobile = location.pathname.includes('mobile-');
+    const accountPage = isMobile ? 'mobile-account.html' : 'account.html';
+    const hello = firstName ? `Hi, ${escapeHtml(firstName)}` : 'My account';
     if (accountLinks) {
       accountLinks.innerHTML = `
-        <span class="account-hello">${hello}</span>
+        <a href="${accountPage}" class="account-hello">${hello}<span class="sr-only">, my account</span></a>
         <button type="button" class="link-btn" id="signOutButton">Sign out</button>`;
       document.getElementById('signOutButton').addEventListener('click', signOut);
     }
-    // On phones the person icon opens the menu, where Sign out sits
-    if (accountShortcut && menuDialog) {
-      accountShortcut.setAttribute('aria-label', firstName ? `Account menu, signed in as ${firstName}` : 'Account menu');
-      accountShortcut.setAttribute('href', '#');
-      accountShortcut.onclick = (e) => {
-        e.preventDefault();
-        menuDialog.showModal();
-      };
+    // On phones the person icon goes straight to the account page
+    if (accountShortcut) {
+      accountShortcut.setAttribute('aria-label', 'My account');
+      accountShortcut.setAttribute('href', accountPage);
+      accountShortcut.onclick = null;
     }
   }
 

@@ -21,7 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!cartLayout || !cartList || !emptyCart) return;
 
-  const { client, formatPrice, escapeHtml, orderTotals, loadSets } = window.villwick;
+  const { client, formatPrice, escapeHtml, orderTotals, loadOffers } = window.villwick;
   const CART_KEY = 'vw-cart';
   const isMobile = location.pathname.includes('mobile-');
   const pagePrefix = isMobile ? 'mobile-' : '';
@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function readCart() {
     try {
-      const items = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      const items = JSON.parse(sessionStorage.getItem(CART_KEY)) || [];
       return Array.isArray(items) ? items.filter((i) => i && i.variant_id && Number(i.qty) > 0) : [];
     } catch (e) {
       return [];
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function saveCart(items) {
     try {
-      localStorage.setItem(CART_KEY, JSON.stringify(items));
+      sessionStorage.setItem(CART_KEY, JSON.stringify(items));
     } catch (e) {
       // The page still works for this visit when storage is blocked
     }
@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (subtotalValue) subtotalValue.textContent = formatPrice(t.subtotal);
     if (discountRow) discountRow.hidden = t.discount === 0;
-    if (discountLabel) discountLabel.textContent = `Set discount${t.setNames.length ? ` (${t.setNames.join(', ')})` : ''}`;
+    if (discountLabel) discountLabel.textContent = `Discounts${t.setNames.length ? ` (${t.setNames.join(', ')})` : ''}`;
     if (discountValue) discountValue.textContent = `\u2212${formatPrice(t.discount)}`;
     if (shippingValue) shippingValue.textContent = t.shipping === 0 ? 'Free' : formatPrice(t.shipping);
     if (totalValue) totalValue.textContent = formatPrice(t.total);
@@ -192,7 +192,7 @@ document.addEventListener('DOMContentLoaded', () => {
     checkoutButton.addEventListener('click', async () => {
       await window.villwick.accountReady;
       const checkoutPage = `${pagePrefix}checkout.html`;
-      if (unavailable.size > 0 && checkoutMessage) {
+      if (items.some((i) => unavailable.has(i.variant_id)) && checkoutMessage) {
         checkoutMessage.textContent = 'Remove the pieces that are no longer available first.';
         checkoutMessage.hidden = false;
         return;
@@ -212,5 +212,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Start
   // ==========================================
   render();
-  Promise.all([refreshPrices(), loadSets().then((s) => { sets = s; })]).then(render);
+  const productIds = [...new Set(items.map((i) => Number(i.product_id)))];
+  Promise.all([refreshPrices(), loadOffers(productIds).then((o) => { sets = o; })]).then(render);
 });

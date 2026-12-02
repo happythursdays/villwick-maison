@@ -1,5 +1,5 @@
 // ==========================================
-// Sign in, create account and email check pages (desktop and mobile)
+// Sign in, create account, email check and password reset pages (desktop and mobile)
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
@@ -15,6 +15,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const resendNote = document.getElementById('resendNote');
   const verifyStep = document.getElementById('verifyStep');
   const verifyDone = document.getElementById('verifyDone');
+  const forgotForm = document.getElementById('forgotForm');
+  const forgotStep = document.getElementById('forgotStep');
+  const forgotSent = document.getElementById('forgotSent');
+  const forgotSentTitle = document.getElementById('forgotSentTitle');
+  const forgotEmailText = document.getElementById('forgotEmailText');
+  const resetForm = document.getElementById('resetForm');
+  const resetStep = document.getElementById('resetStep');
+  const resetChecking = document.getElementById('resetChecking');
+  const resetExpired = document.getElementById('resetExpired');
+  const resetDone = document.getElementById('resetDone');
+  const resetDoneTitle = document.getElementById('resetDoneTitle');
+  const resetEmail = document.getElementById('resetEmail');
 
   const { client } = window.villwick;
 
@@ -22,7 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const pages = {
     home: isMobile ? 'mobile-index.html' : 'index.html',
     signIn: isMobile ? 'mobile-signin.html' : 'signin.html',
-    verify: isMobile ? 'mobile-verify.html' : 'verify.html'
+    verify: isMobile ? 'mobile-verify.html' : 'verify.html',
+    reset: isMobile ? 'mobile-reset-password.html' : 'reset-password.html'
   };
   const PENDING_KEY = 'vw-pending-email';
   const TERMS_VERSION = '2026-12-01';
@@ -279,5 +292,91 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => { resendButton.disabled = false; }, 60000);
       });
     }
+  }
+
+  // ==========================================
+  // 9. Forgot password
+  // ==========================================
+  // The same message shows whether or not the email has an account,
+  // so the page cannot be used to find out who is signed up
+  if (forgotForm && client) {
+    forgotForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessage();
+      if (!formIsReady(forgotForm)) return;
+
+      const email = forgotForm.email.value.trim();
+      setBusy(forgotForm, true);
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: new URL(pages.reset, location.href).href
+      });
+      setBusy(forgotForm, false);
+
+      if (error && /rate limit|too many/i.test(error.message || '')) {
+        showMessage(friendlyError(error));
+        return;
+      }
+      if (forgotEmailText) forgotEmailText.textContent = email;
+      if (forgotStep) forgotStep.hidden = true;
+      if (forgotSent) forgotSent.hidden = false;
+      if (forgotSentTitle) forgotSentTitle.focus();
+    });
+  }
+
+  // ==========================================
+  // 10. Choose a new password
+  // ==========================================
+  // The link in the email signs the shopper in for this one step
+  if (resetForm && client) {
+    let ready = false;
+
+    function showResetStep(user) {
+      if (ready) return;
+      ready = true;
+      if (resetEmail && user && user.email) resetEmail.value = user.email;
+      if (resetChecking) resetChecking.hidden = true;
+      if (resetExpired) resetExpired.hidden = true;
+      if (resetStep) resetStep.hidden = false;
+    }
+
+    function showExpired() {
+      if (ready) return;
+      if (resetChecking) resetChecking.hidden = true;
+      if (resetExpired) resetExpired.hidden = false;
+    }
+
+    client.auth.onAuthStateChange((event, session) => {
+      if (session && session.user && (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN')) showResetStep(session.user);
+    });
+
+    // An error in the link (used or expired) comes back in the address
+    const linkError = /error_code=|error=/.test(location.hash + location.search);
+    window.villwick.accountReady.then(() => {
+      if (linkError) return showExpired();
+      if (window.villwick.user) return showResetStep(window.villwick.user);
+      // Gives the client a moment to read the link before giving up
+      setTimeout(() => (window.villwick.user ? showResetStep(window.villwick.user) : showExpired()), 1500);
+    });
+
+    resetForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearMessage();
+      if (!formIsReady(resetForm)) return;
+
+      setBusy(resetForm, true);
+      const { error } = await client.auth.updateUser({ password: resetForm['new-password'].value });
+      setBusy(resetForm, false);
+
+      if (error) {
+        showMessage(/same|different/i.test(error.message || '')
+          ? 'Choose a password different from the old one.'
+          : friendlyError(error));
+        return;
+      }
+      if (resetStep) resetStep.hidden = true;
+      if (resetDone) resetDone.hidden = false;
+      if (resetDoneTitle) resetDoneTitle.focus();
+      window.villwick.refreshAccount();
+    });
   }
 });
