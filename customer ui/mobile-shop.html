@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="text-scale" content="scale">
+  <!-- Demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Shop all | Maison Vill-Wick</title>
   <meta name="description" content="Browse Maison Vill-Wick rings, necklaces, earrings, bracelets and matching sets.">
   <script>
@@ -17,7 +20,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&family=Tinos:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mobile-style.css">
   <link rel="stylesheet" href="mobile-shop.css">
@@ -25,7 +28,7 @@
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
 
-  <p class="topbar" id="campaignBar" data-short="true">Free shipping from &#8369;10,000.</p>
+  <aside class="topbar" id="campaignBar" aria-label="Store offer" data-short="true">Free shipping from &#8369;10,000.</aside>
 
   <header class="m-header">
     <div class="m-header-left">
@@ -80,7 +83,7 @@
       <button type="button" class="chip" data-chip="sets">Sets</button>
     </div>
 
-    <div class="m-shop-tools">
+    <search class="m-shop-tools">
       <label class="m-search">
         <span class="sr-only">Search jewelry</span>
         <input type="search" class="text-input" id="shopSearch" placeholder="Search" autocomplete="off">
@@ -97,11 +100,11 @@
           </select>
         </label>
       </div>
-    </div>
+    </search>
 
     <div class="m-active" id="activeFilters"></div>
 
-    <h2 class="sr-only">Pieces</h2>
+    <h2 class="sr-only" id="resultsTitle" tabindex="-1">Pieces</h2>
     <div class="m-product-grid" id="productGrid" aria-busy="true">
       <div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div>
     </div>
@@ -112,9 +115,9 @@
       <h2 id="filterTitle">Filters</h2>
       <button type="button" class="plain-btn" id="filterClose">Close</button>
     </div>
-    <form id="filterForm" class="m-filter-form"></form>
+    <form id="filterForm" class="m-filter-form"><div id="filterGroups"></div></form>
     <div class="m-filter-bottom">
-      <button type="button" class="btn btn-block" id="filterDone">Show pieces</button>
+      <button type="submit" form="filterForm" class="btn btn-block" id="filterDone">Show pieces</button>
     </div>
   </dialog>
 
@@ -142,7 +145,7 @@
     <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script src="catalog.js"></script>
