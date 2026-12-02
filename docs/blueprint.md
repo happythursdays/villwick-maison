@@ -64,6 +64,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.9 (Nov 30, 2026): M5 is complete. The analytics schema has 7 dimension views, 8 fact views and a data-window view (migrations 0010 and 0011), 56 data tests that pass on the loaded data, and a test that compares each view with the simulator's own records. Added fact_orders, which the average order value and shipping and tax metrics need. Bot sessions are flagged by rule because the app tables carry no bot tag. Cart recovery reads zero because the simulator does not plant returning cart buyers, and banner events cannot separate placement because events carry only the promotion ID. Next is M2.
 - v0.10 (Dec 1, 2026): M2 storefront work. The customer pages share one type scale, spacing scale and set of controls, with no inline styles. Navigation adds Shop all, a search icon and shop links in the mobile footer. Draft Shipping, Returns, Privacy Policy, Terms of Use and Credits pages were added (terms version 2026-12-01). Shipping on the storefront is free on orders of PHP 10,000 or more and PHP 250 below that, the same rule the simulator uses. Tester data is now deleted when testing ends instead of after 6 months; the archive-only rule applies to real store data.
 - v0.11 (Dec 2, 2026): real sign-ups are tagged `data_origin = 'live'` instead of `tester` (migration 0014), and they are the data meant to replace the synthetic data over time. They follow the keep-and-archive rule, replacing the v0.10 plan to delete them when testing ends. The private `monitor` schema adds two read-only dashboard views, `monitor.customers` (live) and `monitor.testers` (synthetic). Dashboards in M6 get a data switch: Simulated, Real, or Both.
+- v0.12 (Dec 2, 2026): simulated checkout (migration 0015). One page with shipping address and payment, then a confirmation page. The database function `app.place_order` checks prices, applies the 10% set discount when every piece of a set is in the cart, adds shipping (PHP 250, free from PHP 10,000) and 12% VAT, and writes the session, cart, checkout, payment, order, order items, status history and checkout events, tagged `live`. Card payments use published test numbers in the browser only: one succeeds and two are declined, and a decline is saved as a failed payment on the same checkout. Real card numbers are refused, and card details are never sent or stored. Promotion discounts are not applied at checkout yet.
 
 ## 3. Brand and business context (proposed)
 
@@ -653,7 +654,7 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [ ] Product detail page with variant selection
   - [ ] Cart that works for guests and merges on login
   - [ ] Registration and login, with guests blocked from checkout
-  - [ ] Simulated checkout with no real card fields: shipping, payment, confirmation
+  - [x] Simulated checkout: shipping, payment, confirmation. Card fields take published test numbers only; real card numbers are refused and cleared, and card details never leave the browser
   - [ ] Add the demo banner, privacy notice, terms, and credits pages, then deploy (compare Cloudflare, Vercel, Netlify, and Render)
 - [ ] **M3 Tracking**
   - [ ] Build the `track()` wrapper that writes to OpenPanel and Supabase

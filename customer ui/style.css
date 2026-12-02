@@ -329,6 +329,7 @@ button, input, select { font: inherit; color: inherit; }
   border: 1px solid var(--line);
   border-radius: 0;
 }
+.select-input:user-invalid { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
 .select-input:focus-visible { border-color: var(--outline); outline: none; box-shadow: 0 0 0 1px var(--outline); }
 
 .small-btn { padding: var(--pad-btn-sm); font-size: var(--fs-xs); cursor: pointer; background: transparent; border: 1px solid var(--line); }

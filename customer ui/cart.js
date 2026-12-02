@@ -1,4 +1,4 @@
-// Cart page (desktop and mobile): pieces, quantities, order summary and the checkout message
+// Cart page (desktop and mobile): pieces, quantities, order summary and the way to checkout
 document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 1. Elements
@@ -10,6 +10,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const subtotalValue = document.getElementById('subtotalValue');
   const shippingValue = document.getElementById('shippingValue');
   const totalValue = document.getElementById('totalValue');
+  const discountRow = document.getElementById('discountRow');
+  const discountLabel = document.getElementById('discountLabel');
+  const discountValue = document.getElementById('discountValue');
   const freeShipNote = document.getElementById('freeShipNote');
   const checkoutButton = document.getElementById('checkoutButton');
   const checkoutMessage = document.getElementById('checkoutMessage');
@@ -18,14 +21,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!cartLayout || !cartList || !emptyCart) return;
 
-  const { client, formatPrice, escapeHtml } = window.villwick;
+  const { client, formatPrice, escapeHtml, orderTotals, loadSets } = window.villwick;
   const CART_KEY = 'vw-cart';
   const isMobile = location.pathname.includes('mobile-');
   const pagePrefix = isMobile ? 'mobile-' : '';
 
-  // Same rule as the Shipping page and the simulator (assumptions.yaml shipping_fee)
-  const SHIPPING_FEE = 250;
-  const FREE_SHIPPING_FROM = 10000;
   const MAX_QTY = 5;
 
   // ==========================================
@@ -51,6 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let items = readCart();
   let unavailable = new Set();
+  let sets = [];
 
   // ==========================================
   // 3. Current prices from the database
@@ -129,19 +130,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const pieces = items.reduce((sum, i) => sum + Number(i.qty), 0);
     if (itemCount) itemCount.textContent = `${pieces} ${pieces === 1 ? 'piece' : 'pieces'}`;
 
-    const subtotal = items
-      .filter((i) => !unavailable.has(i.variant_id))
-      .reduce((sum, i) => sum + Number(i.price) * Number(i.qty), 0);
-    const freeShipping = subtotal >= FREE_SHIPPING_FROM;
-    const shipping = freeShipping ? 0 : SHIPPING_FEE;
+    // Tax is added at checkout, so the cart shows totals before VAT
+    const t = orderTotals(
+      items.filter((i) => !unavailable.has(i.variant_id))
+        .map((i) => ({ variant_id: i.variant_id, product_id: i.product_id, price: Number(i.price), qty: Number(i.qty) })),
+      sets, false);
 
-    if (subtotalValue) subtotalValue.textContent = formatPrice(subtotal);
-    if (shippingValue) shippingValue.textContent = freeShipping ? 'Free' : formatPrice(shipping);
-    if (totalValue) totalValue.textContent = formatPrice(subtotal + shipping);
+    if (subtotalValue) subtotalValue.textContent = formatPrice(t.subtotal);
+    if (discountRow) discountRow.hidden = t.discount === 0;
+    if (discountLabel) discountLabel.textContent = `Set discount${t.setNames.length ? ` (${t.setNames.join(', ')})` : ''}`;
+    if (discountValue) discountValue.textContent = `\u2212${formatPrice(t.discount)}`;
+    if (shippingValue) shippingValue.textContent = t.shipping === 0 ? 'Free' : formatPrice(t.shipping);
+    if (totalValue) totalValue.textContent = formatPrice(t.total);
     if (freeShipNote) {
-      freeShipNote.textContent = freeShipping
+      freeShipNote.textContent = t.shipping === 0
         ? 'Your order ships free.'
-        : `Add ${formatPrice(FREE_SHIPPING_FROM - subtotal)} more for free shipping.`;
+        : `Add ${formatPrice(t.toFreeShipping)} more for free shipping.`;
     }
   }
 
@@ -181,24 +185,21 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 6. Checkout message
+  // 6. Checkout button
   // ==========================================
-  // Checkout is not built yet, so signed-in shoppers get a message instead
+  // Guests sign in first and land on checkout afterwards
   if (checkoutButton) {
     checkoutButton.addEventListener('click', async () => {
       await window.villwick.accountReady;
-      const user = window.villwick.user;
-      if (!user) {
-        location.href = `${pagePrefix}signin.html?next=${encodeURIComponent(`${pagePrefix}cart.html`)}`;
+      const checkoutPage = `${pagePrefix}checkout.html`;
+      if (unavailable.size > 0 && checkoutMessage) {
+        checkoutMessage.textContent = 'Remove the pieces that are no longer available first.';
+        checkoutMessage.hidden = false;
         return;
       }
-      const firstName = user.user_metadata && user.user_metadata.first_name;
-      if (checkoutMessage) {
-        checkoutMessage.innerHTML = `
-          <strong>Checkout opens soon${firstName ? `, ${escapeHtml(firstName)}` : ''}.</strong>
-          Maison Vill-Wick is a demo store, so nothing is sold or charged. Your cart stays saved in this browser.`;
-        checkoutMessage.hidden = false;
-      }
+      location.href = window.villwick.user
+        ? checkoutPage
+        : `${pagePrefix}signin.html?next=${encodeURIComponent(checkoutPage)}`;
     });
   }
 
@@ -211,5 +212,5 @@ document.addEventListener('DOMContentLoaded', () => {
   // 7. Start
   // ==========================================
   render();
-  refreshPrices().then(render);
+  Promise.all([refreshPrices(), loadSets().then((s) => { sets = s; })]).then(render);
 });

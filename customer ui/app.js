@@ -240,10 +240,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     showSignedIn(user.user_metadata && user.user_metadata.first_name);
 
+    // Row level security returns only this shopper's row. Shoppers cannot read
+    // auth_user_id, so filtering on it would be refused.
     const { data: customer } = await client
       .from('customers')
       .select('first_name, theme_preference')
-      .eq('auth_user_id', user.id)
       .maybeSingle();
     if (customer) {
       showSignedIn(customer.first_name);
@@ -256,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.villwick.accountReady = loadAccount().catch(() => {});
 
   // ==========================================
-  // 6. Mobile menu
+  // 8. Mobile menu
   // ==========================================
   if (menuButton && menuDialog) {
     menuButton.addEventListener('click', () => menuDialog.showModal());
