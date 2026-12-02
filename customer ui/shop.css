@@ -52,3 +52,5 @@
 .empty-state { grid-column: 1 / -1; padding: 4rem 0; text-align: center; }
 .empty-state h2 { margin-bottom: 0.5rem; font-size: var(--fs-h3); }
 .empty-state p { margin-bottom: 1.25rem; color: var(--muted); }
+
+.filter-submit { margin-top: var(--space-md); }
