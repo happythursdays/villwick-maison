@@ -205,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (addNote) {
         addNote.innerHTML = saved
-          ? `Added to your cart. <a href="cart.html">View cart</a>`
+          ? `Added to your cart. <a href="${pagePrefix}cart.html">View cart</a>`
           : 'The cart could not be saved in this browser.';
       }
       addButton.textContent = 'Added';

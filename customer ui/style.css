@@ -153,6 +153,8 @@ button, input, select { font: inherit; color: inherit; }
 }
 .skip-link:focus { top: 1rem; }
 
+/* Keeps the hidden attribute working on elements that set their own display */
+[hidden] { display: none !important; }
 .sr-only {
   position: absolute;
   width: 1px;
