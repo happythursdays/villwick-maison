@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="text-scale" content="scale">
+  <!-- Demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Shop all | Maison Vill-Wick</title>
   <meta name="description" content="Browse Maison Vill-Wick rings, necklaces, earrings, bracelets and matching sets.">
   <script>
@@ -17,14 +20,14 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&family=Tinos:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="shop.css">
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
 
-  <p class="topbar" id="campaignBar">Free shipping on orders of &#8369;10,000 or more. Matching sets are 10% off together.</p>
+  <aside class="topbar" id="campaignBar" aria-label="Store offer">Free shipping on orders of &#8369;10,000 or more. Matching sets are 10% off together.</aside>
 
   <header class="site-header">
     <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
@@ -66,7 +69,7 @@
         <button type="button" class="chip" data-chip="Bracelets">Bracelets</button>
         <button type="button" class="chip" data-chip="sets">Sets</button>
       </div>
-      <div class="toolbar-right">
+      <search class="toolbar-right">
         <label class="search-box">
           <span class="sr-only">Search jewelry</span>
           <input type="search" class="text-input" id="shopSearch" placeholder="Search" autocomplete="off">
@@ -80,17 +83,20 @@
             <option value="name">Name, A to Z</option>
           </select>
         </label>
-      </div>
+      </search>
     </div>
 
     <div class="shop-layout">
       <aside class="filters" aria-label="Filters">
-        <form id="filterForm"></form>
+        <form id="filterForm">
+          <div id="filterGroups"></div>
+          <button type="submit" class="btn btn-outline btn-block filter-submit" id="filterDone">Show pieces</button>
+        </form>
       </aside>
 
       <div>
         <div class="active-filters" id="activeFilters"></div>
-        <h2 class="sr-only">Pieces</h2>
+        <h2 class="sr-only" id="resultsTitle" tabindex="-1">Pieces</h2>
         <div class="product-grid" id="productGrid" aria-busy="true">
           <div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div><div class="card skeleton-card" aria-hidden="true"><div class="skeleton card-photo"></div><div class="skeleton skeleton-line"></div><div class="skeleton skeleton-line is-short"></div></div>
         </div>
@@ -132,7 +138,7 @@
     <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
   <script src="catalog.js"></script>

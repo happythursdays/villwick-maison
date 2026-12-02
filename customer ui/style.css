@@ -70,7 +70,9 @@
   --pad-tag: 0.3125rem 0.75rem;
   --field-height: 3rem;
 
-  --serif: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
+  /* Headings and names; Bodoni Moda is kept for the wordmark only */
+  --serif: 'Tinos', 'Times New Roman', Times, serif;
+  --logo-serif: 'Bodoni Moda', 'Bodoni 72', Didot, Georgia, serif;
   --sans: 'Jost', system-ui, sans-serif;
   color-scheme: light;
 }
@@ -130,7 +132,7 @@ body::before {
 h1, h2, h3 {
   margin: 0;
   font-family: var(--serif);
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.15;
   text-wrap: balance;
 }
@@ -198,7 +200,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .wordmark { display: inline-block; line-height: 1; }
 .wordmark-top { display: block; margin-bottom: 0.3125rem; font-size: 0.625rem; letter-spacing: 0.42em; color: var(--label); }
-.wordmark-main { display: block; font-family: var(--serif); font-size: 1.875rem; font-weight: 500; letter-spacing: 0.14em; }
+.wordmark-main { display: block; font-family: var(--logo-serif); font-size: 1.875rem; font-weight: 500; letter-spacing: 0.14em; }
 .wordmark-dot { color: var(--dot); }
 
 /* Stand-in for a photo until the web-sized images are added */
@@ -359,7 +361,11 @@ button, input, select { font: inherit; color: inherit; }
 /* ==========================================
    4. Product card
    ========================================== */
-.card { display: flex; flex-direction: column; gap: 0.75rem; }
+.card { position: relative; display: flex; flex-direction: column; gap: 0.75rem; }
+/* One link per card: the name link stretches over the whole card, photo included */
+.card-name a::after { content: ''; position: absolute; inset: 0; z-index: 2; }
+.card:has(.card-name a:focus-visible) { outline: 2px solid var(--outline); outline-offset: 4px; }
+.card-name a:focus-visible { outline: none; }
 
 .card-photo {
   display: block;
@@ -382,7 +388,7 @@ button, input, select { font: inherit; color: inherit; }
 }
 
 .card-info { display: flex; flex-direction: column; gap: 0.1875rem; }
-.card-name { font-family: var(--serif); font-size: var(--fs-xl); font-weight: 500; line-height: 1.25; }
+.card-name { font-family: var(--serif); font-size: var(--fs-xl); font-weight: 400; line-height: 1.25; }
 .card-meta { font-size: var(--fs-sm); color: var(--muted); }
 .card-price { margin-top: 0.1875rem; font-size: var(--fs-base); color: var(--label); }
 
@@ -460,6 +466,7 @@ button, input, select { font: inherit; color: inherit; }
 .header-cta { padding: clamp(0.3125rem, 0.17rem + 0.3vw, 0.4375rem) clamp(0.5rem, 0.07rem + 0.89vw, 0.875rem); font-size: var(--fs-nav-sm); border: 1px solid var(--outline); }
 .header-cta:hover { background: var(--strong); color: var(--strong-text); }
 .account-hello { color: var(--muted); }
+.account-hello:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 /* Icon-only links keep a text name for screen readers in aria-label */
 .icon-link { display: inline-grid; place-items: center; width: 2rem; height: 2rem; }
 .link-btn { padding: 0; font-size: inherit; cursor: pointer; background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; }

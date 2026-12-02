@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const shopSearch = document.getElementById('shopSearch');
   const sortSelect = document.getElementById('sortSelect');
   const filterForm = document.getElementById('filterForm');
+  const filterGroups = document.getElementById('filterGroups');
+  const resultsTitle = document.getElementById('resultsTitle');
   const activeFilters = document.getElementById('activeFilters');
   const productGrid = document.getElementById('productGrid');
   const mainNav = document.getElementById('mainNav');
@@ -141,8 +143,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildPanel(products) {
-    if (!filterForm) return;
-    filterForm.innerHTML = GROUPS.map((group) => {
+    const panel = filterGroups || filterForm;
+    if (!panel) return;
+    panel.innerHTML = GROUPS.map((group) => {
       const options = optionsFor(group, products).map((opt) => `
         <label class="filter-option">
           <input type="checkbox" name="${group.key}" value="${escapeHtml(opt.value)}"${state[group.key].includes(opt.value) ? ' checked' : ''}>
@@ -321,7 +324,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (filterButton && filterDialog) {
       filterButton.addEventListener('click', () => filterDialog.showModal());
       if (filterClose) filterClose.addEventListener('click', () => filterDialog.close());
-      if (filterDone) filterDone.addEventListener('click', () => filterDialog.close());
+    }
+
+    // Filters apply as soon as they change; the submit button closes the panel
+    // on phones and takes keyboard users to the results
+    if (filterForm) {
+      filterForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (filterDialog && filterDialog.open) filterDialog.close();
+        if (resultsTitle) resultsTitle.focus();
+      });
     }
   }
 

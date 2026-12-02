@@ -65,6 +65,8 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.10 (Dec 1, 2026): M2 storefront work. The customer pages share one type scale, spacing scale and set of controls, with no inline styles. Navigation adds Shop all, a search icon and shop links in the mobile footer. Draft Shipping, Returns, Privacy Policy, Terms of Use and Credits pages were added (terms version 2026-12-01). Shipping on the storefront is free on orders of PHP 10,000 or more and PHP 250 below that, the same rule the simulator uses. Tester data is now deleted when testing ends instead of after 6 months; the archive-only rule applies to real store data.
 - v0.11 (Dec 2, 2026): real sign-ups are tagged `data_origin = 'live'` instead of `tester` (migration 0014), and they are the data meant to replace the synthetic data over time. They follow the keep-and-archive rule, replacing the v0.10 plan to delete them when testing ends. The private `monitor` schema adds two read-only dashboard views, `monitor.customers` (live) and `monitor.testers` (synthetic). Dashboards in M6 get a data switch: Simulated, Real, or Both.
 - v0.12 (Dec 2, 2026): simulated checkout (migration 0015). One page with shipping address and payment, then a confirmation page. The database function `app.place_order` checks prices, applies the 10% set discount when every piece of a set is in the cart, adds shipping (PHP 250, free from PHP 10,000) and 12% VAT, and writes the session, cart, checkout, payment, order, order items, status history and checkout events, tagged `live`. Card payments use published test numbers in the browser only: one succeeds and two are declined, and a decline is saved as a failed payment on the same checkout. Real card numbers are refused, and card details are never sent or stored. Promotion discounts are not applied at checkout yet.
+- v0.13 (Dec 2, 2026): headings, product names and prices switch from Bodoni Moda to Tinos, a calmer Times-style serif. Bodoni Moda stays for the VILL•WICK wordmark only.
+- v0.14 (Dec 2, 2026): storefront audit fixes. Every page carries `noindex`, a referrer policy and an integrity check on the Supabase script. Added password reset, an account page (profile, dark mode setting, password change), a separate Orders page reached by a tab beside it, and order details. Seasonal promotions now apply at checkout (migration 0016), the same rule as the simulator, and the Midyear Sale 2027 was added. The footer note and the checkout and policy notices are the demo label. Accessibility fixes: one link per product card, an underlined link on the email check page, the top bar in its own landmark, and a submit button on the shop filters.
 
 ## 3. Brand and business context (proposed)
 
@@ -129,7 +131,7 @@ The palette comes from the brown, pale gold, and glowing gold trio chosen for th
 
 Gold text on ivory or white is hard to read, so light panels use deep brown text. Check final contrast with a contrast checker. Hex values are starting points to adjust by eye. The "glow" can be a soft radial gradient behind the focal product, not a heavy effect.
 
-Typography (direction settled, free fonts only): a high-contrast Didone or Baskerville-style serif for headlines and product names, paired with a clean sans-serif for body text and interface labels (Jost, Inter, or DM Sans). Didot and the original Bodoni are paid, so use free Google Fonts under the SIL Open Font License: Bodoni Moda (it has an optical-size setting that adjusts the hairlines for small text), Libre Bodoni, Libre Baskerville, or Baskervville. Hairline strokes can still thin out on dark brown, so test small sizes and use a Baskerville-style font for anything small. The final pairing is chosen by testing the hero section at M2. Take the elegance of the reference, not its logo: Maison Vill-Wick gets its own wordmark.
+Typography (direction settled, free fonts only): a high-contrast Didone or Baskerville-style serif for headlines and product names, paired with a clean sans-serif for body text and interface labels (Jost, Inter, or DM Sans). Didot and the original Bodoni are paid, so use free Google Fonts under the SIL Open Font License: Bodoni Moda (it has an optical-size setting that adjusts the hairlines for small text), Libre Bodoni, Libre Baskerville, or Baskervville. Hairline strokes can still thin out on dark brown, so test small sizes and use a Baskerville-style font for anything small. Chosen at M2: Tinos (Apache License 2.0, a Times-style serif) for headings, product names and prices, Jost for body text and labels, and Bodoni Moda for the wordmark only. Take the elegance of the reference, not its logo: Maison Vill-Wick gets its own wordmark.
 
 ### Voice (proposed)
 
@@ -648,12 +650,12 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [x] Create the GitHub repository (README, folders, and a .gitignore that blocks secrets). Done Nov 27, 2026: public repository villwick-maison, two commits, secret scanning and push protection on. The issue board is deferred.
   - [x] Add the documentation conventions from Section 12 (done Nov 27, 2026)
 - [ ] **M2 Storefront MVP**
-  - [ ] Brand setup: palette, typography, wordmark; free-license images with a source log come last
-  - [ ] Home page: header, hero carousel, category tiles, promo banner slot
-  - [ ] Catalog page with side filters, sort, and search
-  - [ ] Product detail page with variant selection
-  - [ ] Cart that works for guests and merges on login
-  - [ ] Registration and login, with guests blocked from checkout
+  - [ ] Brand setup: palette, typography, wordmark (done); free-license images with a source log come last (in progress: product photo checklist)
+  - [x] Home page: header, hero (a single image instead of a carousel), category tiles, promo banner slot
+  - [x] Catalog page with side filters, sort, and search
+  - [x] Product detail page with variant selection
+  - [x] Cart that works for guests and merges on login (the cart lives in the browser, so it carries over when a guest signs in)
+  - [x] Registration and login, with guests blocked from checkout; password reset and an account page with orders, profile and dark mode
   - [x] Simulated checkout: shipping, payment, confirmation. Card fields take published test numbers only; real card numbers are refused and cleared, and card details never leave the browser
   - [ ] Add the demo banner, privacy notice, terms, and credits pages, then deploy (compare Cloudflare, Vercel, Netlify, and Render)
 - [ ] **M3 Tracking**
@@ -735,7 +737,7 @@ This is practical risk reduction for a fictional demo store, not legal advice. A
 
 | Risk | Safeguard |
 | --- | --- |
-| Maison Vill-Wick is mistaken for a real store, or flagged as phishing because a fake store asks for logins | "Demo store" banner on every page and in the footer: Maison Vill-Wick is a fictional brand, and nothing is sold or shipped. Checkout is simulated and never asks for real card numbers. People who sign up are told not to reuse real passwords. Ask search engines not to index the demo (noindex) |
+| Maison Vill-Wick is mistaken for a real store, or flagged as phishing because a fake store asks for logins | The footer of every page says the store is fictional, and checkout, order and policy pages carry a "Demo store" notice: Maison Vill-Wick is a fictional brand, and nothing is sold or shipped. Checkout is simulated and never asks for real card numbers. People who sign up are told not to reuse real passwords. Every page asks search engines not to index it (`noindex`) |
 | Brand name could overlap an existing business | Search trademark databases (for example WIPO's Global Brand Database and the Philippine IPO's search) before using the name publicly for a domain, repository, or logo. Keep the "fictional demo" label visible. Aurelia was dropped after other jewelry businesses turned up using it. Check Vill-Wick the same way, plus repository and social handles, before M2 |
 | Personal data from sign-ups | Short privacy notice and a consent checkbox before sign-up, recorded in `consent_log`. Ask for made-up names and phone numbers and collect the minimum. Never request government IDs or real card data. Live data is kept and archived like all real data. A person who asks for erasure is handled through the privacy contact, which must be set up before the site is shared |
 | Leaked credentials or abused sign-ups | Never commit secrets: `.env` files go in `.gitignore`. Only the Supabase public key is used in the browser, and the service-role key never leaves a trusted machine or server. Row Level Security on every table. Turn on GitHub secret scanning, and rotate any key that leaks. Use email verification and rate limits, plus a bot challenge on the public demo (for example, Cloudflare Turnstile) |
