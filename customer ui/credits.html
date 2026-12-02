@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="text-scale" content="scale">
+  <!-- Demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Credits | Maison Vill-Wick</title>
   <meta name="description" content="Fonts, photos, code and data used on the Maison Vill-Wick demo store, with their licenses.">
   <script>
@@ -17,14 +20,14 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&family=Tinos:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="policy.css">
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
 
-  <p class="topbar" id="campaignBar">Free shipping on orders of &#8369;10,000 or more. Matching sets are 10% off together.</p>
+  <aside class="topbar" id="campaignBar" aria-label="Store offer">Free shipping on orders of &#8369;10,000 or more. Matching sets are 10% off together.</aside>
 
   <header class="site-header">
     <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
@@ -76,11 +79,12 @@
           <caption class="sr-only">Fonts</caption>
           <thead><tr><th scope="col">Font</th><th scope="col">Designer</th><th scope="col">License</th></tr></thead>
           <tbody>
-            <tr><td>Bodoni Moda</td><td>Owen Earl (indestructible type*)</td><td>SIL Open Font License 1.1</td></tr>
-            <tr><td>Jost</td><td>Owen Earl (indestructible type*)</td><td>SIL Open Font License 1.1</td></tr>
+            <tr><td>Tinos (headings and names)</td><td>Steve Matteson</td><td>Apache License 2.0</td></tr>
+            <tr><td>Bodoni Moda (wordmark)</td><td>Owen Earl (indestructible type*)</td><td>SIL Open Font License 1.1</td></tr>
+            <tr><td>Jost (body text)</td><td>Owen Earl (indestructible type*)</td><td>SIL Open Font License 1.1</td></tr>
           </tbody>
         </table>
-        <p>Both fonts are served by Google Fonts.</p>
+        <p>All three fonts are served by Google Fonts.</p>
       </section>
 
       <section class="policy-section" id="photos" aria-labelledby="photos-title">
@@ -149,7 +153,7 @@
     <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
 </body>

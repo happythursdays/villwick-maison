@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!checkoutForm || !placeOrderButton) return;
 
-  const { client, formatPrice, escapeHtml, orderTotals, loadSets } = window.villwick;
+  const { client, formatPrice, escapeHtml, orderTotals, loadOffers } = window.villwick;
   const CART_KEY = 'vw-cart';
   const isMobile = location.pathname.includes('mobile-');
   const pagePrefix = isMobile ? 'mobile-' : '';
@@ -51,8 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // stored, and only the payment result (succeeded or failed) is sent.
   const TEST_CARDS = {
     '4242424242424242': { outcome: 'succeeded' },
-    '4000000000000002': { outcome: 'failed', reason: 'The card was declined (test card 4000 0000 0000 0002).' },
-    '4000000000009995': { outcome: 'failed', reason: 'The card was declined: not enough funds (test card 4000 0000 0000 9995).' }
+    '4000000000000002': { outcome: 'failed', reason: 'The card was declined.' },
+    '4000000000009995': { outcome: 'failed', reason: 'The card was declined: not enough funds.' }
   };
 
   // Checksum every real card number passes, used to spot real cards
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function readCart() {
     try {
-      const saved = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+      const saved = JSON.parse(sessionStorage.getItem(CART_KEY)) || [];
       return Array.isArray(saved) ? saved.filter((i) => i && i.variant_id && Number(i.qty) > 0) : [];
     } catch (e) {
       return [];
@@ -224,7 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     subtotalValue.textContent = formatPrice(totals.subtotal);
     discountRow.hidden = totals.discount === 0;
-    discountLabel.textContent = `Set discount${totals.setNames.length ? ` (${totals.setNames.join(', ')})` : ''}`;
+    discountLabel.textContent = `Discounts${totals.setNames.length ? ` (${totals.setNames.join(', ')})` : ''}`;
     discountValue.textContent = `−${formatPrice(totals.discount)}`;
     shippingValue.textContent = totals.shipping === 0 ? 'Free' : formatPrice(totals.shipping);
     taxValue.textContent = formatPrice(totals.tax);
@@ -369,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       clearCardFields();
-      try { localStorage.removeItem(CART_KEY); } catch (err) { /* storage blocked */ }
+      try { sessionStorage.removeItem(CART_KEY); } catch (err) { /* storage blocked */ }
       if (window.villwick.showCartCount) window.villwick.showCartCount();
       location.href = `${pagePrefix}confirmation.html?order=${encodeURIComponent(data.order_id)}`;
     } catch (err) {
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', () => {
         location.replace(`${pagePrefix}cart.html`);
         return;
       }
-      const sets = await loadSets();
+      const sets = await loadOffers([...new Set(items.map((i) => Number(i.product_id)))]);
       totals = orderTotals(
         items.map((i) => ({ variant_id: i.variant_id, product_id: i.product_id, price: Number(i.price), qty: Number(i.qty) })),
         sets, true);

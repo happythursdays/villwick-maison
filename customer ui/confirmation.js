@@ -9,13 +9,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const confirmItems = document.getElementById('confirmItems');
   const confirmTotals = document.getElementById('confirmTotals');
   const confirmDetails = document.getElementById('confirmDetails');
+  const confirmEyebrow = document.getElementById('confirmEyebrow');
 
   if (!confirmTitle || !confirmLead || !confirmLayout) return;
 
   const { client, formatPrice, escapeHtml } = window.villwick;
   const isMobile = location.pathname.includes('mobile-');
   const pagePrefix = isMobile ? 'mobile-' : '';
-  const orderId = new URLSearchParams(location.search).get('order');
+  const params = new URLSearchParams(location.search);
+  const orderId = params.get('order');
+  // Opened from the Orders page, not straight after checkout ('account' is the old link)
+  const fromAccount = ['orders', 'account'].includes(params.get('from'));
 
   const METHODS = { card: 'Test card', ewallet: 'E-wallet', cash_on_delivery: 'Cash on delivery' };
   const STATUSES = { placed: 'Placed, to be paid on delivery', paid: 'Paid (simulated)' };
@@ -61,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const [lines, address] = await Promise.all([
         client.from('order_items')
-          .select('variant_id, product_id, quantity, unit_list_price, bundle_discount, line_net_total')
+          .select('variant_id, product_id, quantity, unit_list_price, unit_discount, bundle_discount, line_net_total')
           .eq('order_id', order.order_id),
         client.from('customer_addresses')
           .select('recipient_name, line1, line2, barangay, city, province, region, postal_code')
@@ -83,21 +87,28 @@ document.addEventListener('DOMContentLoaded', () => {
       // 4. Show it
       // ==========================================
       const firstName = user.user_metadata && user.user_metadata.first_name;
-      confirmTitle.textContent = firstName ? `Thank you, ${firstName}` : 'Thank you';
-      confirmLead.textContent = `Order #${order.order_id} is placed. A copy is saved to the account.`;
+      if (fromAccount) {
+        if (confirmEyebrow) confirmEyebrow.textContent = 'Order details';
+        confirmTitle.textContent = `Order #${order.order_id}`;
+        confirmLead.textContent = STATUSES[order.order_status] || '';
+        document.title = `Order #${order.order_id} | Maison Vill-Wick`;
+      } else {
+        confirmTitle.textContent = firstName ? `Thank you, ${firstName}` : 'Thank you';
+        confirmLead.textContent = `Order #${order.order_id} is placed. A copy is saved in Orders, under My account.`;
+      }
 
       confirmItems.innerHTML = items.map((i) => `
         <li class="summary-item">
           <span class="summary-item-text">
             <a class="summary-item-name" href="${pagePrefix}product.html?id=${i.product_id}">${escapeHtml(names.get(i.product_id) || 'Piece')}</a>
-            <span class="summary-item-meta">${sizes.get(i.variant_id) ? `${escapeHtml(sizes.get(i.variant_id))} &middot; ` : ''}Qty ${i.quantity}${Number(i.bundle_discount) > 0 ? ' &middot; set price' : ''}</span>
+            <span class="summary-item-meta">${sizes.get(i.variant_id) ? `${escapeHtml(sizes.get(i.variant_id))} &middot; ` : ''}Qty ${i.quantity}${Number(i.bundle_discount) > 0 ? ' &middot; set price' : ''}${Number(i.unit_discount) > 0 ? ' &middot; sale price' : ''}</span>
           </span>
           <span class="summary-item-price">${formatPrice(Number(i.line_net_total))}</span>
         </li>`).join('');
 
       confirmTotals.innerHTML = [
         row('Subtotal', formatPrice(Number(order.subtotal_list))),
-        Number(order.discount_total) > 0 ? row('Set discount', `−${formatPrice(Number(order.discount_total))}`) : '',
+        Number(order.discount_total) > 0 ? row('Discounts', `−${formatPrice(Number(order.discount_total))}`) : '',
         row('Shipping', Number(order.shipping_fee) === 0 ? 'Free' : formatPrice(Number(order.shipping_fee))),
         row('VAT (12%)', formatPrice(Number(order.tax))),
         `<div class="summary-total"><dt>Total</dt><dd>${formatPrice(Number(order.order_total))}</dd></div>`

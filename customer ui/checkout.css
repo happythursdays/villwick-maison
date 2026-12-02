@@ -62,14 +62,14 @@
 .summary-item:not(:has(.summary-photo:not(:empty))) { grid-template-columns: minmax(0, 1fr) auto; }
 .summary-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .summary-item-text { display: flex; flex-direction: column; gap: var(--space-3xs); }
-.summary-item-name { font-family: 'Bodoni Moda', serif; font-size: var(--fs-lg); }
+.summary-item-name { font-family: var(--serif); font-size: var(--fs-lg); }
 a.summary-item-name { text-decoration: underline; text-underline-offset: 3px; }
 .summary-item-meta { font-size: var(--fs-sm); color: var(--muted); }
 .summary-item-price { color: var(--label); }
 .summary-lines { margin: 0; }
 .summary-lines div { display: flex; justify-content: space-between; gap: var(--space-sm); padding: var(--space-2xs) 0; font-size: var(--fs-base); }
 .summary-lines dd { margin: 0; text-align: right; }
-.summary-lines .summary-total { margin-top: var(--space-xs); padding-top: var(--space-sm); font-family: 'Bodoni Moda', serif; font-size: var(--fs-xl); border-top: 1px solid var(--line); }
+.summary-lines .summary-total { margin-top: var(--space-xs); padding-top: var(--space-sm); font-family: var(--serif); font-size: var(--fs-xl); border-top: 1px solid var(--line); }
 
 /* ==========================================
    5. Confirmation
@@ -83,7 +83,7 @@ a.summary-item-name { text-decoration: underline; text-underline-offset: 3px; }
 .detail-list div:last-child { border-bottom: 0; }
 .detail-list dt { font-size: var(--fs-sm); color: var(--muted); }
 .detail-list dd { margin: var(--space-3xs) 0 0; font-size: var(--fs-base); line-height: 1.6; }
-.confirm-actions { margin-top: var(--space-xl); }
+.confirm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); margin-top: var(--space-xl); }
 
 /* Narrow tablets: the summary moves under the form */
 @media (max-width: 59.9375em) {
