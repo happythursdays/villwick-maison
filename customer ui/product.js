@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </details>
             <details class="more">
               <summary>Shipping and returns</summary>
-              <p>Ships within the Philippines. Returns are accepted within 7 days of delivery. Read the <a href="${pagePrefix}shipping.html">shipping</a> and <a href="${pagePrefix}returns.html">returns</a> policies.</p>
+              <p>Ships within the Philippines: free on orders of &#8369;10,000 or more, &#8369;250 below that. Returns are accepted within 7 days of delivery. Read the <a href="${pagePrefix}shipping.html">shipping</a> and <a href="${pagePrefix}returns.html">returns</a> policies.</p>
             </details>
             ${sizeGuide}
             <details class="more">
