@@ -19,7 +19,7 @@ Then run `supabase/tests/analytics_checks.sql`. Each row is one check, and `fail
 - **Revenue dating.** Net product sales, refunds and returns are dated by the delivery date. Booked sales are dated by the order date.
 - **Recognition.** An order counts toward net product sales only when its 7-day return window has closed: status `completed`, or `refunded` after a fully approved return. Orders in transit, inside the window, or cancelled carry no net sales.
 - **Money.** All amounts are PHP. Shipping and tax are separate columns and are never part of net product sales or average order value.
-- **Data origin.** Every fact has `data_origin` (`synthetic` or `tester`) where the source has it. Filter on it so simulated results are never presented as real behavior.
+- **Data origin.** Every fact has `data_origin` (`synthetic` or `live`, where `live` is a real sign-up) where the source has it. Filter on it so simulated results are never presented as real behavior.
 
 ## Views
 
@@ -76,7 +76,7 @@ Dimension keys: `date_key` in `dim_date` matches the date columns of the facts (
 
 ## Known limits
 
-- **Cart recovery is zero.** The simulator does not plant shoppers who return later and buy an abandoned cart, so `recovered_7d` is false everywhere. The view is ready for tester data.
+- **Cart recovery is zero.** The simulator does not plant shoppers who return later and buy an abandoned cart, so `recovered_7d` is false everywhere. The view is ready for live data.
 - **Banner events have no placement.** Events carry the promotion ID only. `fact_banner_events` cannot separate the carousel from the promo slot or count the evergreen slides.
 - **Some event properties are blank on purpose.** About 0.5% of events have no properties, so a few prompts and banner views lose their reason or promotion ID. The effect is small and is stated here instead of corrected.
 - **Orders near the end are pending.** Orders delivered in the last 7 days and orders still in transit show `revenue_state = 'pending'` and carry no net sales.

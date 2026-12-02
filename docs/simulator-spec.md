@@ -163,9 +163,9 @@ The data must not be so clean that the analysis becomes trivial.
 1. The simulator writes one file per table (CSV or Parquet) to a local, git-ignored folder. Output is reproducible from the seed, so the data files are not committed.
 2. A validation step (Section 11) runs on the files before anything is loaded.
 3. A loader bulk-inserts into Supabase in dependency order: categories, collections, products, product\_variants, bundles, bundle\_items, promotions, promotion\_targets, banners, metal\_prices, price\_changes, customers, customer\_addresses, consent\_log, sessions, carts, cart\_items, checkout\_sessions, orders, order\_items, order\_status\_history, payments, returns, wishlist\_items, reviews, events.
-4. Reruns delete only rows tagged `synthetic`, so real tester data is never touched.
+4. Reruns delete only rows tagged `synthetic`, so live data from real sign-ups is never touched.
 
-**Schema decision (decided):** the data dictionary links `customers.customer_id` to the Supabase Auth user. Loading 3,000 synthetic customers into Auth would fill it with fake login accounts that mix with real testers' accounts. Decision: `customer_id` becomes its own uuid, plus a nullable, unique `auth_user_id` that links to Auth for real testers and three demo accounts (customers 1 to 3) only. Synthetic customers have no Auth user, and security rules use `auth_user_id`.
+**Schema decision (decided):** the data dictionary links `customers.customer_id` to the Supabase Auth user. Loading 3,000 synthetic customers into Auth would fill it with fake login accounts that mix with the accounts of real sign-ups. Decision: `customer_id` becomes its own uuid, plus a nullable, unique `auth_user_id` that links to Auth for real sign-ups and three demo accounts (customers 1 to 3) only. Synthetic customers have no Auth user, and security rules use `auth_user_id`.
 
 ## 11. Validation (acceptance tests)
 
@@ -181,7 +181,7 @@ The data must not be so clean that the analysis becomes trivial.
 ## 12. Size and egress plan
 
 - **Before the full load:** generate and load a 5% sample, measure each table's size including indexes, then extrapolate to full volume.
-- **Target:** at most 400 MB, which is 80% of the free plan's 500 MB, leaving room for tester data.
+- **Target:** at most 400 MB, which is 80% of the free plan's 500 MB, leaving room for live data from real sign-ups.
 - **Levers if too big:** fewer sessions (60,000 to 80,000), drop non-essential indexes, shrink the `properties` JSON, and omit `page_view` events from synthetic data.
 - **Egress (5 GB a month on the free plan):** Power BI reads only the small analytics views and refreshes manually, and product images are served from the frontend's static files, not Supabase storage.
 

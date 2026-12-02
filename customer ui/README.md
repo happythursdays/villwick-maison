@@ -44,6 +44,7 @@ Scripts load in this order at the bottom of each page: the Supabase library (fro
 Sign-in uses Supabase Auth with email and password.
 
 1. Apply `supabase/migrations/0013_customer_accounts.sql`. It adds `theme_preference`, creates the customer record and consent records at sign-up, and lets each signed-in customer read and edit only their own record.
+   Then apply `0014_live_signups.sql`. New sign-ups are tagged `data_origin = 'live'`. To see them apart from the simulated customers, choose the `monitor` schema in the Table Editor: `monitor.customers` lists real sign-ups and `monitor.testers` lists simulated ones.
 2. In **Authentication > URL Configuration**, add the address the site runs on to **Redirect URLs**, for example `http://127.0.0.1:5500/**`. The link in the confirmation email returns to `verify.html`.
 3. Email limits: without a custom email (SMTP) provider, Supabase sends only to members of the project's team, about 2 emails an hour, and only with the default email that holds a link. The link works with `verify.html`.
 4. Optional, for a typed code: connect a free SMTP provider in **Authentication > Emails > SMTP Settings**, then add `{{ .Token }}` to the **Confirm signup** email. `verify.html` accepts 6 to 8 digits.

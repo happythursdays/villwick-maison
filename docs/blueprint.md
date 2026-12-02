@@ -47,9 +47,9 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 | Tracking | Events in Section 8 for the features that exist, sent to OpenPanel and Supabase | Events for Phase 2 features | Advertising tracking |
 | Data | Simulator with 24 months of data, planted patterns, ground truth, bots and duplicates, assumptions register | Inventory and stockouts | Real customer data |
 | Analytics | Star-schema views and in-site dashboards for sales and products, funnel and abandonment, sets and pricing, with rule-based interpretation and CSV, Excel and PDF downloads | AI-written interpretation, forecasting, clustering, promotion uplift analysis | None |
-| Protection | Demo banner, privacy notice, terms, credits, tester consent, secrets hygiene | Identity verification and fraud-review workflows (kept as simulated columns) | None |
+| Protection | Demo banner, privacy notice, terms, credits, sign-up consent, secrets hygiene | Identity verification and fraud-review workflows (kept as simulated columns) | None |
 
-**Known limits of version 1:** questions about stockout losses, inventory turnover, and supply cannot be answered; seasonality is adapted from U.S. data; and every result comes from simulated data unless labeled as tester data.
+**Known limits of version 1:** questions about stockout losses, inventory turnover, and supply cannot be answered; seasonality is adapted from U.S. data; and every result comes from simulated data unless labeled as live data (real sign-ups, `data_origin = 'live'`).
 
 **Sign-off criteria:** the trademark and handle check is done, the open decisions in Section 14 are resolved or deferred on purpose, and the data dictionary and simulator specification have been reviewed.
 
@@ -63,6 +63,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.8 (Nov 30, 2026): M4 is complete. The simulator generated 100,000 planned sessions (102,041 with bots), passed validation with no failures, and loaded into Supabase at 219 MB of the 400 MB cap. Revised dictionary estimates are 2,100 wishlist items, 2,000 order items and 1,650 payments. Price and cost history, guest wishlist sign-ups, banners and a consent log were added. Next is M5, the analytics views.
 - v0.9 (Nov 30, 2026): M5 is complete. The analytics schema has 7 dimension views, 8 fact views and a data-window view (migrations 0010 and 0011), 56 data tests that pass on the loaded data, and a test that compares each view with the simulator's own records. Added fact_orders, which the average order value and shipping and tax metrics need. Bot sessions are flagged by rule because the app tables carry no bot tag. Cart recovery reads zero because the simulator does not plant returning cart buyers, and banner events cannot separate placement because events carry only the promotion ID. Next is M2.
 - v0.10 (Dec 1, 2026): M2 storefront work. The customer pages share one type scale, spacing scale and set of controls, with no inline styles. Navigation adds Shop all, a search icon and shop links in the mobile footer. Draft Shipping, Returns, Privacy Policy, Terms of Use and Credits pages were added (terms version 2026-12-01). Shipping on the storefront is free on orders of PHP 10,000 or more and PHP 250 below that, the same rule the simulator uses. Tester data is now deleted when testing ends instead of after 6 months; the archive-only rule applies to real store data.
+- v0.11 (Dec 2, 2026): real sign-ups are tagged `data_origin = 'live'` instead of `tester` (migration 0014), and they are the data meant to replace the synthetic data over time. They follow the keep-and-archive rule, replacing the v0.10 plan to delete them when testing ends. The private `monitor` schema adds two read-only dashboard views, `monitor.customers` (live) and `monitor.testers` (synthetic). Dashboards in M6 get a data switch: Simulated, Real, or Both.
 
 ## 3. Brand and business context (proposed)
 
@@ -161,7 +162,7 @@ Decision: use free-license photos from other sites, sourced later in the build (
 | Support | 2 | Order and returns staff (Phase 2) | Orders, returns, refunds, and limited customer contact details. No catalog changes |
 | Analyst | 2 | Reporting (Phase 2) | Read-only dashboards. No personal data |
 
-There are two kinds of accounts, customers and staff. Version 1 staff roles are Super Admin, Admin and Data Scientist; Business, Finance, Analyst, Merchandiser and Support are Phase 2. Staff are created by the Super Admin (invitation links and multi-factor login are covered below). **No data is ever deleted.** The one exception is tester data (`data_origin = 'tester'`), which is deleted with its accounts when testing ends. An admin's Delete action archives the record (`is_active = false` or an archived status), so past orders, carts and events keep pointing to it. A guest is simply a customer who has not signed in. Tester and Simulator are not roles: they are data origins, tagged `data_origin = 'tester'` or `data_origin = 'synthetic'`.
+There are two kinds of accounts, customers and staff. Version 1 staff roles are Super Admin, Admin and Data Scientist; Business, Finance, Analyst, Merchandiser and Support are Phase 2. Staff are created by the Super Admin (invitation links and multi-factor login are covered below). **No data is ever deleted.** An admin's Delete action archives the record (`is_active = false` or an archived status), so past orders, carts and events keep pointing to it. A guest is simply a customer who has not signed in. Live and Synthetic are not roles: they are data origins, tagged `data_origin = 'live'` (real people who sign up on the storefront) or `data_origin = 'synthetic'` (made by the simulator). Live data follows the same keep-and-archive rule as all other records.
 
 **Staff rules (Phase 2 design)**
 
@@ -188,7 +189,7 @@ A guest can browse, search, and fill a cart, but checkout always requires an acc
 | Consent record | Proof of accepted terms, privacy policy, marketing opt-in | Document version and timestamp |
 | Fraud-review flags | Hold suspicious orders for review | Rule-based (high value, new account, mismatched addresses) |
 
-- Synthetic customers get made-up identities. Real testers are told this is a demo and asked to use made-up details. Government IDs are never requested or stored.
+- Synthetic customers get made-up identities. People who sign up are told this is a demo store and asked to use made-up names and phone numbers. The email must be real so the confirmation code arrives. Government IDs are never requested or stored.
 - Even for a demo, the design follows data minimization, as the Philippine Data Privacy Act of 2012 (RA 10173) expects of a real business.
 - Personal data stays in the `app` schema. The analytics layer and the dashboards see `customer_id`, signup month, and region only: no names, emails, phone numbers, or addresses.
 - The store also publishes its own return address and return policy on a policy page, separate from customer addresses.
@@ -255,12 +256,12 @@ A cart row changes when an item is removed, while `add_to_cart` and `remove_from
 | Catalog, customers, orders, order items, promotions, returns, inventory | Supabase (`app` schema) | Needs integrity and constraints |
 | Carts, cart items, wishlists, checkout progress | Supabase (`app` schema) | App state that changes over time |
 | Synthetic session and event history | Supabase (`app` schema) | Backdated data loads reliably |
-| Live tester events | OpenPanel, plus a copy in Supabase (dual-write, decided) | Real behavior, with OpenPanel's funnel and session features working as designed |
+| Live events (real sign-ups) | OpenPanel, plus a copy in Supabase (dual-write, decided) | Real behavior, with OpenPanel's funnel and session features working as designed |
 | Analytics models | Supabase (`analytics` schema) | Feeds the in-site dashboards |
 
 **Why synthetic events are not OpenPanel-only:** OpenPanel's documentation states that events with timestamps older than 15 minutes do not create sessions. A two-year backdated history would therefore not populate its session-based views. A small test import should confirm this before the design relies on it.
 
-**Two datasets, one schema:** synthetic and tester data share the same event contract and table structure, separated by `data_origin`. Every dashboard can filter by it, and simulated results are never presented as real user behavior.
+**Two datasets, one schema:** synthetic and live data share the same event contract and table structure, separated by `data_origin`. Every dashboard has a data switch (Simulated, Real, or Both), and simulated results are never presented as real user behavior. Live data is meant to replace the synthetic data over time: Real becomes the default view once it can stand on its own, and the synthetic rows can then be removed with the simulator's cleanup, which touches only `synthetic` rows. For checking sign-ups in the Supabase dashboard, the private `monitor` schema has two read-only views: `monitor.customers` (live) and `monitor.testers` (synthetic).
 
 ## 7. Database schema
 
@@ -523,7 +524,7 @@ The goal is data with a believable business story that analysis can discover.
 
 - 24 months of history ending at the last full month before generation.
 - Start with about 100,000 sessions, a few thousand customers, and a few thousand orders. Scale up or down after the Supabase size limit is checked.
-- Tag everything `data_origin = 'synthetic'`. Collect real tester interactions later as a separate dataset.
+- Tag everything `data_origin = 'synthetic'`. Real sign-ups are tagged `data_origin = 'live'` in the same tables.
 
 **Target funnel ranges (proposed, tunable):** about 55% of sessions view a product; 8 to 12% of those add to cart; roughly half of carts reach checkout; roughly half to 60% of checkouts complete. That produces an overall session conversion in the low single digits, with jewelry at the lower end.
 
@@ -606,7 +607,7 @@ Breadth shows through the depth of the work itself: a clean data model, a workin
 **Settled in review**
 
 - Currency is PHP. Price tiers: Entry ₱5,000 to 20,000; Core ₱20,000 to 80,000; Signature ₱80,000 and up.
-- Tester events are written to both OpenPanel and Supabase. Event names follow GA4's standard names, and custom events follow GA4's naming rules.
+- Live events from real sign-ups are written to both OpenPanel and Supabase. Event names follow GA4's standard names, and custom events follow GA4's naming rules.
 - An order is completed once the customer has received it and 7 days pass without a return. Revenue and refunds are dated by delivery date, and count once the window passes. Shipping and tax are tracked, with tax excluded from revenue and AOV.
 - No refunds after the 7-day window in version 1.
 - Guests cannot check out. Registration collects the data in Section 4. Version 1 staff roles are Super Admin, Admin and Data Scientist; the rest of the staff hierarchy is Phase 2.
@@ -616,7 +617,7 @@ Breadth shows through the depth of the work itself: a clean data model, a workin
 - Frontend is React with Vite and Tailwind. Plain SQL views for the analytics layer, kept as files in the repository.
 - Simulation baseline is about 100,000 sessions. Reference data comes only from clearly permissive licenses (CC0, CC BY, public domain), credited in the README.
 - Dashboard delivery: the live admin site with the dashboards, screenshots, and a short walkthrough video.
-- Two account types: customers (a guest is a customer who has not signed in) and staff, with a role hierarchy: Super Admin, Admin, then Merchandiser, Support, and Analyst. Customers have their own ID, and only accounts that can sign in (real testers and three demo accounts) link to a login.
+- Two account types: customers (a guest is a customer who has not signed in) and staff, with a role hierarchy: Super Admin, Admin, then Merchandiser, Support, and Analyst. Customers have their own ID, and only accounts that can sign in (real sign-ups and three demo accounts) link to a login.
 
 **Still open**
 
@@ -694,12 +695,12 @@ M2 and M4 can overlap, and the simulator can run before the storefront is finish
 ## 16. Risks
 
 - **Scope creep:** mitigated by the tiered priorities and milestone definitions of done.
-- **Circular analysis:** simulated data confirms what was seeded. Mitigated by documenting the ground truth and adding real tester data.
+- **Circular analysis:** simulated data confirms what was seeded. Mitigated by documenting the ground truth and adding live data from real sign-ups.
 - **Seasonality is confounded with promotions:** mitigated by deliberate promotion variation in the calendar.
 - **Two systems, one story:** OpenPanel and Supabase must share keys. Mitigated by the event contract and dual-write.
 - **Free-tier limits:** database size and connection constraints. Mitigated by early tests and tuned volumes.
 
-* **Personal data from testers:** mitigated by asking for made-up details and never collecting ID documents.
+* **Personal data from sign-ups:** mitigated by asking for made-up names and phone numbers and never collecting ID documents.
 * **Data source terms:** mitigated by using only clearly permissive sources (Section 11) and keeping a reference log.
 
 ## 17. Assumptions register (proposed)
@@ -733,14 +734,14 @@ This is practical risk reduction for a fictional demo store, not legal advice. A
 
 | Risk | Safeguard |
 | --- | --- |
-| Maison Vill-Wick is mistaken for a real store, or flagged as phishing because a fake store asks for logins | "Demo store" banner on every page and in the footer: Maison Vill-Wick is a fictional brand, and nothing is sold or shipped. Checkout is simulated and never asks for real card numbers. Testers are told not to reuse real passwords. Ask search engines not to index the demo (noindex) |
+| Maison Vill-Wick is mistaken for a real store, or flagged as phishing because a fake store asks for logins | "Demo store" banner on every page and in the footer: Maison Vill-Wick is a fictional brand, and nothing is sold or shipped. Checkout is simulated and never asks for real card numbers. People who sign up are told not to reuse real passwords. Ask search engines not to index the demo (noindex) |
 | Brand name could overlap an existing business | Search trademark databases (for example WIPO's Global Brand Database and the Philippine IPO's search) before using the name publicly for a domain, repository, or logo. Keep the "fictional demo" label visible. Aurelia was dropped after other jewelry businesses turned up using it. Check Vill-Wick the same way, plus repository and social handles, before M2 |
-| Personal data from testers | Short privacy notice and a consent checkbox before sign-up, recorded in `consent_log`. Ask for made-up details and collect the minimum. Never request government IDs or real card data. Delete all tester data when testing ends, with the date posted on the Privacy Policy page first, and give a contact for deletion requests (contact address to be set up) |
-| Leaked credentials or abused sign-ups | Never commit secrets: `.env` files go in `.gitignore`. Only the Supabase public key is used in the browser, and the service-role key never leaves a trusted machine or server. Row Level Security on every table. Turn on GitHub secret scanning, and rotate any key that leaks. Use email verification and rate limits, plus a bot challenge on the public tester version (for example, Cloudflare Turnstile) |
+| Personal data from sign-ups | Short privacy notice and a consent checkbox before sign-up, recorded in `consent_log`. Ask for made-up names and phone numbers and collect the minimum. Never request government IDs or real card data. Live data is kept and archived like all real data. A person who asks for erasure is handled through the privacy contact, which must be set up before the site is shared |
+| Leaked credentials or abused sign-ups | Never commit secrets: `.env` files go in `.gitignore`. Only the Supabase public key is used in the browser, and the service-role key never leaves a trusted machine or server. Row Level Security on every table. Turn on GitHub secret scanning, and rotate any key that leaks. Use email verification and rate limits, plus a bot challenge on the public demo (for example, Cloudflare Turnstile) |
 | Dataset, image, and font licenses | Permissive-only policy (Section 11). Credit sources in the README, keep the reference log and image log, and keep a copy of each license text |
 | Misleading claims about results | Label everything as simulated, keep the assumptions register, avoid causal language, and describe the author's own contribution accurately on a resume and in interviews |
 | Other brands' material | No real brand logos, product photos, or copied product text. Take inspiration, not trade dress, and use an original wordmark |
-| Third-party service terms | Read the free-tier terms of Supabase, OpenPanel, and the host for demo and tester use |
+| Third-party service terms | Read the free-tier terms of Supabase, OpenPanel, and the host for demo use with real sign-ups |
 | Fraud features look real | Fraud flags and identity verification status are demo features. No real identity checks or payment processing exist |
 
 **Pages the site includes:** demo notice, privacy notice, short terms of use (demonstration only, no warranty), a contact for deletion and takedown requests, and a credits page listing sources and licenses.
