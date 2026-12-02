@@ -1,0 +1,17 @@
+/* ==========================================
+   1. Order list
+   ========================================== */
+.order-list { margin: 0; padding: 0; list-style: none; }
+.order-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) minmax(7rem, 1fr) minmax(6rem, 1fr) auto;
+  gap: var(--space-2xs) var(--space-sm);
+  align-items: baseline;
+  padding: var(--space-sm) 0;
+  font-size: var(--fs-base);
+  border-bottom: 1px solid var(--line);
+}
+.order-link { font-family: var(--serif); font-size: var(--fs-lg); text-decoration: underline; text-underline-offset: 3px; }
+.order-date,
+.order-status { color: var(--muted); }
+.order-total { text-align: right; color: var(--label); }
