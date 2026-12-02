@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
+  <!-- Demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>My account | Maison Vill-Wick</title>
+  <meta name="description" content="Profile and settings for a Maison Vill-Wick account.">
+  <script>
+    // Phones get the mobile page, and a signed-in shopper's dark mode is set before the page paints
+    if (window.matchMedia('(max-width: 47.9375em)').matches) {
+      location.replace('mobile-account.html' + location.search + location.hash);
+    }
+    try {
+      if (localStorage.getItem('vw-account-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&family=Tinos:wght@400;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="account.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <aside class="topbar" id="campaignBar" aria-label="Store offer">Free shipping on orders of &#8369;10,000 or more. Matching sets are 10% off together.</aside>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+      <span class="wordmark-top">MAISON</span>
+      <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="shop.html" data-category="">Shop all</a>
+      <a href="shop.html?category=Rings">Rings</a>
+      <a href="shop.html?category=Necklaces">Necklaces</a>
+      <a href="shop.html?category=Earrings">Earrings</a>
+      <a href="shop.html?category=Bracelets">Bracelets</a>
+      <a href="shop.html?view=sets">Sets</a>
+      <a href="shop.html" id="campaignNav" hidden>Offers</a>
+    </nav>
+    <div class="header-actions">
+      <a href="shop.html#shopSearch" class="icon-link" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+      <a href="cart.html" id="cartLink">Cart (0)</a>
+      <div class="account-links" id="accountLinks">
+        <a href="signin.html" id="signInLink">Sign in</a>
+        <a href="register.html" class="header-cta">Create account</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="account-page">
+    <div class="account-head">
+      <p class="eyebrow">My account</p>
+      <h1 id="accountTitle">Hello</h1>
+      <p class="account-email" id="accountEmail"></p>
+    </div>
+
+    <nav class="account-tabs" aria-label="My account">
+      <a href="account.html" aria-current="page">Profile and settings</a>
+      <a href="orders.html">Orders</a>
+    </nav>
+
+    <section class="account-section" id="profile" aria-labelledby="profileTitle">
+      <h2 id="profileTitle">Profile</h2>
+      <p class="form-message" id="profileMessage" role="status" tabindex="-1" hidden></p>
+      <form class="account-form" id="profileForm" method="post">
+        <div class="field-row">
+          <div class="field">
+            <label class="field-label" for="given-name">First name</label>
+            <input class="text-input" type="text" id="given-name" name="given-name" autocomplete="given-name" required data-error="givenNameError">
+            <p class="error-msg" id="givenNameError"><span class="error-icon" role="img" aria-label="Error">!</span> Enter a first name.</p>
+          </div>
+          <div class="field">
+            <label class="field-label" for="family-name">Last name</label>
+            <input class="text-input" type="text" id="family-name" name="family-name" autocomplete="family-name" required data-error="familyNameError">
+            <p class="error-msg" id="familyNameError"><span class="error-icon" role="img" aria-label="Error">!</span> Enter a last name.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="tel">Mobile number <span class="optional">(optional)</span></label>
+          <p class="field-hint" id="telHint">For delivery updates. Example: +63 917 123 4567</p>
+          <input class="text-input" type="tel" id="tel" name="tel" autocomplete="tel" pattern="[+0-9 ()-]{7,20}" aria-describedby="telHint" data-error="telError">
+          <p class="error-msg" id="telError"><span class="error-icon" role="img" aria-label="Error">!</span> Enter a phone number using digits, like +63 917 123 4567.</p>
+        </div>
+        <p class="account-note">The email address cannot be changed here.</p>
+        <button type="submit" class="btn">Save profile</button>
+      </form>
+      <div class="saved-address" id="savedAddress" hidden>
+        <h3>Saved shipping address</h3>
+        <p id="savedAddressText"></p>
+        <p class="account-note">A new address can be entered at checkout.</p>
+      </div>
+    </section>
+
+    <section class="account-section" id="settings" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle">Settings</h2>
+      <fieldset class="setting">
+        <legend class="setting-label">Appearance</legend>
+        <p class="account-note" id="themeHint">Saved to the account, so it follows on every device after signing in.</p>
+        <div class="theme-options">
+          <label class="theme-option"><input type="radio" name="theme" value="light" aria-describedby="themeHint"> <span>Light</span></label>
+          <label class="theme-option"><input type="radio" name="theme" value="dark" aria-describedby="themeHint"> <span>Dark</span></label>
+        </div>
+        <p class="setting-status" id="themeStatus" role="status"></p>
+      </fieldset>
+
+      <form class="setting account-form" id="passwordForm" method="post">
+        <h3 class="setting-label">Password</h3>
+        <p class="form-message" id="passwordMessage" role="status" tabindex="-1" hidden></p>
+        <input type="email" name="email" id="passwordEmail" autocomplete="username" hidden>
+        <div class="field">
+          <label class="field-label" for="new-password">New password</label>
+          <p class="field-hint" id="passwordRules">At least 8 characters, with a letter and a number.</p>
+          <div class="password-wrap">
+            <input class="text-input" type="password" id="new-password" name="new-password" autocomplete="new-password" minlength="8" pattern="(?=.*[A-Za-z])(?=.*\d).{8,}" required aria-describedby="passwordRules" data-error="passwordError">
+            <button type="button" class="show-password" aria-controls="new-password" aria-pressed="false">Show<span class="sr-only"> password</span></button>
+          </div>
+          <p class="error-msg" id="passwordError"><span class="error-icon" role="img" aria-label="Error">!</span> Use at least 8 characters, with a letter and a number.</p>
+        </div>
+        <button type="submit" class="btn btn-outline">Change password</button>
+      </form>
+
+      <div class="setting">
+        <h3 class="setting-label">Sign out</h3>
+        <button type="button" class="btn btn-outline" id="accountSignOut">Sign out</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+          <span class="wordmark-top">MAISON</span>
+          <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+        </a>
+        <p class="footer-blurb">Fine jewelry made to be worn every day.</p>
+      </div>
+      <nav class="footer-col" aria-label="Shop">
+        <p class="footer-title">SHOP</p>
+        <a href="shop.html">Shop all</a>
+        <a href="shop.html?category=Rings">Rings</a>
+        <a href="shop.html?category=Necklaces">Necklaces</a>
+        <a href="shop.html?category=Earrings">Earrings</a>
+        <a href="shop.html?category=Bracelets">Bracelets</a>
+        <a href="shop.html?view=sets">Sets</a>
+      </nav>
+      <nav class="footer-col" aria-label="Help">
+        <p class="footer-title">HELP</p>
+        <a href="shipping.html">Shipping</a>
+        <a href="returns.html">Returns</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="credits.html">Credits</a>
+      </nav>
+      <div class="footer-col">
+        <p class="footer-title">CONTACT</p>
+        <span>Manila, Philippines</span>
+      </div>
+    </div>
+    <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

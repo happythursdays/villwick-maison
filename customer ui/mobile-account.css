@@ -1,0 +1,38 @@
+/* ==========================================
+   1. Page heading and tabs
+   ========================================== */
+.account-page { padding: var(--space-md) var(--m-page-x) var(--space-xl); }
+.account-head h1 { margin-top: var(--space-2xs); font-size: var(--fs-h1); }
+.account-email { margin-top: var(--space-3xs); font-size: var(--fs-md); color: var(--muted); }
+.account-tabs { display: flex; flex-wrap: wrap; gap: 0 var(--space-md); margin: var(--space-md) 0 var(--space-lg); font-size: var(--fs-md); border-bottom: 1px solid var(--line); }
+.account-tabs a { margin-bottom: -1px; padding: var(--space-xs) 0; color: var(--muted); text-decoration: none; border-bottom: 2px solid transparent; }
+.account-tabs a:hover { color: var(--label); }
+.account-tabs a[aria-current="page"] { color: var(--label); border-bottom-color: var(--label); }
+
+/* ==========================================
+   2. Sections
+   ========================================== */
+.account-section { padding-bottom: var(--space-xl); scroll-margin-top: var(--space-md); }
+.account-section h2 { margin-bottom: var(--space-sm); font-size: var(--fs-h3); }
+.account-note { font-size: var(--fs-sm); color: var(--muted); }
+.account-section .text-link { display: inline-block; margin-top: var(--space-xs); }
+.account-section .form-message { margin-bottom: var(--space-sm); }
+.field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 0 var(--space-sm); }
+.account-form .account-note { margin-bottom: var(--space-sm); }
+
+/* ==========================================
+   3. Saved address and settings
+   ========================================== */
+.saved-address { margin: var(--space-lg) calc(var(--m-page-x) * -1) 0; padding: var(--space-md) var(--m-page-x); background: var(--surf); }
+.saved-address h3,
+.setting-label { margin-bottom: var(--space-xs); padding: 0; font-family: inherit; font-size: var(--fs-xs); font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; color: var(--label); }
+.saved-address p { line-height: 1.6; color: var(--body); }
+.saved-address .account-note { margin-top: var(--space-xs); }
+.setting { min-width: 0; margin: 0 0 var(--space-lg); padding: 0 0 var(--space-lg); border: 0; border-bottom: 1px solid var(--line); }
+.theme-options { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-sm); }
+.theme-option { flex: 1 1 8rem; display: flex; align-items: center; gap: var(--space-xs); padding: var(--pad-field); font-size: var(--fs-base); cursor: pointer; border: 1px solid var(--line); }
+.theme-option:has(input:checked) { border-color: var(--outline); }
+.theme-option input { width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--label); }
+.setting-status { min-height: 1.5em; margin-top: var(--space-xs); font-size: var(--fs-sm); color: var(--body); }
+
+.setting:last-child { border-bottom: 0; }
