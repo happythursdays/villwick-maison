@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const CAMPAIGNS = [
     {
       start: '02-01', end: '02-14',
-      bar: "The Valentine's Collection. Gifts worth keeping. Free shipping on every order.",
+      bar: "The Valentine's Collection. Gifts worth keeping. Free shipping on orders of ₱10,000 or more.",
       barShort: "The Valentine's Collection. Gifts worth keeping.",
       eyebrow: "Valentine's Collection", title: 'Gifts worth keeping',
       text: 'Rings, pendants and studs chosen for February 14.',
@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       start: '05-01', end: '05-11',
-      bar: "The Mother's Day Collection. Pieces she will keep. Free shipping on every order.",
+      bar: "The Mother's Day Collection. Pieces she will keep. Free shipping on orders of ₱10,000 or more.",
       barShort: "The Mother's Day Collection.",
       eyebrow: "Mother's Day Collection", title: 'Pieces she will keep',
       text: "Pendants and pearls chosen for Mother's Day.",
@@ -113,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       start: '06-01', end: '06-30',
-      bar: 'Midyear Edit: 15% off bracelets and earrings until June 30. Free shipping on every order.',
+      bar: 'Midyear Edit: 15% off bracelets and earrings until June 30. Free shipping on orders of ₱10,000 or more.',
       barShort: 'Midyear Edit: 15% off bracelets and earrings until June 30.',
       eyebrow: 'Midyear Edit', title: '15% off bracelets and earrings',
       text: 'A private offer on bracelets and earrings, until June 30.',
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     {
       start: '11-15', end: '12-24',
-      bar: 'The Holiday Collection. Order by December 15 for holiday delivery. Free shipping on every order.',
+      bar: 'The Holiday Collection. Order by December 15 for holiday delivery. Free shipping on orders of ₱10,000 or more.',
       barShort: 'The Holiday Collection. Order by December 15.',
       eyebrow: 'Holiday Collection', title: 'Gifts worth keeping',
       text: 'Order by December 15 for holiday delivery, in a keepsake box.',
