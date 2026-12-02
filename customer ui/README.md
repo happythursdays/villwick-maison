@@ -22,6 +22,7 @@ Each screen has a desktop page and a mobile page. Both pages of a screen share t
 | Sign in | `signin.html`, `auth.css` | `mobile-signin.html`, `mobile-auth.css` | `auth.js` |
 | Create account | `register.html`, `auth.css` | `mobile-register.html`, `mobile-auth.css` | `auth.js` |
 | Check your email | `verify.html`, `auth.css` | `mobile-verify.html`, `mobile-auth.css` | `auth.js` |
+| Cart | `cart.html`, `cart.css` | `mobile-cart.html`, `mobile-cart.css` | `cart.js` |
 | Shipping | `shipping.html`, `policy.css` | `mobile-shipping.html`, `mobile-policy.css` | none |
 | Returns | `returns.html`, `policy.css` | `mobile-returns.html`, `mobile-policy.css` | none |
 | Privacy Policy | `privacy.html`, `policy.css` | `mobile-privacy.html`, `mobile-policy.css` | none |
@@ -75,13 +76,14 @@ Single quotes (`'customer ui'`) also work in PowerShell.
 - **Photos:** pages use the web-sized copies in `jewelry pics` (files named `web-*.jpg`, at most 1600 px wide). The originals are not loaded. Product cards use `image_url` from the database when it is filled. Otherwise they use the photo list at the top of `catalog.js`, which only pairs a photo with a piece of the same metal and stone. Pieces without a matching photo show a soft gold placeholder.
 - **Loading:** while data loads, grey skeleton shapes in the shape of the page show in place of products. They shimmer unless the device asks for reduced motion.
 - **Product page:** `product.html?id=3` shows one piece. Metal and stone are shown as facts, not choices, because each product has one metal and one stone (sizes are the only variants). The size list changes the price when sizes differ. Add to cart saves the size in the browser as `vw-cart`. Pieces in a set show the other two pieces of the set. Other pieces show up to four from the same category.
+- **Cart:** `cart.html` reads `vw-cart` from the browser. Each piece has a quantity from 1 to 5 and a Remove button. On load, prices are checked against `product_variants.list_price`, and a piece that no longer exists is marked "No longer available" and left out of the total. The summary shows the subtotal, shipping (₱250, free from ₱10,000, the same rule as the Shipping page and the simulator), tax as "Shown at checkout", and an estimated total. Checkout is not built yet: guests are sent to Sign in and come back to the cart, and signed-in shoppers see a message that checkout opens soon and nothing is sold. Phone pages link the header cart to `mobile-cart.html`.
 - **Footer:** desktop and mobile footers both list the shop links and the Shipping, Returns, Privacy, Terms and Credits pages. The mobile menu also has Search.
 - **Policy pages:** Shipping, Returns, Privacy Policy, Terms of Use and Credits follow standard store templates and are marked as drafts. Each shows a last updated date and a version. The version matches `TERMS_VERSION` in `auth.js`, which is saved in the consent records at sign-up, so both change together. The Privacy Policy follows the notice structure of the Philippine Data Privacy Act of 2012 (RA 10173).
 - **Seasonal calendar:** the top bar, the home page promo banner and one menu link follow the promotion calendar in `docs/blueprint.md`: Valentine's Collection (February 1 to 14), Mother's Day Collection (May 1 to 11), Midyear Edit (June), and Holiday Collection (November 15 to December 24). On other days they show the free shipping threshold (₱10,000) and the 10% set offer. The shipping fee and threshold match the Shipping page. Add `?preview-date=2026-06-10` to a page address to preview another day.
 
 ## Not built yet
 
-- Cart, account settings (with the dark mode choice), password reset and checkout pages. The older `cart` files still depend on Vite and need the same rebuild.
+- Account settings (with the dark mode choice), password reset and checkout pages.
 - Final wording for the policy pages: return pickup cost, shipping fees, the privacy contact and the data retention period.
 - Sale prices and an "On sale" filter. Promotions are not readable by the storefront yet, so the calendar dates are kept in `app.js` for now.
 - Photo hosting for the live site. The `jewelry pics` folder stays off GitHub, so the photos need another home before deployment.

@@ -1,27 +1,129 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
-    <title>Your cart | Maison Vill-Wick</title>
-    <script>
-      try {
-        var saved = localStorage.getItem('vw-theme')
-        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved
-      } catch (e) {}
-    </script>
-    <link rel="stylesheet" href="./style.css" />
-    <link rel="stylesheet" href="./layout.css" />
-    <link rel="stylesheet" href="./cart.css" />
-  </head>
-  <body>
-    <a href="#main" class="skip-link">Skip to content</a>
-    <header id="site-header"></header>
-    <main id="main">
-      <div class="container page cart" id="cart-root"></div>
-    </main>
-    <footer id="site-footer" class="footer"></footer>
-    <script type="module" src="./cart.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="text-scale" content="scale">
+  <title>Your cart | Maison Vill-Wick</title>
+  <meta name="description" content="The pieces in your Maison Vill-Wick cart.">
+  <script>
+    // Phones get the mobile page, and a signed-in shopper's dark mode is set before the page paints
+    if (window.matchMedia('(max-width: 47.9375em)').matches) {
+      location.replace('mobile-cart.html' + location.search + location.hash);
+    }
+    try {
+      if (localStorage.getItem('vw-account-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&family=Jost:wght@400;500&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="cart.css">
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+
+  <p class="topbar" id="campaignBar">Free shipping on orders of &#8369;10,000 or more. Matching sets are 10% off together.</p>
+
+  <header class="site-header">
+    <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+      <span class="wordmark-top">MAISON</span>
+      <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+    </a>
+    <nav class="main-nav" aria-label="Main">
+      <a href="shop.html" data-category="">Shop all</a>
+      <a href="shop.html?category=Rings">Rings</a>
+      <a href="shop.html?category=Necklaces">Necklaces</a>
+      <a href="shop.html?category=Earrings">Earrings</a>
+      <a href="shop.html?category=Bracelets">Bracelets</a>
+      <a href="shop.html?view=sets">Sets</a>
+      <a href="shop.html" id="campaignNav" hidden>Offers</a>
+    </nav>
+    <div class="header-actions">
+      <a href="shop.html#shopSearch" class="icon-link" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
+      <a href="cart.html" id="cartLink">Cart (0)</a>
+      <div class="account-links" id="accountLinks">
+        <a href="signin.html" id="signInLink">Sign in</a>
+        <a href="register.html" class="header-cta">Create account</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="cart-page">
+    <div class="cart-head">
+      <h1>Your cart</h1>
+      <p class="cart-count" id="itemCount"></p>
+    </div>
+    <p class="sr-only" id="cartStatus" role="status"></p>
+
+    <div class="cart-layout" id="cartLayout" hidden>
+      <section class="cart-items" aria-labelledby="itemsTitle">
+        <h2 class="sr-only" id="itemsTitle">Pieces in your cart</h2>
+        <ul class="cart-list" id="cartList"></ul>
+        <a href="shop.html" class="cart-continue">Continue shopping</a>
+      </section>
+
+      <aside class="order-summary" aria-labelledby="summaryTitle">
+        <h2 class="summary-title" id="summaryTitle">Order summary</h2>
+        <dl class="summary-lines">
+          <div><dt>Subtotal</dt><dd id="subtotalValue"></dd></div>
+          <div><dt>Shipping</dt><dd id="shippingValue"></dd></div>
+          <div><dt>Tax</dt><dd>Shown at checkout</dd></div>
+          <div class="summary-total"><dt>Estimated total</dt><dd id="totalValue"></dd></div>
+        </dl>
+        <p class="free-ship-note" id="freeShipNote"></p>
+        <button type="button" class="btn btn-block" id="checkoutButton">Checkout</button>
+        <p class="checkout-message" id="checkoutMessage" role="status" hidden></p>
+        <p class="summary-note" id="signInNote">Sign in is required at checkout.</p>
+        <p class="summary-note"><a href="shipping.html">Shipping</a> &middot; <a href="returns.html">Returns within 7 days</a></p>
+      </aside>
+    </div>
+
+    <div class="empty-state" id="emptyCart" hidden>
+      <h2>Your cart is empty</h2>
+      <p>Pieces added from the shop show up here.</p>
+      <a href="shop.html" class="btn">Shop all</a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick, home">
+          <span class="wordmark-top">MAISON</span>
+          <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+        </a>
+        <p class="footer-blurb">Fine jewelry made to be worn every day.</p>
+      </div>
+      <nav class="footer-col" aria-label="Shop">
+        <p class="footer-title">SHOP</p>
+        <a href="shop.html">Shop all</a>
+        <a href="shop.html?category=Rings">Rings</a>
+        <a href="shop.html?category=Necklaces">Necklaces</a>
+        <a href="shop.html?category=Earrings">Earrings</a>
+        <a href="shop.html?category=Bracelets">Bracelets</a>
+        <a href="shop.html?view=sets">Sets</a>
+      </nav>
+      <nav class="footer-col" aria-label="Help">
+        <p class="footer-title">HELP</p>
+        <a href="shipping.html">Shipping</a>
+        <a href="returns.html">Returns</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="credits.html">Credits</a>
+      </nav>
+      <div class="footer-col">
+        <p class="footer-title">CONTACT</p>
+        <span>Manila, Philippines</span>
+      </div>
+    </div>
+    <p class="footer-note">Portfolio project. Products, prices and orders are fictional.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+  <script src="cart.js"></script>
+</body>
 </html>

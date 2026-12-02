@@ -1,18 +1,73 @@
-.cart { max-width: 48rem; }
-.cart-list { margin-top: 2rem; }
-.cart-row {
-  display: flex;
-  flex-wrap: wrap;
+/* ==========================================
+   1. Page heading
+   ========================================== */
+.cart-page { padding: var(--space-lg) var(--page-x) var(--section-y); }
+.cart-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-md); margin-bottom: var(--space-md); }
+.cart-head h1 { font-size: var(--fs-h1); }
+.cart-count { font-size: var(--fs-md); color: var(--muted); }
+
+/* ==========================================
+   2. Layout: pieces beside the order summary
+   ========================================== */
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(17rem, 1fr);
+  gap: clamp(2rem, -1.69rem + 5.77vw, 4rem);
+  align-items: start;
+}
+
+/* ==========================================
+   3. Pieces
+   ========================================== */
+.cart-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.cart-line {
+  display: grid;
+  grid-template-columns: clamp(5.5rem, 3.65rem + 2.88vw, 7.5rem) minmax(0, 1fr) auto clamp(7rem, 5.15rem + 2.88vw, 8.5rem);
+  gap: var(--space-md);
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 1.25rem;
+  padding: var(--space-md) 0;
   border-bottom: 1px solid var(--line);
 }
-.cart-name { color: var(--text); }
-.cart-size { font-size: 0.875rem; color: var(--muted); }
-.cart-qty { font-size: 0.875rem; }
-.cart-qty input { width: 4rem; padding: 0.25rem 0.5rem; border: 1px solid var(--line); background: transparent; }
-.cart-total { display: flex; justify-content: space-between; margin-top: 1.5rem; font-size: 1.25rem; color: var(--text); }
-.cart-note { font-size: 0.875rem; color: var(--muted); }
-.cart a { text-decoration: underline; }
+.cart-photo { display: block; aspect-ratio: 4 / 5; overflow: hidden; background: var(--back); }
+.cart-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cart-photo-empty { display: block; width: 100%; height: 100%; }
+.cart-name { font-size: var(--fs-xl); }
+.cart-meta { margin-top: var(--space-3xs); font-size: var(--fs-sm); color: var(--muted); }
+.cart-remove { margin-top: var(--space-xs); font-size: var(--fs-sm); color: var(--muted); }
+.cart-remove:hover { color: var(--text); }
+.cart-line-total { font-size: var(--fs-lg); text-align: right; color: var(--label); }
+.cart-line.is-gone .cart-line-total { font-size: var(--fs-sm); color: var(--error); }
+.cart-continue { display: inline-block; margin-top: var(--space-md); font-size: var(--fs-md); text-decoration: underline; text-underline-offset: 3px; }
+
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); }
+.qty-btn { width: 2.75rem; height: 2.75rem; font-size: var(--fs-lg); cursor: pointer; background: none; color: var(--text); border: 0; }
+.qty-btn:disabled { color: var(--muted); opacity: 0.5; cursor: default; }
+.qty-value { min-width: 2rem; font-size: var(--fs-base); text-align: center; }
+
+/* ==========================================
+   4. Order summary
+   ========================================== */
+.order-summary { position: sticky; top: var(--space-md); padding: var(--space-lg); background: var(--surf); }
+.summary-title { margin-bottom: var(--space-sm); font-family: inherit; font-size: var(--fs-xs); font-weight: 400; letter-spacing: 0.28em; text-transform: uppercase; color: var(--label); }
+.summary-lines { margin: 0; }
+.summary-lines div { display: flex; justify-content: space-between; gap: var(--space-sm); padding: var(--space-2xs) 0; font-size: var(--fs-base); }
+.summary-lines dd { margin: 0; text-align: right; }
+.summary-lines .summary-total { margin-top: var(--space-xs); padding-top: var(--space-sm); font-family: 'Bodoni Moda', serif; font-size: var(--fs-xl); border-top: 1px solid var(--line); }
+.free-ship-note { margin: var(--space-xs) 0 var(--space-md); font-size: var(--fs-sm); color: var(--body); }
+.checkout-message { margin-top: var(--space-sm); padding: var(--pad-field); font-size: var(--fs-sm); line-height: 1.6; background: var(--bg); border-left: 3px solid var(--label); }
+.checkout-message strong { font-weight: 500; }
+.summary-note { margin-top: var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
+.summary-note a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ==========================================
+   5. Empty cart
+   ========================================== */
+.empty-state { padding: var(--space-2xl) 0; text-align: center; border-top: 1px solid var(--line); }
+.empty-state h2 { margin-bottom: var(--space-xs); font-size: var(--fs-h3); }
+.empty-state p { margin-bottom: var(--space-md); color: var(--muted); }
+
+/* Narrow tablets: the summary moves under the pieces */
+@media (max-width: 59.9375em) {
+  .cart-layout { grid-template-columns: minmax(0, 1fr); }
+  .order-summary { position: static; }
+}

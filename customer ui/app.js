@@ -86,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.villwick.addToCart = addToCart;
+  window.villwick.showCartCount = showCartCount;
   showCartCount();
   // Keeps the count right when the cart changes in another tab
   window.addEventListener('storage', showCartCount);
