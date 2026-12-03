@@ -52,10 +52,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const { data: sessionData } = await client.auth.getSession();
     if (!sessionData?.session) return null;
     // Row level security returns only the signed-in person's own staff row
-    const { data, error } = await client
-      .from('staff_profiles')
-      .select('staff_id, display_name, role, is_active, must_change_password')
-      .maybeSingle();
+    const columns = 'staff_id, display_name, role, is_active, must_change_password';
+    let { data, error } = await client.from('staff_profiles').select(`${columns}, theme_preference`).maybeSingle();
+    // Before migration 0018 there is no theme column; read the rest so sign-in still works
+    if (error && error.code === '42703') ({ data, error } = await client.from('staff_profiles').select(columns).maybeSingle());
     if (error || !data) return { notStaff: true };
     return { ...data, email: sessionData.session.user?.email || '' };
   }
@@ -117,12 +117,48 @@ document.addEventListener('DOMContentLoaded', () => {
     tabletQuery.addEventListener('change', showSidebarState);
   }
 
-  // Colour mode lives in Settings; it is saved in this browser and set before each page paints
-  function setTheme(mode) {
-    if (mode === 'dark') document.documentElement.dataset.theme = 'dark';
+  // Colour mode is chosen in Settings and saved to the account. A copy in this browser
+  // lets the head script set it before the page paints.
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  let themeMode = 'light';
+  try { themeMode = localStorage.getItem('vw-admin-theme') || 'light'; } catch (e) {}
+
+  function paintTheme() {
+    const dark = themeMode === 'dark' || (themeMode === 'system' && darkQuery.matches);
+    if (dark) document.documentElement.dataset.theme = 'dark';
     else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem('vw-admin-theme', mode === 'dark' ? 'dark' : 'light'); } catch (e) {}
   }
+
+  function setTheme(mode) {
+    themeMode = ['light', 'dark', 'system'].includes(mode) ? mode : 'light';
+    try { localStorage.setItem('vw-admin-theme', themeMode); } catch (e) {}
+    paintTheme();
+  }
+
+  // Match device follows the computer when it switches between light and dark
+  darkQuery.addEventListener('change', () => { if (themeMode === 'system') paintTheme(); });
+
+  // Eye buttons inside password boxes
+  function setPasswordShown(button, show) {
+    const input = document.getElementById(button.getAttribute('aria-controls'));
+    if (!input) return;
+    input.type = show ? 'text' : 'password';
+    // The name stays "Show password"; pressed or not tells screen readers its state
+    button.setAttribute('aria-pressed', String(show));
+    button.title = show ? 'Hide password' : 'Show password';
+  }
+
+  document.querySelectorAll('.show-password').forEach((button) => {
+    button.addEventListener('click', () => {
+      const input = document.getElementById(button.getAttribute('aria-controls'));
+      if (input) setPasswordShown(button, input.type === 'password');
+    });
+  });
+
+  // Passwords go back to dots once a form is done with them
+  const hidePasswords = (root = document) => {
+    root.querySelectorAll('.show-password').forEach((button) => setPasswordShown(button, false));
+  };
 
   // ==========================================
   // 6. Page check
@@ -150,13 +186,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     fillShell(staff);
+    // The account's saved colour mode wins over this browser's copy
+    if (staff.theme_preference) setTheme(staff.theme_preference);
     window.villwickAdmin.staff = staff;
     document.documentElement.dataset.auth = 'ready';
     resolveReady(staff);
   }
 
   window.villwickAdmin = {
-    client, ready, ROLE_NAMES, escapeHtml, safeNext, friendlyError, loadStaff, signOut, setTheme, staff: null
+    client, ready, ROLE_NAMES, escapeHtml, safeNext, friendlyError, loadStaff, signOut, setTheme,
+    getTheme: () => themeMode, fillShell, hidePasswords, staff: null
   };
 
   checkPage();

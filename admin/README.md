@@ -2,7 +2,7 @@
 
 The staff area of Maison Vill-Wick. Staff sign in with their own account, separate from any shopping account, and see only the tools their role allows. All store data is simulated, apart from sign-ups and orders from people testing the shop.
 
-The layout follows the admin mockups on the design canvas: a light sidebar with icons, a top bar with the role and the person's initials (which open the account menu with Change password and Sign out), and square panels and tables. The button at the foot of the sidebar switches between the full sidebar and a small icon-only one; the choice is remembered in that browser. Tablets below 1024 pixels start with the small sidebar, as in the tablet mockups. Light or dark colours will be chosen in Settings. Screens narrower than 768 pixels open `phone.html`, a short note to use a larger screen, instead of separate mobile pages.
+The layout follows the admin mockups on the design canvas: a light sidebar with icons, a top bar with the role and the person's initials (which open the account menu with Settings and Sign out), and square panels and tables. The icon beside the logo switches between the full sidebar and a small icon-only one; the choice is remembered in that browser. Tablets below 1024 pixels start with the small sidebar, as in the tablet mockups. Light, dark or match-device colours are chosen in Settings and saved to the account. Screens narrower than 768 pixels open `phone.html`, a short note to use a larger screen, instead of separate mobile pages.
 
 ## Roles
 
@@ -19,9 +19,10 @@ The sidebar follows the role note on the design canvas. Pages that are not built
 | Page | Files | Who |
 | --- | --- | --- |
 | Staff sign in | `signin.html`, `auth.css`, `auth.js` | Anyone |
-| Choose a password | `change-password.html`, `auth.css`, `auth.js` | Signed-in staff; required while the temporary password is in use, and open any time from the account menu |
+| Choose a password | `change-password.html`, `auth.css`, `auth.js` | Staff signing in with a temporary password for the first time |
 | Overview | `index.html`, `index.css`, `index.js` | All staff |
 | Team | `team.html`, `team.css`, `team.js` | Super Admin |
+| Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode |
 | Phone note | `phone.html`, `auth.css` | Phones |
 
 Shared files: `style.css` (colors, type and layout, light and dark), `admin.js` (Supabase client, staff check, sidebar and its size, top bar, colour mode, sign out) and `config.js` (the project address and public key only). The sign-in pages show `jewelry pics/web-set-2.jpg`, the same photo folder the shop uses.
@@ -33,6 +34,8 @@ These steps are done once, in the Supabase dashboard.
 ### 1. Run the migration
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
+
+Then run `supabase/migrations/0018_staff_settings.sql`. It lets each staff member save their own name and colour mode from Settings. Until it runs, Settings shows a note, and the colour mode is kept in that browser only.
 
 ### 2. Deploy the create-staff function
 
@@ -93,4 +96,6 @@ Staff accounts are never deleted. **Change role** switches between Admin and Dat
 - Signing in as the Super Admin opens the overview with "Good morning", "Good afternoon" or "Good evening" and the first name, and the sidebar shows all eight sections.
 - A new staff account appears on the Team page as **Waiting for first sign-in**, and changes to **Active** after the person chooses a password.
 - A Data Scientist sees Overview, Orders, Analytics and Settings. Opening `team.html` sends them to the overview.
-- **Collapse menu** at the foot of the sidebar shrinks it to icons, and **Expand menu** brings the names back. The choice stays after a reload.
+- In Settings, choosing **Dark** changes the colours at once, and signing in on another computer opens in dark too. **Match device** follows the computer's own light or dark setting.
+- Saving a new name in Settings updates the initials and the account menu straight away.
+- The icon beside the logo (named **Collapse menu** on hover) shrinks the sidebar to icons, and pressing it again (**Expand menu**) brings the names back. The choice stays after a reload.
