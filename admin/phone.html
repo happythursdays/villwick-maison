@@ -12,7 +12,10 @@
     // Admin is built for computers; phones get a short note instead
     // The saved colour mode and sidebar size are set before the page paints
     try {
-      if (localStorage.getItem('vw-admin-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      const theme = localStorage.getItem('vw-admin-theme');
+      if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
       const sidebar = localStorage.getItem('vw-admin-sidebar');
       if (sidebar === 'collapsed' || sidebar === 'expanded') document.documentElement.dataset.sidebar = sidebar;
     } catch (e) {}

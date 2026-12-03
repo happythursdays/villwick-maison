@@ -13,7 +13,10 @@
     if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
     // The saved colour mode and sidebar size are set before the page paints
     try {
-      if (localStorage.getItem('vw-admin-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      const theme = localStorage.getItem('vw-admin-theme');
+      if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
       const sidebar = localStorage.getItem('vw-admin-sidebar');
       if (sidebar === 'collapsed' || sidebar === 'expanded') document.documentElement.dataset.sidebar = sidebar;
     } catch (e) {}
@@ -48,7 +51,7 @@
           <span class="side-link is-soon" title="Customers (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M18 15c3 .6 4 2.5 4 6"/></svg><span class="side-label">Customers</span><span class="soon-tag">Soon</span></span>
           <span class="side-link is-soon" title="Analytics (coming soon)" data-show-for="super_admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="side-label">Analytics</span><span class="soon-tag">Soon</span></span>
           <a class="side-link" href="team.html" title="Team" data-show-for="super_admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span class="side-label">Team</span></a>
-          <span class="side-link is-soon" title="Settings (coming soon)" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="side-label">Settings</span><span class="soon-tag">Soon</span></span>
+          <a class="side-link" href="settings.html" title="Settings" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="side-label">Settings</span></a>
       </nav>
     </aside>
 
@@ -65,7 +68,7 @@
           <p class="menu-name" id="menuName"></p>
           <p class="menu-email" id="menuEmail"></p>
           <ul class="menu-list">
-            <li><a class="menu-item" href="change-password.html">Change password</a></li>
+            <li><a class="menu-item" href="settings.html">Settings</a></li>
             <li><button class="menu-item" id="signOutButton" type="button">Sign out</button></li>
           </ul>
         </div>

@@ -13,7 +13,10 @@
     if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
     // The saved colour mode and sidebar size are set before the page paints
     try {
-      if (localStorage.getItem('vw-admin-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      const theme = localStorage.getItem('vw-admin-theme');
+      if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
       const sidebar = localStorage.getItem('vw-admin-sidebar');
       if (sidebar === 'collapsed' || sidebar === 'expanded') document.documentElement.dataset.sidebar = sidebar;
     } catch (e) {}
@@ -47,7 +50,10 @@
         </div>
         <div class="field">
           <label for="signinPassword">Password</label>
-          <input class="text-input" id="signinPassword" name="password" type="password" autocomplete="current-password" required aria-describedby="signinPasswordError">
+          <div class="password-wrap">
+            <input class="text-input" id="signinPassword" name="password" type="password" autocomplete="current-password" required aria-describedby="signinPasswordError">
+            <button type="button" class="show-password" aria-controls="signinPassword" aria-pressed="false" title="Show password"><svg class="icon eye-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="M4 4l16 16"/></svg><span class="sr-only">Show password</span></button>
+          </div>
           <p class="field-error" id="signinPasswordError" hidden></p>
         </div>
         <button class="btn" id="signinButton" type="submit">Sign in</button>

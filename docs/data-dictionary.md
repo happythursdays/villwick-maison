@@ -65,7 +65,7 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | customers | app | Customers and staff | Registered shoppers. A guest is not a row here until they register. Only customers with an auth_user_id can sign in. | One row per customer | 3000 | 14 | Yes | v1 |
 | customer_addresses | app | Customers and staff | Shipping, billing, and return addresses for a customer. | One row per saved address | 4500 | 14 | Yes | v1 |
 | consent_log | app | Customers and staff | Proof of what each customer accepted and when. | One row per consent decision | 6000 | 6 | No | v1 |
-| staff_profiles | app | Customers and staff | Staff accounts and their roles. Created by a Super Admin from the admin Team page. | One row per staff member | 5 | 11 | Yes | v1 (super_admin, admin, data_scientist) |
+| staff_profiles | app | Customers and staff | Staff accounts and their roles. Created by a Super Admin from the admin Team page. | One row per staff member | 5 | 12 | Yes | v1 (super_admin, admin, data_scientist) |
 | audit_log | app | Customers and staff | Record of every staff action that changes data. | One row per action | 500 | 8 | No | Phase 2 (not created in v1) |
 | categories | app | Catalog | Product categories. | One row per category | 4 | 4 | No | v1 |
 | collections | app | Catalog | Named collections, a separate dimension from categories. | One row per collection | 6 | 5 | No | v1 |
@@ -141,6 +141,7 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | staff_profiles | invited_at | timestamptz |  | No | No | When the account was created. | Default now(). |
 | staff_profiles | accepted_at | timestamptz |  | Yes | No | When the staff member first chose their own password. | Null until the temporary password is changed. |
 | staff_profiles | must_change_password | boolean |  | No | No | Whether the account still uses its temporary password. | Default false. Set true by create-staff; cleared by a trigger when the password changes (migration 0017). |
+| staff_profiles | theme_preference | text |  | No | No | Admin colour mode chosen in Settings. | light, dark or system (follows the device). Default light (migration 0018). |
 | staff_profiles | created_at | timestamptz |  | No | No | When the row was created. | Default now(). |
 | audit_log | audit_id | bigint | PK | No | No | Audit identifier. | Identity column. |
 | audit_log | staff_id | uuid | FK to staff_profiles.staff_id | No | No | Who acted. |  |
@@ -357,6 +358,7 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | consent_log | consent_type | terms, privacy, marketing |
 | staff_profiles | role | super_admin, admin, data_scientist, merchandiser, support, analyst |
 | staff_profiles | role_level | 0 (super_admin), 1 (admin, data_scientist), 2 (merchandiser, support, analyst) |
+| staff_profiles | theme_preference | light, dark, system |
 | audit_log | action | insert, update, delete, role_change, invite |
 | products | metal | 18k yellow gold, 18k rose gold, 18k white gold, Sterling silver 925, Platinum 950 |
 | products | primary_stone | Diamond, Sapphire, Emerald, Freshwater pearl, None |
@@ -389,6 +391,8 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | app.list_staff() | Super Admins (migration 0017) | Lists every staff account with its email, status, creator and last sign-in. Refuses anyone else. |
 | app.set_staff_role(target, new_role) | Super Admins (migration 0017) | Changes a staff account to admin or data_scientist. Refuses changes to oneself and to Super Admin accounts. |
 | app.set_staff_active(target, active) | Super Admins (migration 0017) | Archives (false) or restores (true) a staff account. Nothing is deleted. Same limits as set_staff_role. |
+| app.update_my_staff_name(new_name) | Active staff, from the admin Settings page (migration 0018) | Renames the signed-in staff member (2 to 100 characters, extra spaces removed) and returns the saved name. Cannot touch anyone else's row. |
+| app.set_my_staff_theme(new_theme) | Active staff, from the admin Settings page (migration 0018) | Saves the signed-in staff member's colour mode: light, dark or system. |
 | create-staff (Edge Function) | Super Admins, from the admin Team page | Creates a confirmed staff login with a generated 16-character temporary password and a staff_profiles row with must_change_password = true. Returns the password once. Runs with the secret key on Supabase's servers. |
 
 Signed-in shoppers may read their own rows in customer_addresses, orders and order_items (never order_items.unit_cost). Promotions and promotion_targets are readable by everyone, like the catalog (migration 0016), so the cart can show a discount before checkout. Signed-in shoppers may update only first_name, last_name, mobile_number and theme_preference in their own customers row (migration 0013), which the account page uses. They cannot insert or change these rows directly; place_order writes them.

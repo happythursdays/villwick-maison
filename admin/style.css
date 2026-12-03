@@ -394,6 +394,28 @@ a.side-link:hover { color: var(--text); background: var(--cbg); }
 .text-input[aria-invalid='true'],
 .select-input[aria-invalid='true'] { border-color: var(--error); box-shadow: inset 0 0 0 1px var(--error); }
 
+/* Eye button inside password boxes: crossed out while hidden, open while shown */
+.password-wrap { position: relative; }
+.password-wrap .text-input { padding-right: 3.25rem; }
+.show-password {
+  position: absolute;
+  top: 50%;
+  right: 0.125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.show-password:hover { color: var(--text); }
+.show-password[aria-pressed='true'] .eye-slash { display: none; }
+
 .field-error { font-size: var(--fs-xs); color: var(--error); }
 .field-error::before { content: '! '; font-weight: 700; }
 

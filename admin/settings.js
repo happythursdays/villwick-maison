@@ -1,0 +1,159 @@
+// Settings page (every staff role): own name, password and colour mode
+document.addEventListener('DOMContentLoaded', () => {
+  // ==========================================
+  // 1. Elements
+  // ==========================================
+  const profileForm = document.getElementById('profileForm');
+  const profileName = document.getElementById('profileName');
+  const profileEmail = document.getElementById('profileEmail');
+  const profileButton = document.getElementById('profileButton');
+  const profileMessage = document.getElementById('profileMessage');
+
+  const passwordForm = document.getElementById('passwordForm');
+  const passwordUsername = document.getElementById('passwordUsername');
+  const currentPassword = document.getElementById('currentPassword');
+  const newPassword = document.getElementById('newPassword');
+  const confirmPassword = document.getElementById('confirmPassword');
+  const passwordButton = document.getElementById('passwordButton');
+  const passwordMessage = document.getElementById('passwordMessage');
+
+  const themeChoices = document.getElementById('themeChoices');
+  const themeNote = document.getElementById('themeNote');
+
+  if (!profileForm || !passwordForm || !themeChoices) return;
+
+  const { client, ready, friendlyError, setTheme, getTheme, fillShell, hidePasswords } = window.villwickAdmin;
+  let me = null;
+
+  // ==========================================
+  // 2. Helpers
+  // ==========================================
+  function showStatus(box, text, kind) {
+    box.textContent = text;
+    box.classList.toggle('is-ok', kind === 'ok');
+    box.classList.toggle('is-error', kind === 'error');
+  }
+
+  function setFieldError(input, text) {
+    const error = document.getElementById(`${input.id}Error`);
+    input.setAttribute('aria-invalid', text ? 'true' : 'false');
+    if (error) { error.textContent = text; error.hidden = !text; }
+    return !text;
+  }
+
+  // Missing database function means migration 0018 has not been run yet
+  const notReady = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+
+  // ==========================================
+  // 3. Profile
+  // ==========================================
+  profileForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    showStatus(profileMessage, '');
+    const name = profileName.value.trim().replace(/\s+/g, ' ');
+    if (!setFieldError(profileName, name.length >= 2 ? '' : 'Enter a name of at least 2 characters.')) {
+      profileName.focus();
+      return;
+    }
+
+    profileButton.disabled = true;
+    const { data, error } = await client.rpc('update_my_staff_name', { new_name: name });
+    profileButton.disabled = false;
+
+    if (error) {
+      showStatus(profileMessage, notReady(error)
+        ? 'Saving names needs migration 0018 in Supabase first.'
+        : friendlyError(error, 'The name could not be saved. Try again.'), 'error');
+      return;
+    }
+    me.display_name = data || name;
+    profileName.value = me.display_name;
+    fillShell(me);
+    showStatus(profileMessage, 'Profile saved.', 'ok');
+  });
+
+  // ==========================================
+  // 4. Password
+  // ==========================================
+  passwordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    showStatus(passwordMessage, '');
+    const okCurrent = setFieldError(currentPassword, currentPassword.value ? '' : 'Enter the current password.');
+    const okNew = setFieldError(newPassword, newPassword.value.length >= 10 ? '' : 'Use at least 10 characters.');
+    const okConfirm = setFieldError(confirmPassword,
+      confirmPassword.value === newPassword.value ? '' : 'The two passwords do not match.');
+    const firstBad = [[okCurrent, currentPassword], [okNew, newPassword], [okConfirm, confirmPassword]].find(([ok]) => !ok);
+    if (firstBad) { firstBad[1].focus(); return; }
+    if (newPassword.value === currentPassword.value) {
+      setFieldError(newPassword, 'Choose a password that is different from the current one.');
+      newPassword.focus();
+      return;
+    }
+
+    passwordButton.disabled = true;
+    // Signing in again with the current password proves it is the same person at the keyboard
+    const { error: checkError } = await client.auth.signInWithPassword({ email: me.email, password: currentPassword.value });
+    if (checkError) {
+      passwordButton.disabled = false;
+      setFieldError(currentPassword, /invalid/i.test(checkError.message || '')
+        ? 'The current password is not right.'
+        : 'The current password could not be checked. Try again in a moment.');
+      currentPassword.value = '';
+      currentPassword.focus();
+      return;
+    }
+
+    const { error } = await client.auth.updateUser({ password: newPassword.value });
+    passwordButton.disabled = false;
+    if (error) {
+      showStatus(passwordMessage, 'The password could not be saved. Try a stronger one, or try again in a moment.', 'error');
+      newPassword.focus();
+      return;
+    }
+    passwordForm.reset();
+    hidePasswords(passwordForm);
+    [currentPassword, newPassword, confirmPassword].forEach((input) => setFieldError(input, ''));
+    showStatus(passwordMessage, 'Password updated.', 'ok');
+  });
+
+  // ==========================================
+  // 5. Appearance
+  // ==========================================
+  function markTheme(mode) {
+    const input = themeChoices.querySelector(`input[value="${mode}"]`);
+    if (input) input.checked = true;
+  }
+
+  themeChoices.addEventListener('change', async (event) => {
+    const mode = event.target.value;
+    const before = getTheme();
+    // The colours change at once; the account copy follows
+    setTheme(mode);
+    const { error } = await client.rpc('set_my_staff_theme', { new_theme: mode });
+    if (error && notReady(error)) {
+      if (themeNote) themeNote.textContent = 'Saved in this browser only. Run migration 0018 in Supabase to save it to the account.';
+      return;
+    }
+    if (error) {
+      setTheme(before);
+      markTheme(before);
+      if (themeNote) themeNote.textContent = 'The choice could not be saved. Try again.';
+      return;
+    }
+    if (themeNote) themeNote.textContent = 'Saved. The choice applies on every device this account signs in on.';
+  });
+
+  // ==========================================
+  // 6. Start
+  // ==========================================
+  ready.then((staff) => {
+    if (!staff) return;
+    me = staff;
+    profileName.value = staff.display_name;
+    profileEmail.value = staff.email;
+    if (passwordUsername) passwordUsername.value = staff.email;
+    markTheme(getTheme());
+    // A link to #password opens with the password form ready
+    if (location.hash === '#password') currentPassword.focus();
+  });
+});
