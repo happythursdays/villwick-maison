@@ -52,7 +52,7 @@ GA4 reserves some parameter names for custom dimensions, including customer_id a
 
 SCOPE BASELINE v1.0
 
-Version 1 builds what the blueprint scope baseline lists. Tables marked Phase 2 in the build_phase column of the Tables sheet are designed but not created in version 1 (audit_log, reviews). staff_profiles exists with the admin role only; the admin is created by hand.
+Version 1 builds what the blueprint scope baseline lists. Tables marked Phase 2 in the build_phase column of the Tables sheet are designed but not created in version 1 (audit_log, reviews). staff_profiles holds the version 1 roles super_admin, admin and data_scientist (migration 0017). The first Super Admin is set up by hand; every other staff account is created from the admin Team page.
 
 RETURN WINDOW AND COMPLETION (decided)
 
@@ -65,7 +65,7 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | customers | app | Customers and staff | Registered shoppers. A guest is not a row here until they register. Only customers with an auth_user_id can sign in. | One row per customer | 3000 | 14 | Yes | v1 |
 | customer_addresses | app | Customers and staff | Shipping, billing, and return addresses for a customer. | One row per saved address | 4500 | 14 | Yes | v1 |
 | consent_log | app | Customers and staff | Proof of what each customer accepted and when. | One row per consent decision | 6000 | 6 | No | v1 |
-| staff_profiles | app | Customers and staff | Staff accounts and their roles. Created only through an email invitation. | One row per staff member | 5 | 10 | Yes | v1 (admin role only) |
+| staff_profiles | app | Customers and staff | Staff accounts and their roles. Created by a Super Admin from the admin Team page. | One row per staff member | 5 | 11 | Yes | v1 (super_admin, admin, data_scientist) |
 | audit_log | app | Customers and staff | Record of every staff action that changes data. | One row per action | 500 | 8 | No | Phase 2 (not created in v1) |
 | categories | app | Catalog | Product categories. | One row per category | 4 | 4 | No | v1 |
 | collections | app | Catalog | Named collections, a separate dimension from categories. | One row per collection | 6 | 5 | No | v1 |
@@ -133,13 +133,14 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | consent_log | recorded_at | timestamptz |  | No | No | When the choice was made. | Append-only. |
 | staff_profiles | staff_id | uuid | PK, FK to auth.users.id | No | No | Same ID as the Supabase Auth user. |  |
 | staff_profiles | display_name | text |  | No | Yes | Name shown in the admin area and audit log. |  |
-| staff_profiles | role | text |  | No | No | Staff role. | Version 1 uses admin only. Phase 2 adds super_admin, merchandiser, support, analyst. Stored server-side, never in user-editable profile fields. |
-| staff_profiles | role_level | smallint |  | No | No | Hierarchy level. | 0 super_admin, 1 admin, 2 merchandiser, support, analyst. A role manages only lower levels. |
+| staff_profiles | role | text |  | No | No | Staff role. | Version 1 uses super_admin, admin and data_scientist (migration 0017). Phase 2 adds merchandiser, support, analyst. Stored server-side, never in user-editable profile fields. |
+| staff_profiles | role_level | smallint |  | No | No | Hierarchy level. | 0 super_admin, 1 admin and data_scientist, 2 merchandiser, support, analyst. A role manages only lower levels. |
 | staff_profiles | is_active | boolean |  | No | No | Whether the account can sign in. | Default true. |
-| staff_profiles | created_by | uuid | FK to staff_profiles.staff_id | Yes | No | The staff member who sent the invitation. | Null only for the first Super Admin. |
+| staff_profiles | created_by | uuid | FK to staff_profiles.staff_id | Yes | No | The Super Admin who created the account. | Null only for accounts set up by hand, such as the first Super Admin. |
 | staff_profiles | mfa_enabled | boolean |  | No | No | Whether multi-factor sign-in is on. | Required for super_admin and admin. |
-| staff_profiles | invited_at | timestamptz |  | No | No | When the invitation email was sent. |  |
-| staff_profiles | accepted_at | timestamptz |  | Yes | No | When the invitation link was used. | Null until accepted. |
+| staff_profiles | invited_at | timestamptz |  | No | No | When the account was created. | Default now(). |
+| staff_profiles | accepted_at | timestamptz |  | Yes | No | When the staff member first chose their own password. | Null until the temporary password is changed. |
+| staff_profiles | must_change_password | boolean |  | No | No | Whether the account still uses its temporary password. | Default false. Set true by create-staff; cleared by a trigger when the password changes (migration 0017). |
 | staff_profiles | created_at | timestamptz |  | No | No | When the row was created. | Default now(). |
 | audit_log | audit_id | bigint | PK | No | No | Audit identifier. | Identity column. |
 | audit_log | staff_id | uuid | FK to staff_profiles.staff_id | No | No | Who acted. |  |
@@ -354,8 +355,8 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | customers / sessions / events / orders | data_origin | synthetic, live |
 | customer_addresses | address_type | shipping, billing, return |
 | consent_log | consent_type | terms, privacy, marketing |
-| staff_profiles | role | super_admin, admin, merchandiser, support, analyst |
-| staff_profiles | role_level | 0 (super_admin), 1 (admin), 2 (merchandiser, support, analyst) |
+| staff_profiles | role | super_admin, admin, data_scientist, merchandiser, support, analyst |
+| staff_profiles | role_level | 0 (super_admin), 1 (admin, data_scientist), 2 (merchandiser, support, analyst) |
 | audit_log | action | insert, update, delete, role_change, invite |
 | products | metal | 18k yellow gold, 18k rose gold, 18k white gold, Sterling silver 925, Platinum 950 |
 | products | primary_stone | Diamond, Sapphire, Emerald, Freshwater pearl, None |
@@ -384,6 +385,11 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 |---|---|---|
 | app.place_order(p_items, p_address, p_payment_method, p_payment_outcome, p_device, p_checkout_id) | Signed-in shoppers with a confirmed email (migration 0015) | Simulated checkout. Reads current list prices and unit costs, merges repeated sizes (1 to 5 each, up to 20 lines), applies the set discount when every piece of an active set is in the cart, then the best promotion running today (Manila date) to each other piece, as the simulator does (migration 0016), adds shipping (PHP 250, free from PHP 10,000 after discounts) and 12% VAT on the discounted value. Saves or reuses the shipping address, then writes sessions, carts, cart_items, checkout_sessions, payments, orders, order_items, order_status_history and events (begin_checkout, add_shipping_info, add_payment_info, purchase), all tagged live. A failed test card writes a failed payment and leaves the checkout in progress for a retry. Never receives card data. Limit: 20 orders per customer per day. |
 | app.my_customer_id() | Row level security policies (migration 0015) | Returns the customer_id of the signed-in shopper, so policies can match rows without the shopper reading customers.auth_user_id. |
+| app.my_staff_role() | Signed-in users and the create-staff function (migration 0017) | Returns the signed-in user's staff role, or null for customers and archived staff. |
+| app.list_staff() | Super Admins (migration 0017) | Lists every staff account with its email, status, creator and last sign-in. Refuses anyone else. |
+| app.set_staff_role(target, new_role) | Super Admins (migration 0017) | Changes a staff account to admin or data_scientist. Refuses changes to oneself and to Super Admin accounts. |
+| app.set_staff_active(target, active) | Super Admins (migration 0017) | Archives (false) or restores (true) a staff account. Nothing is deleted. Same limits as set_staff_role. |
+| create-staff (Edge Function) | Super Admins, from the admin Team page | Creates a confirmed staff login with a generated 16-character temporary password and a staff_profiles row with must_change_password = true. Returns the password once. Runs with the secret key on Supabase's servers. |
 
 Signed-in shoppers may read their own rows in customer_addresses, orders and order_items (never order_items.unit_cost). Promotions and promotion_targets are readable by everyone, like the catalog (migration 0016), so the cart can show a discount before checkout. Signed-in shoppers may update only first_name, last_name, mobile_number and theme_preference in their own customers row (migration 0013), which the account page uses. They cannot insert or change these rows directly; place_order writes them.
 

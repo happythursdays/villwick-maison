@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" data-auth="pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Staff area of a demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Team | Maison Vill-Wick Admin</title>
+  <meta name="description" content="Manage Maison Vill-Wick staff accounts.">
+  <script>
+    // Admin is built for computers; phones get a short note instead
+    if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
+    // The saved colour mode and sidebar size are set before the page paints
+    try {
+      if (localStorage.getItem('vw-admin-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      const sidebar = localStorage.getItem('vw-admin-sidebar');
+      if (sidebar === 'collapsed' || sidebar === 'expanded') document.documentElement.dataset.sidebar = sidebar;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&amp;family=Jost:wght@400;500&amp;family=Tinos:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="team.css">
+</head>
+<body data-roles="super_admin">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="admin-shell">
+    <aside class="sidebar" id="adminSidebar" aria-label="Admin menu">
+      <div class="side-brand">
+        <a href="index.html" class="wordmark">
+          <span class="wordmark-top" aria-hidden="true">MAISON</span>
+          <span class="wordmark-main" aria-hidden="true">VILL<span class="wordmark-dot">&bull;</span>WICK</span>
+          <span class="wordmark-short" aria-hidden="true">V<span class="wordmark-dot">&bull;</span>W</span>
+          <span class="wordmark-tag" aria-hidden="true">ADMIN</span>
+          <span class="sr-only">Maison Vill-Wick admin, overview</span>
+        </a>
+        <button class="side-toggle" id="sideToggle" type="button" title="Collapse menu" aria-controls="adminSidebar" aria-expanded="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M9 4v16M16 10l-2 2 2 2"/></svg><span class="sr-only" id="sideToggleLabel">Collapse menu</span>
+        </button>
+      </div>
+      <nav class="side-nav" aria-label="Admin">
+          <a class="side-link" href="index.html" title="Overview" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="side-label">Overview</span></a>
+          <span class="side-link is-soon" title="Products (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21 9 9m3 12 3-12"/></svg><span class="side-label">Products</span><span class="soon-tag">Soon</span></span>
+          <span class="side-link is-soon" title="Orders (coming soon)" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span class="side-label">Orders</span><span class="soon-tag">Soon</span></span>
+          <span class="side-link is-soon" title="Returns (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="side-label">Returns</span><span class="soon-tag">Soon</span></span>
+          <span class="side-link is-soon" title="Customers (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M18 15c3 .6 4 2.5 4 6"/></svg><span class="side-label">Customers</span><span class="soon-tag">Soon</span></span>
+          <span class="side-link is-soon" title="Analytics (coming soon)" data-show-for="super_admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="side-label">Analytics</span><span class="soon-tag">Soon</span></span>
+          <a class="side-link" href="team.html" title="Team" data-show-for="super_admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span class="side-label">Team</span></a>
+          <span class="side-link is-soon" title="Settings (coming soon)" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="side-label">Settings</span><span class="soon-tag">Soon</span></span>
+      </nav>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <p class="topbar-page">Team</p>
+        <div class="topbar-tools">
+          <span class="chip" id="roleChip"></span>
+          <button class="avatar-button" id="avatarButton" type="button" popovertarget="accountMenu">
+            <span id="avatarInitials"></span><span class="sr-only">, account menu</span>
+          </button>
+        </div>
+        <div class="account-menu" id="accountMenu" popover>
+          <p class="menu-name" id="menuName"></p>
+          <p class="menu-email" id="menuEmail"></p>
+          <ul class="menu-list">
+            <li><a class="menu-item" href="change-password.html">Change password</a></li>
+            <li><button class="menu-item" id="signOutButton" type="button">Sign out</button></li>
+          </ul>
+        </div>
+      </header>
+
+      <main id="main" class="admin-main">
+        <div class="page-head">
+          <div>
+            <h1>Team</h1>
+            <p class="page-lead">A Super Admin adds staff here. Archiving turns an account off and keeps its history; nothing is deleted.</p>
+          </div>
+          <button class="btn" id="addOpen" type="button"><svg class="icon icon-btn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Add staff</button>
+        </div>
+
+        <p class="form-message" id="listMessage" role="status" hidden></p>
+
+        <div class="table-panel">
+          <div class="table-wrap" tabindex="0">
+            <table class="data-table">
+              <caption class="sr-only">Staff accounts</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Name</th>
+                  <th scope="col">Email</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Last sign-in</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="staffRows" aria-busy="true">
+                <tr><td colspan="6">Loading staff&hellip;</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-foot" id="staffCount"></p>
+        </div>
+
+        <section class="roles-section" aria-labelledby="rolesTitle">
+          <h2 id="rolesTitle">What each role can do</h2>
+          <div class="table-panel">
+            <div class="table-wrap" tabindex="0">
+              <table class="data-table roles-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Action</th>
+                    <th scope="col">Super Admin</th>
+                    <th scope="col">Admin</th>
+                    <th scope="col">Data Scientist</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><th scope="row">Add, edit, archive products</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+                  <tr><th scope="row">View orders and customers</th><td>Yes</td><td>Yes</td><td>Orders only</td></tr>
+                  <tr><th scope="row">Handle returns and refunds</th><td>Yes</td><td>Yes</td><td>No</td></tr>
+                  <tr><th scope="row">Analytics and exports</th><td>Yes</td><td>No</td><td>Yes</td></tr>
+                  <tr><th scope="row">Edit raw source data</th><td>No</td><td>No</td><td>No</td></tr>
+                  <tr><th scope="row">Add and manage staff</th><td>Yes</td><td>No</td><td>No</td></tr>
+                  <tr><th scope="row">Store settings</th><td>Yes</td><td>No</td><td>No</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <dialog class="admin-dialog" id="addDialog" aria-labelledby="addTitle">
+          <div class="dialog-body" id="addStep">
+            <h2 id="addTitle">Add staff</h2>
+            <p class="panel-note">Staff need their own email, separate from any shopping account. The new account gets a temporary password to pass on.</p>
+            <p class="form-message is-error" id="addMessage" role="alert" hidden></p>
+            <form class="add-form" id="addForm" novalidate>
+              <div class="field">
+                <label for="staffName">Full name</label>
+                <input class="text-input" id="staffName" name="name" type="text" autocomplete="off" required maxlength="100" aria-describedby="staffNameError">
+                <p class="field-error" id="staffNameError" hidden></p>
+              </div>
+              <div class="field">
+                <label for="staffEmail">Work email</label>
+                <input class="text-input" id="staffEmail" name="email" type="email" autocomplete="off" required aria-describedby="staffEmailError">
+                <p class="field-error" id="staffEmailError" hidden></p>
+              </div>
+              <div class="field">
+                <label for="staffRole">Role</label>
+                <select class="select-input" id="staffRole" name="role" required aria-describedby="staffRoleHint staffRoleError">
+                  <option value="">Choose a role</option>
+                  <option value="admin">Admin</option>
+                  <option value="data_scientist">Data Scientist</option>
+                </select>
+                <p class="field-hint" id="staffRoleHint">Admin manages the store. Data Scientist sees analytics, with no personal data.</p>
+                <p class="field-error" id="staffRoleError" hidden></p>
+              </div>
+              <div class="dialog-actions">
+                <button class="btn btn-quiet" id="addCancel" type="button">Cancel</button>
+                <button class="btn" id="addButton" type="submit">Create account</button>
+              </div>
+            </form>
+          </div>
+          <div class="dialog-body new-account" id="doneStep" tabindex="-1" aria-labelledby="newAccountTitle" hidden>
+            <h2 id="newAccountTitle">Account created</h2>
+            <p class="panel-note">These details are shown once. Send them privately. The temporary password must be changed at first sign-in.</p>
+            <dl class="account-details">
+              <div><dt>Name</dt><dd id="newName"></dd></div>
+              <div><dt>Role</dt><dd id="newRole"></dd></div>
+              <div class="detail-wide"><dt>Work email</dt><dd id="newEmail"></dd></div>
+              <div class="detail-wide"><dt>Temporary password</dt><dd><code id="newPassword"></code></dd></div>
+              <div class="detail-wide"><dt>Sign-in link</dt><dd><a id="newLink" href="signin.html"></a></dd></div>
+            </dl>
+            <p class="copy-status" id="copyStatus" role="status"></p>
+            <div class="dialog-actions">
+              <button class="btn btn-quiet" id="copyDetails" type="button">Copy details</button>
+              <button class="btn" id="doneDetails" type="button">Done</button>
+            </div>
+          </div>
+        </dialog>
+
+        <dialog class="admin-dialog" id="roleDialog" aria-labelledby="roleTitle">
+          <form class="dialog-body" id="roleForm" method="dialog">
+            <h2 id="roleTitle">Change role</h2>
+            <div class="field">
+              <label for="roleSelect">Role</label>
+              <select class="select-input" id="roleSelect" name="role">
+                <option value="admin">Admin</option>
+                <option value="data_scientist">Data Scientist</option>
+              </select>
+            </div>
+            <div class="dialog-actions">
+              <button class="btn btn-quiet" value="cancel" type="submit">Cancel</button>
+              <button class="btn" value="confirm" type="submit">Save role</button>
+            </div>
+          </form>
+        </dialog>
+
+        <dialog class="admin-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+          <form class="dialog-body" method="dialog">
+            <h2 id="confirmTitle">Archive this account?</h2>
+            <p id="confirmText"></p>
+            <div class="dialog-actions">
+              <button class="btn btn-quiet" value="cancel" type="submit">Cancel</button>
+              <button class="btn" id="confirmButton" value="confirm" type="submit">Archive</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+  <script src="team.js"></script>
+</body>
+</html>

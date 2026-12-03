@@ -1,0 +1,41 @@
+/* ==========================================
+   1. Tool cards
+   ========================================== */
+.tool-section { display: flex; flex-direction: column; gap: var(--space-xs); }
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  padding: 1.375rem;
+  background: var(--pbg);
+  border: 1px solid var(--line);
+}
+.tool-card h2 { font-size: var(--fs-xl); }
+.tool-card p { font-size: var(--fs-sm); color: var(--muted); }
+
+/* The heading link covers the whole card */
+.tool-link { text-decoration: none; }
+.tool-link::after { content: ''; position: absolute; inset: 0; }
+.tool-card:has(.tool-link):hover { border-color: var(--outline); }
+.tool-link:focus-visible { outline: none; }
+.tool-link:focus-visible::after { outline: 0.125rem solid var(--outline); outline-offset: 0.1875rem; }
+
+.tool-soon {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 0.125rem 0.625rem;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}

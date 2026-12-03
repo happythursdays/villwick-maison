@@ -1,0 +1,96 @@
+# Admin site
+
+The staff area of Maison Vill-Wick. Staff sign in with their own account, separate from any shopping account, and see only the tools their role allows. All store data is simulated, apart from sign-ups and orders from people testing the shop.
+
+The layout follows the admin mockups on the design canvas: a light sidebar with icons, a top bar with the role and the person's initials (which open the account menu with Change password and Sign out), and square panels and tables. The button at the foot of the sidebar switches between the full sidebar and a small icon-only one; the choice is remembered in that browser. Tablets below 1024 pixels start with the small sidebar, as in the tablet mockups. Light or dark colours will be chosen in Settings. Screens narrower than 768 pixels open `phone.html`, a short note to use a larger screen, instead of separate mobile pages.
+
+## Roles
+
+| Role | Level | Sees |
+| --- | --- | --- |
+| Super Admin | 0 | Everything, including the Team page |
+| Admin | 1 | Products, Orders, Returns, Customers and Settings |
+| Data Scientist | 1 | Analytics, Orders (view only) and Settings, with no personal data and no catalog changes |
+
+The sidebar follows the role note on the design canvas. Pages that are not built yet show a **Soon** tag. Each page names the roles that may open it. A signed-in staff member who opens a page outside their role is sent to the overview with a short note. The database enforces the same limits, so hiding a link is never the only protection.
+
+## Pages
+
+| Page | Files | Who |
+| --- | --- | --- |
+| Staff sign in | `signin.html`, `auth.css`, `auth.js` | Anyone |
+| Choose a password | `change-password.html`, `auth.css`, `auth.js` | Signed-in staff; required while the temporary password is in use, and open any time from the account menu |
+| Overview | `index.html`, `index.css`, `index.js` | All staff |
+| Team | `team.html`, `team.css`, `team.js` | Super Admin |
+| Phone note | `phone.html`, `auth.css` | Phones |
+
+Shared files: `style.css` (colors, type and layout, light and dark), `admin.js` (Supabase client, staff check, sidebar and its size, top bar, colour mode, sign out) and `config.js` (the project address and public key only). The sign-in pages show `jewelry pics/web-set-2.jpg`, the same photo folder the shop uses.
+
+## One-time setup
+
+These steps are done once, in the Supabase dashboard.
+
+### 1. Run the migration
+
+Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
+
+### 2. Deploy the create-staff function
+
+The Team page creates logins through a Supabase Edge Function, because creating a login needs the secret key, which never goes in the browser or the repository.
+
+1. Open **Edge Functions**, click **Deploy a new function**, then **Via Editor**.
+2. Replace the starter code with the contents of `supabase/functions/create-staff/index.ts`.
+3. Name the function `create-staff`, then click **Deploy function**.
+4. If the function's settings show **Verify JWT**, leave it on. The function also checks that the caller is an active Super Admin.
+
+To change the function later, open it, paste the new code and click **Deploy updates**.
+
+Supabase gives the function its project address and keys automatically. No secrets need to be added.
+
+### 3. Set up the first Super Admin
+
+The first Super Admin is the only staff account made by hand. Use an email that is not already a shopping account. A Gmail address with `+admin` added before the `@` works as a separate address.
+
+1. Open **Authentication**, then **Users**, then **Add user**, then **Create new user**.
+2. Enter the email and a strong password, and turn on **Auto Confirm User**.
+3. Run this in the **SQL Editor**, with the name and email changed:
+
+   ```sql
+   insert into app.staff_profiles (staff_id, display_name, role, role_level, accepted_at)
+   select id, 'Jamie Villanueva', 'super_admin', 0, now()
+     from auth.users
+    where email = 'name+admin@example.com';
+   ```
+
+   The result should say `INSERT 0 1`. `INSERT 0 0` means the email did not match a user.
+
+## Open the admin site
+
+1. Open `admin/signin.html` in VS Code and click **Go Live**.
+2. Sign in with the Super Admin account from step 3.
+
+The admin site keeps its sign-in separate from the shop (storage key `vw-admin-auth`), so signing in to one does not sign in to the other.
+
+## Add staff
+
+1. Open **Team** and click **Add staff**, then fill in the name, work email and role.
+2. Click **Create account**. The page shows the email, a temporary password and the sign-in link once.
+3. Click **Copy details** and send them to the person privately, then click **Done**.
+4. At first sign-in, the person must choose a new password of at least 10 characters. Until then, the Team page shows **Waiting for first sign-in**.
+
+Staff accounts are never deleted. **Change role** switches between Admin and Data Scientist. **Archive** turns an account off, and **Restore** turns it back on. Nobody can change their own account, and Super Admin accounts are changed by hand in Supabase.
+
+## Common questions
+
+**Why temporary passwords instead of invitation emails?** Supabase's built-in email only reaches members of the Supabase project team, at about 2 emails an hour. Invitation emails can replace temporary passwords once a custom email provider is connected.
+
+**A staff member forgot their password.** Version 1 has no reset email for staff. In **Authentication**, then **Users**, open the user and send a password recovery, or set a new password, then ask them to change it after signing in.
+
+**Sign-in says the account is not a staff account.** The login exists but has no `staff_profiles` row, or it is a shopping account. Check step 3 or the Team page.
+
+## How to tell it is working
+
+- Signing in as the Super Admin opens the overview with "Good morning", "Good afternoon" or "Good evening" and the first name, and the sidebar shows all eight sections.
+- A new staff account appears on the Team page as **Waiting for first sign-in**, and changes to **Active** after the person chooses a password.
+- A Data Scientist sees Overview, Orders, Analytics and Settings. Opening `team.html` sends them to the overview.
+- **Collapse menu** at the foot of the sidebar shrinks it to icons, and **Expand menu** brings the names back. The choice stays after a reload.

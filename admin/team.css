@@ -1,0 +1,41 @@
+/* ==========================================
+   1. Header button and tables
+   ========================================== */
+.icon-btn { width: 1rem; height: 1rem; }
+.cell-muted { color: var(--muted); }
+.cell-action { text-align: right; white-space: nowrap; }
+.you-tag {
+  margin-left: var(--space-2xs);
+  padding: 0 0.4375rem;
+  font-size: var(--fs-2xs);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.roles-section { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-md); }
+.roles-table tbody th { font-weight: 400; }
+
+/* ==========================================
+   2. Add staff dialog
+   ========================================== */
+.add-form { display: flex; flex-direction: column; gap: var(--space-sm); }
+
+.account-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm) var(--space-md);
+  margin: 0;
+}
+.account-details .detail-wide { grid-column: 1 / -1; }
+.account-details dt { font-size: var(--fs-xs); letter-spacing: 0.12em; text-transform: uppercase; color: var(--label); }
+.account-details dd { margin: 0; overflow-wrap: anywhere; }
+.account-details code {
+  display: inline-block;
+  padding: 0.25rem 0.625rem;
+  font-size: var(--fs-base);
+  letter-spacing: 0.04em;
+  background: var(--cbg);
+  border: 1px solid var(--line);
+}
+.new-account:focus-visible { outline-offset: 0.5rem; }
+.copy-status { min-height: 1.5em; font-size: var(--fs-sm); color: var(--ok); }

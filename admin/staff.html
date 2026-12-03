@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en" data-auth="pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Staff area of a demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Staff | Maison Vill-Wick Admin</title>
+  <meta name="description" content="Manage Maison Vill-Wick staff accounts.">
+  <script>
+    // Admin is built for computers; phones get a short note instead
+    if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&amp;family=Jost:wght@400;500&amp;family=Tinos:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="staff.css">
+</head>
+<body data-roles="super_admin">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="admin-shell">
+    <aside class="sidebar" aria-label="Admin menu">
+      <a href="index.html" class="wordmark" aria-label="Maison Vill-Wick admin, home">
+        <span class="wordmark-top">MAISON</span>
+        <span class="wordmark-main">VILL<span class="wordmark-dot" aria-hidden="true">&bull;</span>WICK</span>
+        <span class="wordmark-tag">Admin</span>
+      </a>
+      <nav class="side-nav" aria-label="Admin">
+        <div class="side-group">
+          <a class="side-link" href="index.html">Home</a>
+        </div>
+        <div class="side-group">
+          <p class="side-heading">Dashboards</p>
+          <span class="side-link is-soon" data-show-for="super_admin data_scientist">Sales and products <span class="soon-tag">Soon</span></span>
+          <span class="side-link is-soon" data-show-for="super_admin data_scientist">Funnel and abandonment <span class="soon-tag">Soon</span></span>
+          <span class="side-link is-soon" data-show-for="super_admin data_scientist">Sets and pricing <span class="soon-tag">Soon</span></span>
+        </div>
+        <div class="side-group">
+          <p class="side-heading">Store</p>
+          <span class="side-link is-soon" data-show-for="super_admin admin">Products <span class="soon-tag">Soon</span></span>
+        </div>
+        <div class="side-group">
+          <p class="side-heading">Team</p>
+          <a class="side-link" href="staff.html" data-show-for="super_admin">Staff</a>
+        </div>
+      </nav>
+      <div class="side-account">
+        <p class="side-name" id="sideName"></p>
+        <p class="side-role" id="sideRole"></p>
+        <button class="side-signout" id="signOutButton" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main id="main" class="admin-main">
+      <div class="page-head">
+        <p class="eyebrow">Team</p>
+        <h1>Staff</h1>
+        <p class="page-lead">Add staff accounts, change roles and archive accounts. Archiving turns an account off without deleting it.</p>
+      </div>
+
+      <section class="panel" aria-labelledby="addTitle">
+        <div class="panel-head">
+          <h2 id="addTitle">Add staff</h2>
+          <p class="panel-note">Staff need their own email, separate from any shopping account. The new account gets a temporary password to pass on.</p>
+        </div>
+        <p class="form-message is-error" id="addMessage" role="alert" hidden></p>
+        <form class="add-form" id="addForm" novalidate>
+          <div class="field">
+            <label for="staffName">Name</label>
+            <input class="text-input" id="staffName" name="name" type="text" autocomplete="off" required maxlength="100" aria-describedby="staffNameError">
+            <p class="field-error" id="staffNameError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="staffEmail">Email</label>
+            <input class="text-input" id="staffEmail" name="email" type="email" autocomplete="off" required aria-describedby="staffEmailError">
+            <p class="field-error" id="staffEmailError" hidden></p>
+          </div>
+          <div class="field">
+            <label for="staffRole">Role</label>
+            <select class="select-input" id="staffRole" name="role" required aria-describedby="staffRoleHint staffRoleError">
+              <option value="">Choose a role</option>
+              <option value="admin">Admin</option>
+              <option value="data_scientist">Data Scientist</option>
+            </select>
+            <p class="field-hint" id="staffRoleHint">Admin manages products. Data Scientist sees dashboards and downloads, with no personal data.</p>
+            <p class="field-error" id="staffRoleError" hidden></p>
+          </div>
+          <div class="add-actions">
+            <button class="btn" id="addButton" type="submit">Create account</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel new-account" id="newAccount" tabindex="-1" aria-labelledby="newAccountTitle" hidden>
+        <div class="panel-head">
+          <h2 id="newAccountTitle">Account created</h2>
+          <p class="panel-note">These details are shown once. Send them privately. The temporary password must be changed at first sign-in.</p>
+        </div>
+        <dl class="account-details">
+          <div><dt>Name</dt><dd id="newName"></dd></div>
+          <div><dt>Email</dt><dd id="newEmail"></dd></div>
+          <div><dt>Role</dt><dd id="newRole"></dd></div>
+          <div><dt>Temporary password</dt><dd><code id="newPassword"></code></dd></div>
+          <div class="detail-wide"><dt>Sign-in link</dt><dd><a id="newLink" href="signin.html"></a></dd></div>
+        </dl>
+        <div class="new-actions">
+          <button class="btn" id="copyDetails" type="button">Copy details</button>
+          <button class="btn btn-quiet" id="doneDetails" type="button">Done</button>
+          <p class="copy-status" id="copyStatus" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="listTitle">
+        <div class="panel-head">
+          <h2 id="listTitle">All staff</h2>
+          <p class="panel-note">Super Admin accounts are changed by hand in Supabase. Nobody can change their own account here.</p>
+        </div>
+        <p class="form-message" id="listMessage" role="status" hidden></p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <caption class="sr-only">Staff accounts</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Email</th>
+                <th scope="col">Role</th>
+                <th scope="col">Status</th>
+                <th scope="col">Added by</th>
+                <th scope="col">Last sign-in</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="staffRows" aria-busy="true">
+              <tr><td colspan="7">Loading staff&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmTitle">
+        <form method="dialog" class="dialog-body">
+          <h2 id="confirmTitle">Archive this account?</h2>
+          <p id="confirmText"></p>
+          <div class="dialog-actions">
+            <button class="btn btn-quiet" value="cancel" type="submit">Cancel</button>
+            <button class="btn" id="confirmButton" value="confirm" type="submit">Archive</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+  <script src="staff.js"></script>
+</body>
+</html>

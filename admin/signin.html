@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Staff area of a demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Staff sign in | Maison Vill-Wick Admin</title>
+  <meta name="description" content="Sign in to the Maison Vill-Wick staff area.">
+  <script>
+    // Admin is built for computers; phones get a short note instead
+    if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
+    // The saved colour mode and sidebar size are set before the page paints
+    try {
+      if (localStorage.getItem('vw-admin-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      const sidebar = localStorage.getItem('vw-admin-sidebar');
+      if (sidebar === 'collapsed' || sidebar === 'expanded') document.documentElement.dataset.sidebar = sidebar;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&amp;family=Jost:wght@400;500&amp;family=Tinos:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+</head>
+<body data-roles="public">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="auth-shell">
+    <div class="auth-photo">
+      <img src="../jewelry pics/web-set-2.jpg" alt="" width="1067" height="1600">
+    </div>
+    <main id="main" class="auth-main">
+      <a href="signin.html" class="wordmark" aria-label="Maison Vill-Wick admin, sign in">
+        <span class="wordmark-top">MAISON</span>
+        <span class="wordmark-main">VILL<span class="wordmark-dot">&bull;</span>WICK</span>
+      </a>
+      <p class="auth-eyebrow">STAFF AREA</p>
+      <h1 id="signinTitle">Sign in</h1>
+      <p class="auth-lead">For accounts created by a Super Admin. Shopping accounts do not work here.</p>
+      <p class="form-message is-error" id="signinMessage" role="alert" hidden></p>
+      <form class="auth-form" id="signinForm" aria-labelledby="signinTitle" novalidate>
+        <div class="field">
+          <label for="signinEmail">Work email</label>
+          <input class="text-input" id="signinEmail" name="email" type="email" autocomplete="username" required aria-describedby="signinEmailError">
+          <p class="field-error" id="signinEmailError" hidden></p>
+        </div>
+        <div class="field">
+          <label for="signinPassword">Password</label>
+          <input class="text-input" id="signinPassword" name="password" type="password" autocomplete="current-password" required aria-describedby="signinPasswordError">
+          <p class="field-error" id="signinPasswordError" hidden></p>
+        </div>
+        <button class="btn" id="signinButton" type="submit">Sign in</button>
+      </form>
+      <p class="auth-foot">Forgot the password? Ask a Super Admin to help reset it.</p>
+      <p class="auth-foot">Maison Vill-Wick is a fictional store. All data is simulated.</p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
