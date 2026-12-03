@@ -367,7 +367,7 @@ a.side-link:hover { color: var(--text); background: var(--cbg); }
   background: var(--pbg);
   border: 1px solid var(--line);
 }
-.panel-label { font-size: var(--fs-xs); letter-spacing: 0.14em; text-transform: uppercase; color: var(--label); }
+.panel-label { font-family: var(--sans); font-size: var(--fs-xs); font-weight: 400; line-height: 1.6; letter-spacing: 0.14em; text-transform: uppercase; color: var(--label); }
 .panel-note { font-size: var(--fs-sm); color: var(--muted); }
 
 /* ==========================================

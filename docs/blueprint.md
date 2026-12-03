@@ -69,6 +69,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.14 (Dec 2, 2026): storefront audit fixes. Every page carries `noindex`, a referrer policy and an integrity check on the Supabase script. Added password reset, an account page (profile, dark mode setting, password change), a separate Orders page reached by a tab beside it, and order details. Seasonal promotions now apply at checkout (migration 0016), the same rule as the simulator, and the Midyear Sale 2027 was added. The footer note and the checkout and policy notices are the demo label. Accessibility fixes: one link per product card, an underlined link on the email check page, the top bar in its own landmark, and a submit button on the shop filters.
 - v0.15 (Dec 3, 2026): admin shell started (M6). The admin site in `admin/` follows the admin mockups on the design canvas (light sidebar with icons that can shrink to an icon strip, top bar, light and dark colours) and has staff sign-in, a forced password change on first sign-in, an overview and a Super Admin Team page; phones get a note to use a computer instead of mobile pages. Migration 0017 adds the data_scientist role (level 1), the must-change-password flag and the staff functions. Staff creation moves into version 1 through the create-staff Edge Function, which uses temporary passwords because Supabase's built-in email only reaches the project team.
 - v0.16 (Dec 3, 2026): admin Settings page (My account): each staff member changes their own name, password (the current password is checked first) and colour mode (Light, Dark or Match device), saved to the account by migration 0018. The account menu now holds Settings and Sign out. Store settings, notifications and signed-in devices from the mockup wait for the features they control.
+- v0.17 (Dec 3, 2026): admin Products page. Super Admins and Admins list, search, filter, add, edit, archive and restore products (migration 0019). One price covers every size, as in the catalog seed. Cost inputs give a live unit cost and margin, and every price change is logged in price_changes with its reason. Photos are shown but not uploaded until photo hosting is decided. Bulk actions from the mockup are left for later.
 
 ## 3. Brand and business context (proposed)
 
@@ -681,7 +682,7 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [ ] Dashboard pages read the `analytics` views only (no personal data)
   - [ ] Rule-based interpretation: plain-language text generated from the numbers, with tests
   - [ ] Downloads: CSV and Excel for every table, PDF for the table or chart on screen
-  - [ ] Admin product management: add, edit and archive (no delete)
+  - [x] Admin product management: add, edit and archive (no delete). Done Dec 3, 2026; photo uploads wait for photo hosting
   - [ ] Sales and product performance pages
   - [ ] Funnel and abandonment pages, including the sign-in prompt
 - [ ] **M7 Next tier**

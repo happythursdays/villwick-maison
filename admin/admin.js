@@ -38,6 +38,27 @@ document.addEventListener('DOMContentLoaded', () => {
   // Only plain page names in this folder are allowed as a return address
   const safeNext = (value) => (/^[a-z-]+\.html$/.test(value || '') ? value : 'index.html');
 
+  const formatPeso = (value) => (value == null || value === ''
+    ? ''
+    : `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`);
+
+  // Same photo list as the shop (customer ui/catalog.js) until image_url is filled in the database
+  const PHOTO_FOLDER = '../jewelry pics/';
+  const PRODUCT_PHOTOS = {
+    'Solene Solitaire Ring': 'web-ring-4.jpg',
+    'Etoile Diamond Ring': 'web-ring-2.jpg',
+    'Aube Diamond Band': 'web-3-rings.jpg',
+    'Rosalie Heart Ring': 'web-ring-1.jpg',
+    'Perle Pearl Pendant': 'web-necklace-3.jpg',
+    'Mother and Child Pendant': 'web-necklace-5.jpg',
+    'Perle Drop Earrings': 'web-earrings-1.jpg'
+  };
+  const photoFor = (product) => {
+    if (product.image_url) return product.image_url;
+    const file = PRODUCT_PHOTOS[product.name];
+    return file ? encodeURI(PHOTO_FOLDER + file) : null;
+  };
+
   // Database errors raised on purpose carry readable text; anything else gets a general message
   const friendlyError = (error, fallback) => {
     const readable = ['P0001', '22023', '42501'];
@@ -75,7 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
     roleItems.forEach((item) => {
       item.hidden = !item.dataset.showFor.split(/\s+/).includes(staff.role);
     });
-    const current = document.querySelector(`.side-link[href="${page}"]`);
+    // Pages below a section (such as Edit product) light up their section
+    const current = document.querySelector(`.side-link[href="${document.body.dataset.nav || page}"]`);
     if (current) current.setAttribute('aria-current', 'page');
 
     const roleName = ROLE_NAMES[staff.role] || staff.role;
@@ -195,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.villwickAdmin = {
     client, ready, ROLE_NAMES, escapeHtml, safeNext, friendlyError, loadStaff, signOut, setTheme,
-    getTheme: () => themeMode, fillShell, hidePasswords, staff: null
+    getTheme: () => themeMode, fillShell, hidePasswords, formatPeso, photoFor, staff: null
   };
 
   checkPage();

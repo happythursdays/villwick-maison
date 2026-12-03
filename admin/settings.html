@@ -45,7 +45,7 @@
       </div>
       <nav class="side-nav" aria-label="Admin">
           <a class="side-link" href="index.html" title="Overview" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="side-label">Overview</span></a>
-          <span class="side-link is-soon" title="Products (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21 9 9m3 12 3-12"/></svg><span class="side-label">Products</span><span class="soon-tag">Soon</span></span>
+          <a class="side-link" href="products.html" title="Products" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21 9 9m3 12 3-12"/></svg><span class="side-label">Products</span></a>
           <span class="side-link is-soon" title="Orders (coming soon)" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg><span class="side-label">Orders</span><span class="soon-tag">Soon</span></span>
           <span class="side-link is-soon" title="Returns (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="side-label">Returns</span><span class="soon-tag">Soon</span></span>
           <span class="side-link is-soon" title="Customers (coming soon)" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M18 15c3 .6 4 2.5 4 6"/></svg><span class="side-label">Customers</span><span class="soon-tag">Soon</span></span>
@@ -57,7 +57,7 @@
 
     <div class="main-col">
       <header class="topbar">
-        <p class="topbar-page">Settings</p>
+        <p class="topbar-page" id="topbarPage">Settings</p>
         <div class="topbar-tools">
           <span class="chip" id="roleChip"></span>
           <button class="avatar-button" id="avatarButton" type="button" popovertarget="accountMenu">

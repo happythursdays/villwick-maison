@@ -3,7 +3,6 @@
    ========================================== */
 .settings-stack { display: flex; flex-direction: column; gap: var(--space-md); max-width: 46rem; }
 .settings-stack .panel { gap: var(--space-sm); padding: 1.75rem; }
-.settings-stack .panel-label { font-family: var(--sans); font-weight: 400; line-height: 1.6; }
 
 .settings-form { display: flex; flex-direction: column; gap: var(--space-sm); }
 .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--space-sm); align-items: start; }

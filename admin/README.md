@@ -21,6 +21,8 @@ The sidebar follows the role note on the design canvas. Pages that are not built
 | Staff sign in | `signin.html`, `auth.css`, `auth.js` | Anyone |
 | Choose a password | `change-password.html`, `auth.css`, `auth.js` | Staff signing in with a temporary password for the first time |
 | Overview | `index.html`, `index.css`, `index.js` | All staff |
+| Products | `products.html`, `products.css`, `products.js` | Super Admin and Admin |
+| Add or edit product | `product-edit.html`, `products.css`, `product-edit.js` | Super Admin and Admin |
 | Team | `team.html`, `team.css`, `team.js` | Super Admin |
 | Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode |
 | Phone note | `phone.html`, `auth.css` | Phones |
@@ -35,7 +37,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`. It lets each staff member save their own name and colour mode from Settings. Until it runs, Settings shows a note, and the colour mode is kept in that browser only.
+Then run `supabase/migrations/0018_staff_settings.sql` and `supabase/migrations/0019_staff_products.sql`. 0019 adds the product tools. It lets each staff member save their own name and colour mode from Settings. Until it runs, Settings shows a note, and the colour mode is kept in that browser only.
 
 ### 2. Deploy the create-staff function
 
@@ -73,6 +75,16 @@ The first Super Admin is the only staff account made by hand. Use an email that 
 2. Sign in with the Super Admin account from step 3.
 
 The admin site keeps its sign-in separate from the shop (storage key `vw-admin-auth`), so signing in to one does not sign in to the other.
+
+## Products
+
+- **Products** lists every product with Active, Archived and All tabs, a search box and a category filter, 20 to a page.
+- **Add product** and **Edit** open the same form. One price applies to every size. The sizes on offer follow the category (rings US 5 to US 10, necklaces 16 to 20 in, earrings one size, bracelets 6.5 to 7.5 in or S to L). A switched-off size is hidden from the store.
+- The **Cost** section (metal weight, stone cost, labor cost) shows the unit cost and margin as they are typed, and warns when the price is below cost. Unit cost uses the latest metal price, the same sum as the catalog seed.
+- Changing the price of a product asks why (metal cost, seasonal or correction). Each change is logged in `price_changes` for the pricing analysis.
+- The category is fixed once a product is saved, because its product code and sizes depend on it. Sets are read-only here.
+- **Archive** hides a product from the store and **Restore** brings it back. Nothing is deleted.
+- Photos are shown but cannot be uploaded yet; that waits for photo hosting.
 
 ## Add staff
 
