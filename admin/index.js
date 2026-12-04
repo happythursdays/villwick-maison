@@ -14,8 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Role descriptions
   // ==========================================
   const ROLE_TEXT = {
-    super_admin: 'Full access to the store, analytics and the team.',
-    admin: 'Access to products and the store.',
+    super_admin: 'Full access to products, analytics and the team.',
+    admin: 'Access to products: add, edit and archive them.',
     data_scientist: 'Access to analytics and downloads, with no personal data and no catalog changes.'
   };
 

@@ -9,10 +9,10 @@ The layout follows the admin mockups on the design canvas: a light sidebar with 
 | Role | Level | Sees |
 | --- | --- | --- |
 | Super Admin | 0 | Everything, including the Team page |
-| Admin | 1 | Products, Orders, Returns, Customers and Settings |
-| Data Scientist | 1 | Analytics, Orders (view only) and Settings, with no personal data and no catalog changes |
+| Admin | 1 | Products and Settings |
+| Data Scientist | 1 | Analytics and Settings, with no personal data and no catalog changes |
 
-The sidebar follows the role note on the design canvas. Pages that are not built yet show a **Soon** tag. Each page names the roles that may open it. A signed-in staff member who opens a page outside their role is sent to the overview with a short note. The database enforces the same limits, so hiding a link is never the only protection.
+Access follows the blueprint's version 1 roles. The design canvas also shows Orders, Returns and Customers screens; those are Phase 2 and are not in the sidebar yet. Pages that are not built yet show a **Soon** tag. Each page names the roles that may open it. A signed-in staff member who opens a page outside their role is sent to the overview with a short note. The database enforces the same limits, so hiding a link is never the only protection.
 
 ## Pages
 
@@ -105,9 +105,9 @@ Staff accounts are never deleted. **Change role** switches between Admin and Dat
 
 ## How to tell it is working
 
-- Signing in as the Super Admin opens the overview with "Good morning", "Good afternoon" or "Good evening" and the first name, and the sidebar shows all eight sections.
+- Signing in as the Super Admin opens the overview with "Good morning", "Good afternoon" or "Good evening" and the first name, and the sidebar shows Overview, Products, Analytics, Team and Settings.
 - A new staff account appears on the Team page as **Waiting for first sign-in**, and changes to **Active** after the person chooses a password.
-- A Data Scientist sees Overview, Orders, Analytics and Settings. Opening `team.html` sends them to the overview.
+- An Admin sees Overview, Products and Settings. A Data Scientist sees Overview, Analytics and Settings. Opening `team.html` sends them to the overview.
 - In Settings, choosing **Dark** changes the colours at once, and signing in on another computer opens in dark too. **Match device** follows the computer's own light or dark setting.
 - Saving a new name in Settings updates the initials and the account menu straight away.
 - The icon beside the logo (named **Collapse menu** on hover) shrinks the sidebar to icons, and pressing it again (**Expand menu**) brings the names back. The choice stays after a reload.
