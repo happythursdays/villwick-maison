@@ -80,7 +80,7 @@
         </div>
 
         <p class="form-message is-error" id="deniedMessage" role="alert" hidden>That page is not part of this role, so the overview opened instead.</p>
-        <p class="demo-note">Maison Vill-Wick is a fictional store. All store data here is simulated, apart from sign-ups and orders from people testing the shop. Store figures arrive with the dashboards.</p>
+        <p class="demo-note">Maison Vill-Wick is a fictional store. All store data here is simulated, apart from sign-ups and orders from people testing the shop.</p>
 
         <section class="tool-section" aria-labelledby="toolsTitle">
           <p class="panel-label" id="toolsTitle">Your tools</p>
@@ -98,6 +98,44 @@
               <p>Add staff accounts, change roles and archive accounts.</p>
             </li>
           </ul>
+        </section>
+
+        <section class="catalog-section" aria-labelledby="catalogTitle" data-show-for="super_admin admin">
+          <div class="section-top">
+            <h2 class="panel-label" id="catalogTitle">Catalog at a glance</h2>
+            <p class="form-status is-error" id="catalogMessage" role="alert" hidden></p>
+          </div>
+          <div class="stat-grid">
+            <article class="stat-card">
+              <h3 class="panel-label">Active products</h3>
+              <p class="stat-value" id="statActive">&ndash;</p>
+              <p class="stat-note" id="statCategories"></p>
+            </article>
+            <article class="stat-card">
+              <h3 class="panel-label">Archived</h3>
+              <p class="stat-value" id="statArchived">&ndash;</p>
+              <p class="stat-note">Hidden from the store, kept on file</p>
+            </article>
+            <article class="stat-card">
+              <h3 class="panel-label">Sizes on sale</h3>
+              <p class="stat-value" id="statSizes">&ndash;</p>
+              <p class="stat-note">Across active products</p>
+            </article>
+            <article class="stat-card">
+              <h3 class="panel-label">Average margin</h3>
+              <p class="stat-value" id="statMargin">&ndash;</p>
+              <p class="stat-note">Sizes on sale, today's price and unit cost</p>
+            </article>
+          </div>
+
+          <section class="panel attention-panel" aria-labelledby="attentionTitle">
+            <div class="section-top">
+              <h3 class="panel-label" id="attentionTitle">Needs attention</h3>
+              <a class="link-button" href="products.html">All products</a>
+            </div>
+            <ul class="attention-list" id="attentionList"></ul>
+            <p class="panel-note" id="attentionNote"></p>
+          </section>
         </section>
       </main>
     </div>

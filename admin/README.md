@@ -20,12 +20,12 @@ Access follows the blueprint's version 1 roles. The design canvas also shows Ord
 | --- | --- | --- |
 | Staff sign in | `signin.html`, `auth.css`, `auth.js` | Anyone |
 | Choose a password | `change-password.html`, `auth.css`, `auth.js` | Staff signing in with a temporary password for the first time |
-| Overview | `index.html`, `index.css`, `index.js` | All staff |
+| Overview | `index.html`, `index.css`, `index.js` | All staff; the catalog summary shows for Super Admins and Admins |
 | Products | `products.html`, `products.css`, `products.js` | Super Admin and Admin |
 | Add or edit product | `product-edit.html`, `products.css`, `product-edit.js` | Super Admin and Admin |
 | Analytics | `analytics.html`, `analytics.css`, `analytics.js`, `analytics-charts.js`, `analytics-text.js` | Super Admin and Data Scientist |
 | Team | `team.html`, `team.css`, `team.js` | Super Admin |
-| Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode |
+| Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode, and a summary of the account's role, last sign-in and start date |
 | Phone note | `phone.html`, `auth.css` | Phones |
 
 Shared files: `style.css` (colors, type and layout, light and dark), `admin.js` (Supabase client, staff check, sidebar and its size, top bar, colour mode, sign out) and `config.js` (the project address and public key only). The sign-in pages show `jewelry pics/web-set-2.jpg`, the same photo folder the shop uses.
@@ -38,7 +38,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014. 0022 adds the Products, Funnel and carts, and Pricing tabs; until it runs, those tabs say so.
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014. 0022 adds the Products, Funnel and carts, and Pricing tabs; until it runs, those tabs say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview.
 
 ### 2. Deploy the create-staff function
 
@@ -76,6 +76,12 @@ The first Super Admin is the only staff account made by hand. Use an email that 
 2. Sign in with the Super Admin account from step 3.
 
 The admin site keeps its sign-in separate from the shop (storage key `vw-admin-auth`), so signing in to one does not sign in to the other.
+
+## Overview
+
+- **Your tools** links to the pages the role can open.
+- **Catalog at a glance** (Super Admins and Admins) counts active and archived products, the sizes on sale and their average margin at today's list price and unit cost, with active products by category.
+- **Needs attention** lists active products with a size priced below its unit cost, a size with a margin under 50% (the catalog normally sits at 55% to 65%), or no size on sale, each with an Edit link. When nothing is flagged, the panel says so.
 
 ## Products
 

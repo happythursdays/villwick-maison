@@ -17,12 +17,17 @@ document.addEventListener('DOMContentLoaded', () => {
   const passwordButton = document.getElementById('passwordButton');
   const passwordMessage = document.getElementById('passwordMessage');
 
+  const accountRole = document.getElementById('accountRole');
+  const accountCan = document.getElementById('accountCan');
+  const accountSignIn = document.getElementById('accountSignIn');
+  const accountSince = document.getElementById('accountSince');
+
   const themeChoices = document.getElementById('themeChoices');
   const themeNote = document.getElementById('themeNote');
 
   if (!profileForm || !passwordForm || !themeChoices) return;
 
-  const { client, ready, friendlyError, setTheme, getTheme, fillShell, hidePasswords } = window.villwickAdmin;
+  const { client, ready, friendlyError, setTheme, getTheme, fillShell, hidePasswords, ROLE_NAMES } = window.villwickAdmin;
   let me = null;
 
   // ==========================================
@@ -144,7 +149,34 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 6. Start
+  // 6. Account facts
+  // ==========================================
+  const ROLE_CAN = {
+    super_admin: 'Manage products, read analytics, and add and change staff accounts.',
+    admin: 'Add, edit and archive products. No analytics or staff accounts.',
+    data_scientist: 'Read analytics and download it, with no personal data. No product or staff changes.'
+  };
+
+  // Dates read in the store's time zone, like the rest of the admin site
+  const when = (value, withTime) => (value
+    ? new Intl.DateTimeFormat('en-PH', {
+      dateStyle: 'medium', ...(withTime ? { timeStyle: 'short' } : {}), timeZone: 'Asia/Manila'
+    }).format(new Date(value))
+    : '–');
+
+  async function showAccount(staff) {
+    if (!accountRole) return;
+    accountRole.textContent = ROLE_NAMES[staff.role] || staff.role;
+    accountCan.textContent = ROLE_CAN[staff.role] || '–';
+    const { data: sessionData } = await client.auth.getSession();
+    accountSignIn.textContent = when(sessionData?.session?.user?.last_sign_in_at, true);
+    // Own staff row only, under row level security
+    const { data } = await client.from('staff_profiles').select('created_at').maybeSingle();
+    accountSince.textContent = when(data?.created_at, false);
+  }
+
+  // ==========================================
+  // 7. Start
   // ==========================================
   ready.then((staff) => {
     if (!staff) return;
@@ -153,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     profileEmail.value = staff.email;
     if (passwordUsername) passwordUsername.value = staff.email;
     markTheme(getTheme());
+    showAccount(staff);
     // A link to #password opens with the password form ready
     if (location.hash === '#password') currentPassword.focus();
   });
