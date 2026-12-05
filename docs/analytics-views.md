@@ -80,9 +80,24 @@ Dimension keys: `date_key` in `dim_date` matches the date columns of the facts (
 - **Banner events have no placement.** Events carry the promotion ID only. `fact_banner_events` cannot separate the carousel from the promo slot or count the evergreen slides.
 - **Some event properties are blank on purpose.** About 0.5% of events have no properties, so a few prompts and banner views lose their reason or promotion ID. The effect is small and is stated here instead of corrected.
 - **Orders near the end are pending.** Orders delivered in the last 7 days and orders still in transit show `revenue_state = 'pending'` and carry no net sales.
-- **Views run with owner rights.** They ignore row level security on the `app` tables. Access is granted only to the dashboard roles in M6.
+- **Views run with owner rights.** They ignore row level security on the `app` tables, so they stay closed to the browser. The dashboards reach them through the functions below.
+
+## Dashboard functions
+
+Migration 0020 adds the functions the admin Analytics page calls. They run with the owner's rights, check that the caller is an active Super Admin or Data Scientist, and return totals as JSON. No row-level data or personal data leaves the database.
+
+| Function | Tab | Views read |
+| --- | --- | --- |
+| `app.analytics_summary` | Summary | `fact_order_items`, `fact_orders`, `fact_sessions`, `fact_carts`, `dim_product`, `dim_promotion` |
+| `app.analytics_sales` | Sales | `fact_order_items`, `fact_orders`, `fact_sessions`, `dim_product`, `dim_promotion` |
+
+- **Period.** The chosen number of calendar months ends with the month of the last session in the chosen data (`synthetic`, `live` or both), so simulated and real data each get their own window. A comparison period that falls before the first session is left out, and one that is only partly covered is flagged.
+- **Filters.** Device and channel split `channel_key` (`device / source`) on the order and cart facts and use `device_type` and `traffic_source` on `fact_sessions`.
+- **Metric rules** are the ones in "Metric to view": revenue is `net_sales` with `revenue_state = 'recognized'`, orders are `is_completed`, conversion uses non-bot sessions that viewed a product, cart abandonment uses decided carts, and the return rate is `refunded_qty / delivered_qty`.
+- On the baseline data each tab answers in about 2 seconds on a local database.
 
 ## Tests
 
 - `supabase/tests/analytics_checks.sql` runs 56 checks in five groups: keys, values, lifecycle, reconciliation and privacy. All pass on the baseline data.
 - `simulator/tests/test_analytics_views.py` loads a small simulation into a scratch database and compares each view with the simulator's own records: order counts, net sales, cost, margin, shipping, tax, funnel stages, cart abandonment, segments and the bot rule. It runs only when `TEST_DATABASE_URL` is set.
+- The dashboard functions were checked on the baseline data against sums taken straight from the `app` tables: revenue and completed orders for the chosen and comparison months, with and without a device filter, and for all months. Monthly revenue, orders by device and revenue by category add up to the totals, and the revenue components reconcile (gross sales less discounts and refunds equals net product revenue).

@@ -71,6 +71,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.16 (Dec 3, 2026): admin Settings page (My account): each staff member changes their own name, password (the current password is checked first) and colour mode (Light, Dark or Match device), saved to the account by migration 0018. The account menu now holds Settings and Sign out. Store settings, notifications and signed-in devices from the mockup wait for the features they control.
 - v0.17 (Dec 3, 2026): admin Products page. Super Admins and Admins list, search, filter, add, edit, archive and restore products (migration 0019). One price covers every size, as in the catalog seed. Cost inputs give a live unit cost and margin, and every price change is logged in price_changes with its reason. Photos are shown but not uploaded until photo hosting is decided. Bulk actions from the mockup are left for later.
 - v0.18 (Dec 4, 2026): admin access kept to the version 1 roles. The design canvas gives Admins Orders, Returns and Customers screens; those stay Phase 2, so the admin sidebar shows Products to Admins, Analytics to Data Scientists and Team to Super Admins only.
+- v0.19 (Dec 4, 2026): admin Analytics page, first part. The Summary and Sales tabs are built with the shared parts every tab uses: filters (last 3, 6 or 12 months or all months, a comparison with the months before or the same months last year, device and channel), a Simulated, Real or Both data switch that opens on Simulated, rule-based "What the data says" text with tests, and CSV, Excel (SheetJS, Apache 2.0) and PDF (print) downloads. Migration 0020 adds role-checked functions that read the analytics views and return totals only. The tabs follow this blueprint: Summary, Sales (with sets), Products, Funnel and carts (with the sign-in prompt and checkout steps) and Pricing; Customers, Returns and Data quality wait for Phase 2.
 
 ## 3. Brand and business context (proposed)
 
@@ -680,11 +681,11 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [x] Add basic data tests (no orphan keys, no negative prices, valid status order)
 - [ ] **M6 Must-have dashboards**
   - [ ] Role-based access: Super Admin, Admin and Data Scientist, enforced with Row Level Security and tested
-  - [ ] Dashboard pages read the `analytics` views only (no personal data)
-  - [ ] Rule-based interpretation: plain-language text generated from the numbers, with tests
-  - [ ] Downloads: CSV and Excel for every table, PDF for the table or chart on screen
+  - [x] Dashboard pages read the `analytics` views only (no personal data). Done Dec 4, 2026: migration 0020 functions return totals only
+  - [ ] Rule-based interpretation: plain-language text generated from the numbers, with tests (Summary and Sales done Dec 4, 2026)
+  - [ ] Downloads: CSV and Excel for every table, PDF for the table or chart on screen (Summary and Sales done Dec 4, 2026)
   - [x] Admin product management: add, edit and archive (no delete). Done Dec 3, 2026; photo uploads wait for photo hosting
-  - [ ] Sales and product performance pages
+  - [ ] Sales and product performance pages (Summary and Sales done Dec 4, 2026; Products next)
   - [ ] Funnel and abandonment pages, including the sign-in prompt
 - [ ] **M7 Next tier**
   - [ ] Wishlist, returns, reviews, and the extra staff roles (Business, Finance, Analyst, Merchandiser, Support), invitations, MFA, audit log, and AI-written interpretation or forecasting

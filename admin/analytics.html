@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en" data-auth="pending">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Staff area of a demo store: keep it out of search results -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Analytics | Maison Vill-Wick Admin</title>
+  <meta name="description" content="Sales and product dashboards for Maison Vill-Wick.">
+  <script>
+    // Admin is built for computers; phones get a short note instead
+    if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
+    // The saved colour mode and sidebar size are set before the page paints
+    try {
+      const theme = localStorage.getItem('vw-admin-theme');
+      if (theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+      const sidebar = localStorage.getItem('vw-admin-sidebar');
+      if (sidebar === 'collapsed' || sidebar === 'expanded') document.documentElement.dataset.sidebar = sidebar;
+    } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&amp;family=Jost:wght@400;500&amp;family=Tinos:wght@400;700&amp;display=swap">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="analytics.css">
+</head>
+<body data-roles="super_admin data_scientist">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="admin-shell">
+    <aside class="sidebar" id="adminSidebar" aria-label="Admin menu">
+      <div class="side-brand">
+        <a href="index.html" class="wordmark">
+          <span class="wordmark-top" aria-hidden="true">MAISON</span>
+          <span class="wordmark-main" aria-hidden="true">VILL<span class="wordmark-dot">&bull;</span>WICK</span>
+          <span class="wordmark-short" aria-hidden="true">V<span class="wordmark-dot">&bull;</span>W</span>
+          <span class="wordmark-tag" aria-hidden="true">ADMIN</span>
+          <span class="sr-only">Maison Vill-Wick admin, overview</span>
+        </a>
+        <button class="side-toggle" id="sideToggle" type="button" title="Collapse menu" aria-controls="adminSidebar" aria-expanded="true">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16"/><path d="M9 4v16M16 10l-2 2 2 2"/></svg><span class="sr-only" id="sideToggleLabel">Collapse menu</span>
+        </button>
+      </div>
+      <nav class="side-nav" aria-label="Admin">
+          <a class="side-link" href="index.html" title="Overview" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg><span class="side-label">Overview</span></a>
+          <a class="side-link" href="products.html" title="Products" data-show-for="super_admin admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21 9 9m3 12 3-12"/></svg><span class="side-label">Products</span></a>
+          <a class="side-link" href="analytics.html" title="Analytics" data-show-for="super_admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="side-label">Analytics</span></a>
+          <a class="side-link" href="team.html" title="Team" data-show-for="super_admin"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg><span class="side-label">Team</span></a>
+          <a class="side-link" href="settings.html" title="Settings" data-show-for="super_admin admin data_scientist"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><span class="side-label">Settings</span></a>
+      </nav>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <p class="topbar-page" id="topbarPage">Analytics</p>
+        <div class="topbar-tools">
+          <span class="chip" id="roleChip"></span>
+          <button class="avatar-button" id="avatarButton" type="button" popovertarget="accountMenu">
+            <span id="avatarInitials"></span><span class="sr-only">, account menu</span>
+          </button>
+        </div>
+        <div class="account-menu" id="accountMenu" popover>
+          <p class="menu-name" id="menuName"></p>
+          <p class="menu-email" id="menuEmail"></p>
+          <ul class="menu-list">
+            <li><a class="menu-item" href="settings.html">Settings</a></li>
+            <li><button class="menu-item" id="signOutButton" type="button">Sign out</button></li>
+          </ul>
+        </div>
+      </header>
+
+      <main id="main" class="admin-main">
+        <div class="page-head">
+          <div>
+            <div class="title-line">
+              <h1>Analytics</h1>
+              <span class="chip data-chip" id="dataChip">Simulated data</span>
+            </div>
+            <p class="page-lead" id="tabLead">The summary page. A read-only view of the reporting data; source tables cannot be edited from here.</p>
+          </div>
+        </div>
+
+        <div class="an-tabs-row">
+          <div class="an-tabs" role="tablist" aria-label="Dashboards">
+          <button class="an-tab" role="tab" type="button" id="tab-summary" data-tab="summary" aria-controls="panel-summary" aria-selected="true">Summary</button>
+          <button class="an-tab" role="tab" type="button" id="tab-sales" data-tab="sales" aria-controls="panel-sales" aria-selected="false" tabindex="-1">Sales</button>
+          </div>
+          <span class="an-tab is-soon">Products <span class="soon-tag">Soon</span></span>
+          <span class="an-tab is-soon">Funnel and carts <span class="soon-tag">Soon</span></span>
+          <span class="an-tab is-soon">Pricing <span class="soon-tag">Soon</span></span>
+        </div>
+
+        <!-- Filters apply as soon as they change, so there is no submit button -->
+        <div class="an-filters" id="filterForm" role="group" aria-label="Dashboard filters">
+          <div class="filter-group">
+            <label class="sr-only" for="filterMonths">Period</label>
+            <select class="select-input filter-select" id="filterMonths" name="months">
+              <option value="3">Last 3 months</option>
+              <option value="6" selected>Last 6 months</option>
+              <option value="12">Last 12 months</option>
+              <option value="0">All months</option>
+            </select>
+            <label class="sr-only" for="filterCompare">Compare with</label>
+            <select class="select-input filter-select" id="filterCompare" name="compare">
+              <option value="previous" selected>vs previous period</option>
+              <option value="last_year">vs same months last year</option>
+              <option value="none">No comparison</option>
+            </select>
+            <label class="sr-only" for="filterDevice">Device</label>
+            <select class="select-input filter-select" id="filterDevice" name="device">
+              <option value="" selected>All devices</option>
+              <option value="mobile">Mobile</option>
+              <option value="desktop">Desktop</option>
+              <option value="tablet">Tablet</option>
+            </select>
+            <label class="sr-only" for="filterSource">Channel</label>
+            <select class="select-input filter-select" id="filterSource" name="source">
+              <option value="" selected>All channels</option>
+              <option value="organic">Organic search</option>
+              <option value="paid">Paid ads</option>
+              <option value="social">Social</option>
+              <option value="referral">Referral</option>
+              <option value="direct">Direct</option>
+              <option value="(not set)">Not set</option>
+            </select>
+            <fieldset class="data-switch">
+              <legend class="sr-only">Data</legend>
+              <label class="switch-option"><input type="radio" name="origin" value="synthetic" checked><span>Simulated</span></label>
+              <label class="switch-option"><input type="radio" name="origin" value="live"><span>Real</span></label>
+              <label class="switch-option"><input type="radio" name="origin" value="both"><span>Both</span></label>
+            </fieldset>
+          </div>
+          <div class="download-group" role="group" aria-label="Download this tab">
+            <button class="btn btn-quiet btn-small" id="downloadCsv" type="button">CSV</button>
+            <button class="btn btn-quiet btn-small" id="downloadExcel" type="button">Excel</button>
+            <button class="btn btn-quiet btn-small" id="downloadPdf" type="button">PDF</button>
+          </div>
+        </div>
+
+        <p class="an-period" id="periodText" role="status"></p>
+        <p class="form-message is-error" id="loadMessage" role="alert" hidden></p>
+        <p class="print-only print-note" id="printNote"></p>
+
+        <section class="an-panel" role="tabpanel" id="panel-summary" aria-labelledby="tab-summary">
+          <h2 class="sr-only">Key figures</h2>
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <h3 class="panel-label">Revenue</h3>
+              <p class="kpi-value" id="kpiRevenue">&ndash;</p>
+              <p class="kpi-change" id="kpiRevenueChange"></p>
+              <p class="kpi-note">Completed orders, by delivery date</p>
+            </article>
+            <article class="kpi-card">
+              <h3 class="panel-label">Orders</h3>
+              <p class="kpi-value" id="kpiOrders">&ndash;</p>
+              <p class="kpi-change" id="kpiOrdersChange"></p>
+              <p class="kpi-note">Completed</p>
+            </article>
+            <article class="kpi-card">
+              <h3 class="panel-label">Avg order value</h3>
+              <p class="kpi-value" id="kpiAov">&ndash;</p>
+              <p class="kpi-change" id="kpiAovChange"></p>
+              <p class="kpi-note">Before shipping</p>
+            </article>
+            <article class="kpi-card">
+              <h3 class="panel-label">Conversion</h3>
+              <p class="kpi-value" id="kpiConversion">&ndash;</p>
+              <p class="kpi-change" id="kpiConversionChange"></p>
+              <p class="kpi-note">Product viewers who buy</p>
+            </article>
+            <article class="kpi-card">
+              <h3 class="panel-label">Cart abandonment</h3>
+              <p class="kpi-value" id="kpiAbandonment">&ndash;</p>
+              <p class="kpi-change" id="kpiAbandonmentChange"></p>
+              <p class="kpi-note">24-hour window</p>
+            </article>
+            <article class="kpi-card">
+              <h3 class="panel-label">Return rate</h3>
+              <p class="kpi-value" id="kpiReturns">&ndash;</p>
+              <p class="kpi-change" id="kpiReturnsChange"></p>
+              <p class="kpi-note">Of delivered items</p>
+            </article>
+          </div>
+
+          <div class="an-row an-row-wide">
+            <section class="panel" aria-labelledby="trendTitle">
+              <div class="panel-top">
+                <h2 class="panel-label" id="trendTitle">Revenue trend</h2>
+                <p class="panel-unit">₱ by month</p>
+              </div>
+              <div class="chart-host" id="summaryTrend"></div>
+              <ul class="chart-legend">
+                <li><span class="legend-key is-main" aria-hidden="true"></span>This period</li>
+                <li class="is-compare-only"><span class="legend-key is-compare" aria-hidden="true"></span><span class="compare-name">Previous period</span></li>
+              </ul>
+              <details class="chart-numbers">
+                <summary>Show the numbers</summary>
+                <div class="table-wrap" tabindex="0">
+                  <table class="data-table compact-table">
+                    <caption class="sr-only">Revenue by month</caption>
+                    <thead><tr><th scope="col">Month</th><th scope="col">Revenue</th><th scope="col">Orders</th><th scope="col" class="is-compare-only">Compared month</th><th scope="col" class="is-compare-only">Revenue then</th></tr></thead>
+                    <tbody id="summaryMonthRows"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+            <section class="panel" aria-labelledby="summaryNotesTitle tab-summary">
+              <h2 class="panel-label" id="summaryNotesTitle">What the data says</h2>
+              <ul class="note-list" id="summaryNotes"></ul>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Rule-based text. It updates with the filters above.</span></p>
+            </section>
+          </div>
+
+          <div class="an-row an-row-three">
+            <section class="panel" aria-labelledby="funnelTitle">
+              <h2 class="panel-label" id="funnelTitle">Conversion funnel</h2>
+              <div id="summaryFunnel"></div>
+              <p class="panel-note">Sessions that viewed a product, bots left out.</p>
+            </section>
+            <section class="panel panel-flush" aria-labelledby="topTitle">
+              <h2 class="panel-label" id="topTitle">Top products</h2>
+              <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">Top five products by revenue</caption>
+                  <thead><tr><th scope="col">Product</th><th scope="col">Sold</th><th scope="col">Revenue</th></tr></thead>
+                  <tbody id="topRows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-labelledby="deviceTitle">
+              <h2 class="panel-label" id="deviceTitle">Orders by device</h2>
+              <div id="summaryDevices"></div>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="promoTitle">
+            <h2 class="panel-label" id="promoTitle">Promotion calendar</h2>
+            <ol class="promo-months" id="promoMonths"></ol>
+            <p class="panel-note" id="promoText"></p>
+          </section>
+        </section>
+
+        <section class="an-panel" role="tabpanel" id="panel-sales" aria-labelledby="tab-sales" hidden>
+          <div class="an-row an-row-wide">
+            <section class="panel" aria-labelledby="salesTrendTitle">
+              <div class="panel-top">
+                <h2 class="panel-label" id="salesTrendTitle">Revenue by month</h2>
+                <p class="panel-unit">₱ by month</p>
+              </div>
+              <div class="chart-host" id="salesTrend"></div>
+              <ul class="chart-legend">
+                <li><span class="legend-key is-main" aria-hidden="true"></span>This period</li>
+                <li class="is-compare-only"><span class="legend-key is-compare" aria-hidden="true"></span><span class="compare-name">Previous period</span></li>
+              </ul>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Revenue and refunds are dated by delivery and count once the 7-day return window passes. Months with promotions are marked on the Summary tab.</span></p>
+              <details class="chart-numbers">
+                <summary>Show the numbers</summary>
+                <div class="table-wrap" tabindex="0">
+                  <table class="data-table compact-table">
+                    <caption class="sr-only">Revenue by month</caption>
+                    <thead><tr><th scope="col">Month</th><th scope="col">Revenue</th><th scope="col">Orders</th><th scope="col" class="is-compare-only">Compared month</th><th scope="col" class="is-compare-only">Revenue then</th></tr></thead>
+                    <tbody id="salesMonthRows"></tbody>
+                  </table>
+                </div>
+              </details>
+            </section>
+            <div class="panel-stack">
+              <section class="panel" aria-labelledby="categoryTitle">
+                <h2 class="panel-label" id="categoryTitle">Revenue by category</h2>
+                <div id="salesCategories"></div>
+              </section>
+              <section class="panel" aria-labelledby="salesNotesTitle tab-sales">
+                <h2 class="panel-label" id="salesNotesTitle">What the data says</h2>
+                <ul class="note-list" id="salesNotes"></ul>
+                <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Rule-based text. It updates with the filters above.</span></p>
+              </section>
+            </div>
+          </div>
+
+          <div class="an-row an-row-three">
+            <section class="panel" aria-labelledby="setTitle">
+              <h2 class="panel-label" id="setTitle">Set or single piece</h2>
+              <div id="salesSets"></div>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Revenue from set pieces. A full set is a ring, pendant and earrings bought together at 10% off.</span></p>
+            </section>
+            <section class="panel panel-flush" aria-labelledby="componentTitle">
+              <h2 class="panel-label" id="componentTitle">Revenue components</h2>
+              <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">How gross sales become net product revenue</caption>
+                  <thead><tr><th scope="col">Component</th><th scope="col">Amount</th><th scope="col">Share</th></tr></thead>
+                  <tbody id="componentRows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel" aria-labelledby="marginTitle">
+              <h2 class="panel-label" id="marginTitle">Margin by category</h2>
+              <div id="salesMargins"></div>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Gross margin is net product revenue less product cost.</span></p>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+  <script src="analytics-text.js"></script>
+  <script src="analytics-charts.js"></script>
+  <script src="analytics.js"></script>
+</body>
+</html>
