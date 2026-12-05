@@ -210,6 +210,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const firstBad = [[okName, staffName], [okEmail, staffEmail], [okRole, staffRole]].find(([ok]) => !ok);
     if (firstBad) { firstBad[1].focus(); return; }
 
+    // A demo Super Admin can fill in the form, but no account is made
+    if (window.villwickAdmin.staff?.is_demo) {
+      showMessage(addMessage, window.villwickAdmin.DEMO_TEXT, 'error');
+      return;
+    }
+
     addButton.disabled = true;
     addButton.textContent = 'Creating…';
     const { data, error } = await client.functions.invoke('create-staff', {

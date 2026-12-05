@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!profileForm || !passwordForm || !themeChoices) return;
 
-  const { client, ready, friendlyError, setTheme, getTheme, fillShell, hidePasswords, ROLE_NAMES } = window.villwickAdmin;
+  const { client, ready, friendlyError, setTheme, getTheme, fillShell, hidePasswords, ROLE_NAMES, DEMO_TEXT } = window.villwickAdmin;
   let me = null;
 
   // ==========================================
@@ -134,6 +134,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const before = getTheme();
     // The colours change at once; the account copy follows
     setTheme(mode);
+    if (me?.is_demo) {
+      if (themeNote) themeNote.textContent = 'Saved in this browser only, because this is a demo account.';
+      return;
+    }
     const { error } = await client.rpc('set_my_staff_theme', { new_theme: mode });
     if (error && notReady(error)) {
       if (themeNote) themeNote.textContent = 'Saved in this browser only. Run migration 0018 in Supabase to save it to the account.';
@@ -186,6 +190,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (passwordUsername) passwordUsername.value = staff.email;
     markTheme(getTheme());
     showAccount(staff);
+    // Demo accounts can look at the forms, but saving is switched off
+    if (staff.is_demo) {
+      profileButton.disabled = true;
+      passwordButton.disabled = true;
+      showStatus(profileMessage, DEMO_TEXT, '');
+      showStatus(passwordMessage, 'This is a demo account, so the password cannot be changed.', '');
+    }
     // A link to #password opens with the password form ready
     if (location.hash === '#password') currentPassword.focus();
   });
