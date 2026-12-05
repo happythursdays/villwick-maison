@@ -23,6 +23,7 @@ Access follows the blueprint's version 1 roles. The design canvas also shows Ord
 | Overview | `index.html`, `index.css`, `index.js` | All staff |
 | Products | `products.html`, `products.css`, `products.js` | Super Admin and Admin |
 | Add or edit product | `product-edit.html`, `products.css`, `product-edit.js` | Super Admin and Admin |
+| Analytics | `analytics.html`, `analytics.css`, `analytics.js`, `analytics-charts.js`, `analytics-text.js` | Super Admin and Data Scientist |
 | Team | `team.html`, `team.css`, `team.js` | Super Admin |
 | Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode |
 | Phone note | `phone.html`, `auth.css` | Phones |
@@ -37,7 +38,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql` and `supabase/migrations/0019_staff_products.sql`. 0019 adds the product tools. It lets each staff member save their own name and colour mode from Settings. Until it runs, Settings shows a note, and the colour mode is kept in that browser only.
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` and `supabase/migrations/0020_dashboard_summary_sales.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so.
 
 ### 2. Deploy the create-staff function
 
@@ -86,6 +87,18 @@ The admin site keeps its sign-in separate from the shop (storage key `vw-admin-a
 - **Archive** hides a product from the store and **Restore** brings it back. Nothing is deleted.
 - Photos are shown but cannot be uploaded yet; that waits for photo hosting.
 
+## Analytics
+
+- **Tabs.** Summary and Sales are built. Products, Funnel and carts, and Pricing show **Soon**. Customers, Returns and Data quality are Phase 2.
+- **Summary** shows revenue, completed orders, average order value, conversion, cart abandonment and return rate, each with its change against the comparison period; the revenue trend; the conversion funnel; the top five products; orders by device; and the promotion calendar.
+- **Sales** shows revenue by month and by category, sets bought whole or piece by piece, the revenue components from gross sales to net product revenue (shipping and tax tracked apart), and gross margin by category.
+- **Filters.** Last 3, 6 or 12 months or all months, ending with the last month of data; compared with the months before, the same months a year earlier, or nothing; device; and channel. Every panel follows the same filters.
+- **Data switch.** Simulated (the default), Real (sign-ups and orders from the live shop, `data_origin = 'live'`) or Both. The label beside the heading always names the data on screen, and downloads carry it too.
+- **What the data says** is rule-based: fixed sentences filled from the numbers in `analytics-text.js`. Revenue changes during promotions are described as associations, not causes, and small samples are flagged first. The tests run with `node --test analytics-text.test.js` from this folder (Node 18 or later, nothing to install).
+- **Downloads.** CSV gives every table of the tab in one file. Excel gives one sheet per table, using SheetJS 0.20.3 (Apache 2.0) from its own CDN, loaded only when Excel is clicked and pinned with an integrity hash. PDF opens the print dialog with a print layout; choose **Save as PDF**.
+- **Charts** are plain SVG and HTML. Hovering the trend chart, or focusing it and pressing the arrow keys, shows each month; **Show the numbers** lists them as a table.
+- **Privacy.** The page receives totals only, from `app.analytics_summary` and `app.analytics_sales`. No customer names, emails, addresses or IDs reach the browser.
+
 ## Add staff
 
 1. Open **Team** and click **Add staff**, then fill in the name, work email and role.
@@ -107,7 +120,8 @@ Staff accounts are never deleted. **Change role** switches between Admin and Dat
 
 - Signing in as the Super Admin opens the overview with "Good morning", "Good afternoon" or "Good evening" and the first name, and the sidebar shows Overview, Products, Analytics, Team and Settings.
 - A new staff account appears on the Team page as **Waiting for first sign-in**, and changes to **Active** after the person chooses a password.
-- An Admin sees Overview, Products and Settings. A Data Scientist sees Overview, Analytics and Settings. Opening `team.html` sends them to the overview.
+- An Admin sees Overview, Products and Settings. A Data Scientist sees Overview, Analytics and Settings. Opening `team.html` sends them to the overview, and an Admin opening `analytics.html` is sent there too.
+- Analytics opens on Summary with **Simulated data** beside the heading. On the full simulated history, the default filters show "Showing May to Oct 2026, compared with Nov 2025 to Apr 2026". Switching to **Real** before any live orders exist shows "No real data yet".
 - In Settings, choosing **Dark** changes the colours at once, and signing in on another computer opens in dark too. **Match device** follows the computer's own light or dark setting.
 - Saving a new name in Settings updates the initials and the account menu straight away.
 - The icon beside the logo (named **Collapse menu** on hover) shrinks the sidebar to icons, and pressing it again (**Expand menu**) brings the names back. The choice stays after a reload.

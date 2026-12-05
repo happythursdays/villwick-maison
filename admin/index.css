@@ -30,12 +30,3 @@
 .tool-card:has(.tool-link):hover { border-color: var(--outline); }
 .tool-link:focus-visible { outline: none; }
 .tool-link:focus-visible::after { outline: 0.125rem solid var(--outline); outline-offset: 0.1875rem; }
-
-.tool-soon {
-  align-self: flex-start;
-  margin-top: auto;
-  padding: 0.125rem 0.625rem;
-  font-size: var(--fs-xs);
-  color: var(--muted);
-  border: 1px solid var(--line);
-}
