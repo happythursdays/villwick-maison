@@ -88,13 +88,13 @@ Migration 0020 adds the functions the admin Analytics page calls. They run with 
 
 | Function | Tab | Views read |
 | --- | --- | --- |
-| `app.analytics_summary` | Summary | `fact_order_items`, `fact_orders`, `fact_sessions`, `fact_carts`, `dim_product`, `dim_promotion` |
-| `app.analytics_sales` | Sales | `fact_order_items`, `fact_orders`, `fact_sessions`, `dim_product`, `dim_promotion` |
+| `app.analytics_summary` | Summary | `fact_order_items`, `fact_orders`, `session_funnel`, `cart_outcomes`, `dim_product`, `dim_promotion` |
+| `app.analytics_sales` | Sales | `fact_order_items`, `fact_orders`, `dim_product`, `dim_promotion` |
 
+- **Speed.** Counting the funnel from `fact_sessions` reads every row of `app.events` (about 700,000 on the baseline data) and took about 6 seconds on Supabase, past the 8-second limit for requests from the site. Migration 0021 adds `analytics.session_activity`, a table with one row per session (event count, first and last event, the four funnel flags and the bot rule), kept current by statement triggers on `app.events`, and two lean views: `session_funnel` (sessions with those flags) and `cart_outcomes` (the cart abandonment columns of `fact_carts`). They give the same numbers as `fact_sessions` and `fact_carts`; all 92 filter combinations were compared on the baseline data. On a local database, Summary now answers in about 0.6 seconds and Sales in about 0.4 seconds. Reloading the simulation takes about 4 seconds longer because of the triggers.
 - **Period.** The chosen number of calendar months ends with the month of the last session in the chosen data (`synthetic`, `live` or both), so simulated and real data each get their own window. A comparison period that falls before the first session is left out, and one that is only partly covered is flagged.
 - **Filters.** Device and channel split `channel_key` (`device / source`) on the order and cart facts and use `device_type` and `traffic_source` on `fact_sessions`.
 - **Metric rules** are the ones in "Metric to view": revenue is `net_sales` with `revenue_state = 'recognized'`, orders are `is_completed`, conversion uses non-bot sessions that viewed a product, cart abandonment uses decided carts, and the return rate is `refunded_qty / delivered_qty`.
-- On the baseline data each tab answers in about 2 seconds on a local database.
 
 ## Tests
 

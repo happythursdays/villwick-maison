@@ -38,7 +38,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` and `supabase/migrations/0020_dashboard_summary_sales.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so.
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql` and `supabase/migrations/0021_session_activity.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014.
 
 ### 2. Deploy the create-staff function
 
