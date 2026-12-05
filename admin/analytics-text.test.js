@@ -179,3 +179,147 @@ test('refunds show only when they are large', () => {
   const small = text.salesNotes(sales({ now: { ...sales().now, refunds: 1000 } }), 'none');
   assert.ok(!small.join(' ').includes('Refunds'));
 });
+
+// ==========================================
+// 4. Funnel and carts rules
+// ==========================================
+function funnel(overrides = {}) {
+  return {
+    period,
+    now: { viewed: 10000, added_to_cart: 1000, began_checkout: 450, purchased: 300, decided: 1000, abandoned: 550 },
+    visits: {
+      devices: [
+        { device: 'mobile', viewed: 6000, purchased: 120 },
+        { device: 'desktop', viewed: 3500, purchased: 112 },
+        { device: 'tablet', viewed: 150, purchased: 3 }
+      ],
+      signin: { prompted: 400, dropped: 160, by_device: [{ device: 'desktop', prompted: 150, dropped: 45 }, { device: 'mobile', prompted: 250, dropped: 115 }] }
+    },
+    checkout: { started: 450, decided: 450, abandoned: 150, cart_review: 450, shipping: 450, payment: 380, review: 320, purchased: 300 },
+    bands: [
+      { band: '1: under 10,000', decided: 200, abandoned: 130 },
+      { band: '4: 80,000 and over', decided: 400, abandoned: 210 }
+    ],
+    recovery: { abandoned: 550, recovered: 0, median_days: null },
+    ...overrides
+  };
+}
+
+test('funnel notes compare devices with enough visits', () => {
+  const notes = text.funnelTabNotes(funnel());
+  assert.ok(notes.includes('Desktop converts at 3.20% and mobile at 2.00%.'));
+});
+
+test('checkout note names where most checkouts stopped', () => {
+  const notes = text.funnelTabNotes(funnel());
+  assert.ok(notes.includes('33% of checkouts ended without a purchase; the most stopped at shipping details.'));
+});
+
+test('sign-in note names the worst device when the gap is real', () => {
+  const notes = text.funnelTabNotes(funnel());
+  assert.ok(notes.includes('40% of guests asked to sign in at checkout left without signing in or signing up, most often on mobile.'));
+});
+
+test('cart value bands are compared end to end', () => {
+  const notes = text.funnelTabNotes(funnel({ visits: {}, checkout: null }));
+  assert.ok(notes.includes('Carts of ₱80,000 and over are abandoned 53% of the time, against 65% for carts under ₱10,000.'));
+  assert.ok(notes.includes('No abandoned cart led to an order by the same customer within 7 days.'));
+});
+
+test('few visits are flagged', () => {
+  const notes = text.funnelTabNotes(funnel({ now: { ...funnel().now, viewed: 40, added_to_cart: 4, began_checkout: 2, purchased: 1 } }));
+  assert.equal(notes[0], 'Only 40 visits viewed a product, so the percentages can swing widely.');
+});
+
+// ==========================================
+// 5. Products rules
+// ==========================================
+function products(overrides = {}) {
+  return {
+    period,
+    products: [
+      { product_name: 'Etoile Diamond Ring', viewed: 400, added: 20, units: 4, revenue: 600000 },
+      { product_name: 'Fil Mini Hoop Earrings', viewed: 600, added: 54, units: 19, revenue: 300000 },
+      { product_name: 'Noel Diamond Bangle', viewed: 150, added: 3, units: 0, revenue: 0 },
+      { product_name: 'Quiet Ring', viewed: 50, added: 10, units: 1, revenue: 100000 }
+    ],
+    wishlist: [{ category: 'Rings', saved: 80, bought: 4 }, { category: 'Earrings', saved: 20, bought: 1 }],
+    with_ring: { orders: 50, pendant: 12, earrings: 9, another_ring: 4 },
+    ...overrides
+  };
+}
+
+test('product notes cover share, view to cart, unsold, wishlist and rings', () => {
+  const notes = text.productNotes(products());
+  assert.ok(notes.includes('Etoile Diamond Ring brings in 60% of product revenue.'));
+  assert.ok(notes.includes('Fil Mini Hoop Earrings turns the most viewing visits into carts (9.0%) and Noel Diamond Bangle the fewest (2.0%), among products with at least 100 viewing visits.'));
+  assert.ok(notes.includes('1 product was viewed in at least 100 visits but had no completed sale.'));
+  assert.ok(notes.includes('5% of wishlist saves were bought by the same customer within 30 days. A low share is a question to investigate, not proof of a price or trust problem.'));
+  assert.equal(notes.length, 5);
+});
+
+test('products with few views are left out of the ranking', () => {
+  const notes = text.productNotes(products());
+  assert.ok(!notes.join(' ').includes('Quiet Ring turns'));
+});
+
+// ==========================================
+// 6. Pricing rules
+// ==========================================
+function pricing(overrides = {}) {
+  return {
+    period,
+    months: [
+      { month: '2026-05-01', margin_pct: 58, increases: 0 },
+      { month: '2026-06-01', margin_pct: 54.5, increases: 0 },
+      { month: '2026-07-01', margin_pct: 57, increases: 110 }
+    ],
+    repricings: [
+      { date: '2026-07-01', increases: 110, units_before: 90, days_before: 30, units_after: 60, days_after: 30, promo_days_before: 0, promo_days_after: 0 }
+    ],
+    promo_days: [
+      { promotion: true, days: 20, units_per_day: 4.6, margin_pct: 56.8 },
+      { promotion: false, days: 160, units_per_day: 2.8, margin_pct: 58.9 }
+    ],
+    tiers: [
+      { tier: 'Entry', revenue: 10, units: 50 },
+      { tier: 'Signature', revenue: 90, units: 50 }
+    ],
+    metals: [
+      { metal: 'gold', month: '2026-05-01', index: 100 },
+      { metal: 'gold', month: '2026-07-01', index: 112.4 }
+    ],
+    ...overrides
+  };
+}
+
+test('pricing notes tie the low month to the next increase', () => {
+  const notes = text.pricingNotes(pricing());
+  assert.ok(notes.includes('Gross margin ranged from 54.5% in Jun 2026 to 58.0% in May 2026; the lowest month came just before a list-price increase.'));
+});
+
+test('units after an increase are compared per day', () => {
+  const notes = text.pricingNotes(pricing());
+  assert.ok(notes.includes('In the 30 days after a list-price increase, the repriced products sold 33% fewer units a day than in the 30 days before, on average over 1 increase.'));
+});
+
+test('promotions inside the windows make it an association', () => {
+  const notes = text.pricingNotes(pricing({
+    repricings: [{ date: '2026-07-01', increases: 110, units_before: 90, days_before: 30, units_after: 60, days_after: 30, promo_days_before: 5, promo_days_after: 0 }]
+  }));
+  assert.match(notes.join(' '), /so this is an association, not proof of cause/);
+});
+
+test('tiers, promotion days and metals are summarised', () => {
+  const notes = text.pricingNotes(pricing());
+  assert.ok(notes.includes('Promotion days sold 4.6 units a day against 2.8 on other days, at 56.8% margin against 58.9%.'));
+  assert.ok(notes.includes('Signature pieces bring in 90% of revenue from 50% of units sold.'));
+  assert.ok(notes.includes('Gold is 12% above its May 2026 price per gram by Jul 2026.'));
+});
+
+test('new tabs say so when there is no data', () => {
+  const empty = { period: { has_data: false } };
+  assert.deepEqual(text.funnelTabNotes(empty), ['No data matches this choice yet.']);
+  assert.deepEqual(text.productNotes(empty), ['No data matches this choice yet.']);
+  assert.deepEqual(text.pricingNotes(empty), ['No data matches this choice yet.']);
+});

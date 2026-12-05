@@ -86,10 +86,10 @@
           <div class="an-tabs" role="tablist" aria-label="Dashboards">
           <button class="an-tab" role="tab" type="button" id="tab-summary" data-tab="summary" aria-controls="panel-summary" aria-selected="true">Summary</button>
           <button class="an-tab" role="tab" type="button" id="tab-sales" data-tab="sales" aria-controls="panel-sales" aria-selected="false" tabindex="-1">Sales</button>
+          <button class="an-tab" role="tab" type="button" id="tab-products" data-tab="products" aria-controls="panel-products" aria-selected="false" tabindex="-1">Products</button>
+          <button class="an-tab" role="tab" type="button" id="tab-funnel" data-tab="funnel" aria-controls="panel-funnel" aria-selected="false" tabindex="-1">Funnel and carts</button>
+          <button class="an-tab" role="tab" type="button" id="tab-pricing" data-tab="pricing" aria-controls="panel-pricing" aria-selected="false" tabindex="-1">Pricing</button>
           </div>
-          <span class="an-tab is-soon">Products <span class="soon-tag">Soon</span></span>
-          <span class="an-tab is-soon">Funnel and carts <span class="soon-tag">Soon</span></span>
-          <span class="an-tab is-soon">Pricing <span class="soon-tag">Soon</span></span>
         </div>
 
         <!-- Filters apply as soon as they change, so there is no submit button -->
@@ -301,6 +301,219 @@
               <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Gross margin is net product revenue less product cost.</span></p>
             </section>
           </div>
+        </section>
+
+        <section class="an-panel" role="tabpanel" id="panel-products" aria-labelledby="tab-products" hidden>
+          <section class="panel panel-flush" aria-labelledby="productTableTitle">
+            <div class="panel-top table-top">
+              <h2 class="panel-label" id="productTableTitle">Product performance</h2>
+              <div class="filter-group">
+                <label class="sr-only" for="productCategory">Category</label>
+                <select class="select-input filter-select" id="productCategory">
+                  <option value="" selected>All categories</option>
+                  <option>Rings</option>
+                  <option>Necklaces</option>
+                  <option>Earrings</option>
+                  <option>Bracelets</option>
+                </select>
+                <label class="sr-only" for="productSets">Sets and singles</label>
+                <select class="select-input filter-select" id="productSets">
+                  <option value="" selected>Sets and singles</option>
+                  <option value="set">Set pieces only</option>
+                  <option value="single">Single pieces only</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap" tabindex="0">
+              <table class="data-table compact-table product-stats">
+                <caption class="sr-only">Products with viewing visits, share added to cart, units sold, revenue and gross margin. Column buttons sort the table.</caption>
+                <thead><tr><th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="product_name">Product<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="viewed">Views<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="to_cart">View to cart<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="units">Sold<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col" aria-sort="descending"><button class="sort-button" type="button" data-sort="revenue">Revenue<span class="sort-arrow" aria-hidden="true"></span></button></th><th scope="col" aria-sort="none"><button class="sort-button" type="button" data-sort="margin">Margin<span class="sort-arrow" aria-hidden="true"></span></button></th></tr></thead>
+                <tbody id="productRows"></tbody>
+              </table>
+            </div>
+            <div class="table-foot">
+              <p class="panel-note" id="productCount"></p>
+              <nav class="pager" id="productPager" aria-label="Product pages"></nav>
+            </div>
+          </section>
+
+          <div class="an-row an-row-three">
+            <section class="panel" aria-labelledby="wishTitle">
+              <h2 class="panel-label" id="wishTitle">Wishlisted, then bought</h2>
+              <div id="productWishlist"></div>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Share of wishlist saves the same customer bought within 30 days. Saves from the last 30 days of data are left out.</span></p>
+            </section>
+            <section class="panel" aria-labelledby="ringTitle">
+              <h2 class="panel-label" id="ringTitle">Pieces bought with a ring</h2>
+              <div id="productRing"></div>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Orders with a ring from a set. Each bar is the share that also held that piece.</span></p>
+            </section>
+            <section class="panel" aria-labelledby="productNotesTitle tab-products">
+              <h2 class="panel-label" id="productNotesTitle">What the data says</h2>
+              <ul class="note-list" id="productNotes"></ul>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Rule-based text. It updates with the filters above.</span></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="an-panel" role="tabpanel" id="panel-funnel" aria-labelledby="tab-funnel" hidden>
+          <div class="an-row an-row-half">
+            <section class="panel" aria-labelledby="funnelAllTitle">
+              <h2 class="panel-label" id="funnelAllTitle">Overall funnel</h2>
+              <div id="funnelOverall"></div>
+              <p class="panel-note">Visits that viewed a product, bots left out.</p>
+            </section>
+            <section class="panel panel-flush" aria-labelledby="funnelDeviceTitle">
+              <h2 class="panel-label" id="funnelDeviceTitle">By device</h2>
+              <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">Share of product-viewing visits reaching each step, by device</caption>
+                  <thead><tr><th scope="col">Device</th><th scope="col">View</th><th scope="col">Cart</th><th scope="col">Checkout</th><th scope="col">Purchase</th></tr></thead>
+                  <tbody id="funnelDeviceRows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="an-row an-row-three">
+            <section class="panel" aria-labelledby="stepTitle">
+              <h2 class="panel-label" id="stepTitle">Checkout step drop-off</h2>
+              <div id="funnelSteps"></div>
+              <p class="panel-note">Checkouts started in the period, by the furthest step reached.</p>
+            </section>
+            <section class="panel" aria-labelledby="abandonTitle">
+              <h2 class="panel-label" id="abandonTitle">Cart abandonment</h2>
+              <div class="big-figures">
+                <div class="big-figure">
+                  <p class="big-value" id="cartLeftBefore">&ndash;</p>
+                  <p class="kpi-note">Carts left before checkout</p>
+                </div>
+                <div class="big-figure">
+                  <p class="big-value" id="cartLeftDuring">&ndash;</p>
+                  <p class="kpi-note">Checkouts left before purchase</p>
+                </div>
+              </div>
+              <div id="funnelBands"></div>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>A cart is abandoned when no checkout begins within 24 hours of its last activity. Carts still inside that window are not counted yet.</span></p>
+            </section>
+            <section class="panel panel-flush" aria-labelledby="sourceTitle">
+              <h2 class="panel-label" id="sourceTitle">By traffic source</h2>
+              <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">Product-viewing visits and conversion by traffic source</caption>
+                  <thead><tr><th scope="col">Source</th><th scope="col">Visits</th><th scope="col">Conversion</th></tr></thead>
+                  <tbody id="funnelSourceRows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <div class="an-row an-row-three">
+            <section class="panel" aria-labelledby="signinTitle">
+              <h2 class="panel-label" id="signinTitle">Sign-in prompt at checkout</h2>
+              <div class="big-figures">
+                <div class="big-figure">
+                  <p class="big-value" id="signinDropped">&ndash;</p>
+                  <p class="kpi-note">Left without signing in</p>
+                </div>
+                <div class="big-figure">
+                  <p class="big-value" id="signinPrompted">&ndash;</p>
+                  <p class="kpi-note">Visits asked to sign in</p>
+                </div>
+              </div>
+              <div id="funnelSignin"></div>
+              <p class="panel-note">Share of prompted visits that left without signing in or signing up, by device.</p>
+            </section>
+            <section class="panel" aria-labelledby="recoveryTitle">
+              <h2 class="panel-label" id="recoveryTitle">Cart recovery</h2>
+              <div class="big-figures">
+                <div class="big-figure">
+                  <p class="big-value" id="recoveryRate">&ndash;</p>
+                  <p class="kpi-note">Abandoned carts later bought</p>
+                </div>
+                <div class="big-figure">
+                  <p class="big-value" id="recoveryDays">&ndash;</p>
+                  <p class="kpi-note">Median time to the order</p>
+                </div>
+              </div>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>An abandoned cart counts as recovered when the same signed-in customer places an order within 7 days. Guest carts cannot be followed.</span></p>
+            </section>
+            <section class="panel" aria-labelledby="funnelNotesTitle tab-funnel">
+              <h2 class="panel-label" id="funnelNotesTitle">What the data says</h2>
+              <ul class="note-list" id="funnelNotes"></ul>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Rule-based text. It updates with the filters above.</span></p>
+            </section>
+          </div>
+        </section>
+
+        <section class="an-panel" role="tabpanel" id="panel-pricing" aria-labelledby="tab-pricing" hidden>
+          <div class="an-row an-row-wide">
+            <section class="panel" aria-labelledby="marginTrendTitle">
+              <div class="panel-top">
+                <h2 class="panel-label" id="marginTrendTitle">Margin and list-price changes</h2>
+                <p class="panel-unit">Gross margin % by month</p>
+              </div>
+              <div class="chart-host" id="pricingMargin"></div>
+              <ul class="chart-legend">
+                <li><span class="legend-key is-main" aria-hidden="true"></span>Gross margin</li>
+                <li><span class="legend-mark" aria-hidden="true"></span>List-price change that month</li>
+              </ul>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Margin falls when metal costs rise between repricings. Choose All months to see both years.</span></p>
+            </section>
+            <section class="panel" aria-labelledby="pricingNotesTitle tab-pricing">
+              <h2 class="panel-label" id="pricingNotesTitle">What the data says</h2>
+              <ul class="note-list" id="pricingNotes"></ul>
+              <p class="panel-note with-icon"><svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>Rule-based text. It updates with the filters above.</span></p>
+            </section>
+          </div>
+
+          <section class="panel panel-flush" aria-labelledby="repriceTitle">
+            <h2 class="panel-label" id="repriceTitle">Before and after each list-price change</h2>
+            <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">Units a day of the repriced products in the 30 days before and after each change, by order date</caption>
+                  <thead><tr><th scope="col">Date</th><th scope="col">Sizes repriced</th><th scope="col">Average change</th><th scope="col">Units a day before</th><th scope="col">Units a day after</th><th scope="col">Change</th><th scope="col">Promotion days</th></tr></thead>
+                  <tbody id="repriceRows"></tbody>
+                </table>
+              </div>
+            <p class="panel-note table-note">Units of the repriced products ordered in the 30 days before and after, cancelled orders left out. Windows cut short by the edge of the data are averaged over the days available.</p>
+          </section>
+
+          <div class="an-row an-row-half">
+            <section class="panel panel-flush" aria-labelledby="promoDayTitle">
+              <h2 class="panel-label" id="promoDayTitle">Promotion days and other days</h2>
+              <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">Units a day and margin on days with and without a promotion, by order date</caption>
+                  <thead><tr><th scope="col">Days</th><th scope="col">Count</th><th scope="col">Units a day</th><th scope="col">Margin</th></tr></thead>
+                  <tbody id="promoDayRows"></tbody>
+                </table>
+              </div>
+            </section>
+            <section class="panel panel-flush" aria-labelledby="tierTitle">
+              <h2 class="panel-label" id="tierTitle">Price tiers</h2>
+              <div class="table-wrap" tabindex="0">
+                <table class="data-table compact-table">
+                  <caption class="sr-only">Revenue, units and gross margin by price tier</caption>
+                  <thead><tr><th scope="col">Tier</th><th scope="col">Revenue</th><th scope="col">Units</th><th scope="col">Margin</th></tr></thead>
+                  <tbody id="tierRows"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel" aria-labelledby="metalTitle">
+            <div class="panel-top">
+              <h2 class="panel-label" id="metalTitle">Metal prices</h2>
+              <p class="panel-unit">First month shown = 100</p>
+            </div>
+            <div class="chart-host chart-host-small" id="pricingMetals"></div>
+            <ul class="chart-legend">
+              <li><span class="legend-key is-main" aria-hidden="true"></span>Gold</li>
+              <li><span class="legend-key is-compare" aria-hidden="true"></span>Silver</li>
+              <li><span class="legend-key is-third" aria-hidden="true"></span>Platinum</li>
+            </ul>
+          </section>
         </section>
       </main>
     </div>

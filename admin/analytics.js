@@ -37,6 +37,37 @@ document.addEventListener('DOMContentLoaded', () => {
   const salesMargins = document.getElementById('salesMargins');
   const componentRows = document.getElementById('componentRows');
 
+  const productCategory = document.getElementById('productCategory');
+  const productSets = document.getElementById('productSets');
+  const productRows = document.getElementById('productRows');
+  const productCount = document.getElementById('productCount');
+  const productPager = document.getElementById('productPager');
+  const productWishlist = document.getElementById('productWishlist');
+  const productRing = document.getElementById('productRing');
+  const productNotes = document.getElementById('productNotes');
+  const sortButtons = document.querySelectorAll('.sort-button');
+
+  const funnelOverall = document.getElementById('funnelOverall');
+  const funnelDeviceRows = document.getElementById('funnelDeviceRows');
+  const funnelSteps = document.getElementById('funnelSteps');
+  const funnelBands = document.getElementById('funnelBands');
+  const funnelSourceRows = document.getElementById('funnelSourceRows');
+  const funnelSignin = document.getElementById('funnelSignin');
+  const funnelNotes = document.getElementById('funnelNotes');
+  const cartLeftBefore = document.getElementById('cartLeftBefore');
+  const cartLeftDuring = document.getElementById('cartLeftDuring');
+  const signinDropped = document.getElementById('signinDropped');
+  const signinPrompted = document.getElementById('signinPrompted');
+  const recoveryRate = document.getElementById('recoveryRate');
+  const recoveryDays = document.getElementById('recoveryDays');
+
+  const pricingMargin = document.getElementById('pricingMargin');
+  const pricingNotes = document.getElementById('pricingNotes');
+  const repriceRows = document.getElementById('repriceRows');
+  const promoDayRows = document.getElementById('promoDayRows');
+  const tierRows = document.getElementById('tierRows');
+  const pricingMetals = document.getElementById('pricingMetals');
+
   const admin = window.villwickAdmin;
   const text = window.villwickText;
   const charts = window.villwickCharts;
@@ -47,10 +78,18 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   const TAB_LEADS = {
     summary: 'The summary page. A read-only view of the reporting data; source tables cannot be edited from here.',
-    sales: 'Sales performance by period, category and set.'
+    sales: 'Sales performance by period, category and set.',
+    products: 'How each product performs from view to purchase.',
+    funnel: 'Where visitors leave, and where carts are lost.',
+    pricing: 'Margin, list-price changes, promotions and metal costs.'
   };
   const ORIGIN_NAMES = { synthetic: 'Simulated data', live: 'Real data', both: 'Simulated and real data' };
-  const RPC = { summary: 'analytics_summary', sales: 'analytics_sales' };
+  const RPC = {
+    summary: 'analytics_summary', sales: 'analytics_sales', products: 'analytics_products',
+    funnel: 'analytics_funnel', pricing: 'analytics_pricing'
+  };
+  const PAGE_SIZE = 10;
+  const productView = { sort: 'revenue', direction: -1, page: 1 };
 
   // Pinned SheetJS build (Apache 2.0), loaded only when someone asks for Excel
   const SHEETJS = {
@@ -96,9 +135,13 @@ document.addEventListener('DOMContentLoaded', () => {
     panel.removeAttribute('aria-busy');
     if (error) {
       const missing = error.code === 'PGRST202' || error.code === '42883';
+      const slow = error.code === '57014';
+      // The code helps match the problem to the database log
       loadMessage.textContent = missing
-        ? 'The dashboards need migration 0020 in Supabase first.'
-        : admin.friendlyError(error, 'The numbers could not be loaded. Check the connection and try again.');
+        ? `This tab needs migration ${tab === 'summary' || tab === 'sales' ? '0020' : '0022'} in Supabase first.`
+        : slow
+          ? 'The database took too long to answer (code 57014). Try a shorter period.'
+          : `${admin.friendlyError(error, 'The numbers could not be loaded. Check the connection and try again.')}${error.code ? ` (code ${error.code})` : ''}`;
       loadMessage.hidden = false;
       return;
     }
@@ -108,8 +151,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function show(tab, data, f) {
     showShared(data, f);
-    if (tab === 'summary') showSummary(data, f);
-    else showSales(data, f);
+    const views = { summary: showSummary, sales: showSales, products: showProducts, funnel: showFunnel, pricing: showPricing };
+    views[tab](data, f);
   }
 
   // ==========================================
@@ -117,7 +160,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function showShared(data, f) {
     const period = data.period || {};
-    const hasCompare = Boolean(data.before);
+    // Products and Pricing show one period; the comparison applies to the other tabs
+    const usesCompare = activeTab !== 'products' && activeTab !== 'pricing';
+    const hasCompare = usesCompare && Boolean(period.prev_from);
     document.body.classList.toggle('has-compare', hasCompare);
     document.querySelectorAll('.compare-name').forEach((node) => {
       node.textContent = f.compare === 'last_year' ? 'Same months last year' : 'Previous period';
@@ -133,6 +178,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (hasCompare) {
         line += `, compared with ${text.rangeLabel(period.prev_from, period.prev_to)}`;
         if (!period.prev_complete) line += ' (only partly covered by the data)';
+      } else if (!usesCompare) {
+        line += '. This tab has no comparison';
       } else if (f.compare !== 'none') {
         line += '. No earlier data to compare with';
       }
@@ -203,6 +250,7 @@ document.addEventListener('DOMContentLoaded', () => {
       tipLabels: trend.map((m) => text.monthName(m.month)),
       series,
       format: (value, axis) => (axis ? text.moneyShort(value).replace('₱', '') : text.money(value)),
+      labelWidth: trend.length > 12 ? 5.5 : 4.5,
       ariaLabel: `Revenue by month, ${text.rangeLabel(data.period?.from, data.period?.to)}, ${total} in total. Use the left and right arrow keys to read each month. The numbers are also in the table below.`
     });
 
@@ -364,7 +412,247 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 7. Tabs
+  // 7. Shared table helper
+  // ==========================================
+  // rows: arrays of cell text; the first cell is the row heading
+  function fillRows(body, rows, empty, columns) {
+    body.textContent = '';
+    if (!rows.length) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = columns;
+      cell.textContent = empty;
+      row.appendChild(cell);
+      body.appendChild(row);
+      return;
+    }
+    rows.forEach((cells) => {
+      const row = document.createElement('tr');
+      cells.forEach((value, c) => {
+        const cell = document.createElement(c === 0 ? 'th' : 'td');
+        if (c === 0) cell.scope = 'row';
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+      body.appendChild(row);
+    });
+  }
+
+  const share = (part, whole, digits = 0) => (whole > 0 ? text.pct((part / whole) * 100, digits) : '–');
+
+  // ==========================================
+  // 8. Products tab
+  // ==========================================
+  const productValue = {
+    product_name: (p) => p.product_name.toLowerCase(),
+    viewed: (p) => p.viewed,
+    to_cart: (p) => (p.viewed > 0 ? p.added / p.viewed : -1),
+    units: (p) => p.units,
+    revenue: (p) => p.revenue,
+    margin: (p) => (p.revenue > 0 ? p.gross_margin / p.revenue : -1)
+  };
+
+  function filteredProducts(data) {
+    const category = productCategory?.value || '';
+    const sets = productSets?.value || '';
+    return (data.products || []).filter((p) => (!category || p.category === category)
+      && (!sets || (sets === 'set' ? Boolean(p.set_name) : !p.set_name)));
+  }
+
+  function showProducts(data, f) {
+    showNotes(productNotes, text.productNotes(data));
+    renderProductTable(data);
+
+    charts.barList(productWishlist, (data.wishlist || []).map((w) => ({
+      label: w.category,
+      value: w.saved > 0 ? (w.bought / w.saved) * 100 : 0,
+      display: share(w.bought, w.saved),
+      note: `${text.count(w.bought)} of ${text.count(w.saved)} saves`
+    })), { empty: 'No wishlist saves old enough to judge.' });
+
+    const ring = data.with_ring || {};
+    charts.barList(productRing, ring.orders > 0 ? [
+      { label: 'Pendant of the same set', value: (ring.pendant / ring.orders) * 100, display: share(ring.pendant, ring.orders), note: `${text.count(ring.pendant)} of ${text.count(ring.orders)} orders` },
+      { label: 'Earrings of the same set', value: (ring.earrings / ring.orders) * 100, display: share(ring.earrings, ring.orders), note: `${text.count(ring.earrings)} of ${text.count(ring.orders)} orders` },
+      { label: 'Another ring', value: (ring.another_ring / ring.orders) * 100, display: share(ring.another_ring, ring.orders), note: `${text.count(ring.another_ring)} of ${text.count(ring.orders)} orders` }
+    ] : [], { max: 100, empty: 'No orders with a set ring for these filters.' });
+  }
+
+  function renderProductTable(data) {
+    if (!data) return;
+    const list = filteredProducts(data);
+    const value = productValue[productView.sort];
+    list.sort((a, b) => {
+      const x = value(a);
+      const y = value(b);
+      return (x < y ? -1 : x > y ? 1 : 0) * productView.direction || a.product_name.localeCompare(b.product_name);
+    });
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    productView.page = Math.min(productView.page, pages);
+    const start = (productView.page - 1) * PAGE_SIZE;
+    fillRows(productRows, list.slice(start, start + PAGE_SIZE).map((p) => [
+      p.product_name,
+      text.count(p.viewed),
+      share(p.added, p.viewed, 1),
+      text.count(p.units),
+      text.moneyShort(p.revenue),
+      share(p.gross_margin, p.revenue)
+    ]), 'No products match these filters.', 6);
+
+    productCount.textContent = list.length
+      ? `${start + 1} to ${Math.min(start + PAGE_SIZE, list.length)} of ${list.length} products`
+      : '';
+    productPager.textContent = '';
+    if (pages > 1) {
+      for (let page = 1; page <= pages; page += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pager-button';
+        button.textContent = String(page);
+        button.setAttribute('aria-label', `Page ${page}`);
+        if (page === productView.page) button.setAttribute('aria-current', 'page');
+        button.addEventListener('click', () => { productView.page = page; renderProductTable(currentResult()); });
+        productPager.appendChild(button);
+      }
+    }
+    sortButtons.forEach((button) => {
+      const active = button.dataset.sort === productView.sort;
+      button.closest('th').setAttribute('aria-sort', active ? (productView.direction > 0 ? 'ascending' : 'descending') : 'none');
+    });
+  }
+
+  sortButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const key = button.dataset.sort;
+      // Names start A to Z; numbers start with the largest
+      productView.direction = productView.sort === key ? -productView.direction : (key === 'product_name' ? 1 : -1);
+      productView.sort = key;
+      productView.page = 1;
+      renderProductTable(currentResult());
+    });
+  });
+  [productCategory, productSets].forEach((select) => select?.addEventListener('change', () => {
+    productView.page = 1;
+    renderProductTable(currentResult());
+  }));
+
+  // ==========================================
+  // 9. Funnel and carts tab
+  // ==========================================
+  const STEP_LABELS = [
+    ['cart_review', 'Cart review'], ['shipping', 'Shipping details'], ['payment', 'Payment'], ['review', 'Review'], ['purchased', 'Purchase completed']
+  ];
+
+  function showFunnel(data) {
+    const now = data.now || {};
+    const visits = data.visits || {};
+    showNotes(funnelNotes, text.funnelTabNotes(data));
+
+    const viewed = now.viewed || 0;
+    charts.barList(funnelOverall, viewed ? text.FUNNEL_STEPS.map((step) => ({
+      label: step.label, value: now[step.key], display: share(now[step.key], viewed), note: `${text.count(now[step.key])} visits`
+    })) : [], { max: viewed });
+
+    fillRows(funnelDeviceRows, (visits.devices || []).map((d) => [
+      capital(d.device), '100%', share(d.added_to_cart, d.viewed), share(d.began_checkout, d.viewed), share(d.purchased, d.viewed, 1)
+    ]), 'No visits for these filters.', 5);
+
+    const checkout = data.checkout || {};
+    charts.barList(funnelSteps, checkout.started > 0 ? STEP_LABELS.map(([key, label]) => ({
+      label, value: checkout[key], display: share(checkout[key], checkout.started), note: `${text.count(checkout[key])} checkouts`
+    })) : [], { max: checkout.started, empty: 'No checkouts started for these filters.' });
+
+    cartLeftBefore.textContent = now.abandonment == null ? '–' : text.pct(now.abandonment, 0);
+    cartLeftDuring.textContent = share(checkout.abandoned, checkout.decided);
+    charts.barList(funnelBands, (data.bands || []).map((b) => ({
+      label: capital(text.BAND_NAMES[b.band] || b.band),
+      value: b.decided > 0 ? (b.abandoned / b.decided) * 100 : 0,
+      display: share(b.abandoned, b.decided),
+      note: `${text.count(b.abandoned)} of ${text.count(b.decided)} carts`
+    })), { max: 100 });
+
+    fillRows(funnelSourceRows, (visits.sources || []).map((src) => [
+      SOURCE_NAMES[src.source] || capital(src.source), text.count(src.viewed), share(src.purchased, src.viewed, 1)
+    ]), 'No visits for these filters.', 3);
+
+    const signin = visits.signin || {};
+    signinDropped.textContent = share(signin.dropped, signin.prompted);
+    signinPrompted.textContent = text.count(signin.prompted);
+    charts.barList(funnelSignin, (signin.by_device || []).map((d) => ({
+      label: capital(d.device),
+      value: d.prompted > 0 ? (d.dropped / d.prompted) * 100 : 0,
+      display: share(d.dropped, d.prompted),
+      note: `${text.count(d.dropped)} of ${text.count(d.prompted)} visits`
+    })), { max: 100, empty: 'No sign-in prompts for these filters.' });
+
+    const recovery = data.recovery || {};
+    recoveryRate.textContent = share(recovery.recovered, recovery.abandoned);
+    recoveryDays.textContent = recovery.median_days == null ? '–' : `${recovery.median_days} ${recovery.median_days === 1 ? 'day' : 'days'}`;
+  }
+
+  // ==========================================
+  // 10. Pricing tab
+  // ==========================================
+  function showPricing(data) {
+    showNotes(pricingNotes, text.pricingNotes(data));
+    const months = data.months || [];
+    const marks = months.map((m, i) => (m.increases + m.decreases > 0 ? i : -1)).filter((i) => i >= 0);
+    charts.lineChart(pricingMargin, {
+      labels: months.map((m) => text.monthName(m.month, months.length > 12)),
+      tipLabels: months.map((m) => text.monthName(m.month)),
+      noDots: months.length > 12,
+      labelWidth: months.length > 12 ? 5.5 : 4.5,
+      series: [{ name: 'Gross margin', style: 'main', values: months.map((m) => m.margin_pct) }],
+      format: (value, axis) => (value == null ? '–' : axis ? `${Math.round(value)}%` : text.pct(value)),
+      fit: 2,
+      marks,
+      markNotes: months.map((m) => (m.increases + m.decreases > 0
+        ? `${text.count(m.increases + m.decreases)} sizes repriced, ${m.avg_change_pct > 0 ? '+' : ''}${m.avg_change_pct}% on average`
+        : '')),
+      ariaLabel: `Gross margin by month, ${text.rangeLabel(data.period?.from, data.period?.to)}, with ${marks.length} months of list-price changes marked. Use the left and right arrow keys to read each month.`
+    });
+
+    fillRows(repriceRows, (data.repricings || []).map((r) => {
+      const before = r.days_before > 0 ? r.units_before / r.days_before : null;
+      const after = r.days_after > 0 ? r.units_after / r.days_after : null;
+      const diff = text.change(after, before);
+      const promo = r.promo_days_before + r.promo_days_after;
+      return [
+        text.dayName(r.date), text.count(r.variants), `${r.avg_change_pct > 0 ? '+' : ''}${text.pct(r.avg_change_pct)}`,
+        before == null ? '–' : before.toFixed(1), after == null ? '–' : after.toFixed(1),
+        diff === null ? '–' : `${diff > 0 ? '+' : diff < 0 ? '−' : ''}${Math.abs(Math.round(diff))}%`,
+        promo > 0 ? `${r.promo_days_before} before, ${r.promo_days_after} after` : 'None'
+      ];
+    }), 'No list-price changes in these months.', 7);
+
+    fillRows(promoDayRows, (data.promo_days || []).map((d) => [
+      d.promotion ? 'Promotion days' : 'Other days', text.count(d.days), d.units_per_day == null ? '–' : d.units_per_day.toFixed(1), text.pct(d.margin_pct)
+    ]), 'No orders in these months.', 4);
+
+    const totalRevenue = (data.tiers || []).reduce((sum, t) => sum + t.revenue, 0);
+    fillRows(tierRows, (data.tiers || []).map((t) => [
+      t.tier, `${text.moneyShort(t.revenue)} (${share(t.revenue, totalRevenue)})`, text.count(t.units), share(t.gross_margin, t.revenue)
+    ]), 'No completed orders in these months.', 4);
+
+    const metalMonths = [...new Set((data.metals || []).map((m) => m.month))].sort();
+    const series = [['gold', 'Gold', 'main'], ['silver', 'Silver', 'compare'], ['platinum', 'Platinum', 'third']].map(([metal, name, style]) => ({
+      name, style, values: metalMonths.map((month) => (data.metals.find((m) => m.metal === metal && m.month === month) || {}).index ?? null)
+    }));
+    charts.lineChart(pricingMetals, {
+      labels: metalMonths.map((m) => text.monthName(m, metalMonths.length > 12)),
+      tipLabels: metalMonths.map((m) => text.monthName(m)),
+      series,
+      format: (value) => (value == null ? '–' : value.toFixed(0)),
+      fit: 10,
+      height: 12,
+      noDots: true,
+      labelWidth: 4,
+      ariaLabel: 'Gold, silver and platinum prices per gram by month, indexed to the first month shown. Use the left and right arrow keys to read each month.'
+    });
+  }
+
+  // ==========================================
+  // 11. Tabs
   // ==========================================
   function openTab(tab, focus = false) {
     if (!RPC[tab]) tab = 'summary';
@@ -396,7 +684,7 @@ document.addEventListener('DOMContentLoaded', () => {
   filterForm.addEventListener('change', () => load(activeTab));
 
   // ==========================================
-  // 8. Downloads
+  // 12. Downloads
   // ==========================================
   function currentResult() {
     return results[filterKey(activeTab, filters())];
@@ -423,6 +711,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ]
     }];
     if (!period.has_data) return tables;
+    if (activeTab === 'products') return tables.concat(productTables(data));
+    if (activeTab === 'funnel') return tables.concat(funnelTables(data));
+    if (activeTab === 'pricing') return tables.concat(pricingTables(data));
 
     const trendRows = (data.trend || []).map((m, i) => {
       const old = (data.trend_before || [])[i];
@@ -479,6 +770,116 @@ document.addEventListener('DOMContentLoaded', () => {
       tables.push({ name: 'What the data says', columns: ['Note'], rows: text.salesNotes(data, f.compare).map((n) => [n]) });
     }
     return tables;
+  }
+
+
+  const pctOf = (part, whole) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : '');
+
+  function productTables(data) {
+    return [
+      {
+        name: 'Products',
+        columns: ['Product', 'Category', 'Collection', 'Metal', 'Price tier', 'Set', 'Visits that viewed', 'Visits that added to cart', 'View to cart (%)',
+          'Units sold', 'Revenue (PHP)', 'Gross margin (PHP)', 'Margin (%)', 'Items delivered', 'Items refunded', 'Revenue then (PHP)'],
+        rows: (data.products || []).map((p) => [p.product_name, p.category, p.collection, p.metal, p.price_tier, p.set_name || '',
+          p.viewed, p.added, pctOf(p.added, p.viewed), p.units, p.revenue, p.gross_margin, pctOf(p.gross_margin, p.revenue),
+          p.delivered_units, p.refunded_units, p.revenue_before ?? ''])
+      },
+      {
+        name: 'Wishlisted then bought',
+        columns: ['Category', 'Wishlist saves', 'Bought within 30 days', 'Share (%)'],
+        rows: (data.wishlist || []).map((w) => [w.category, w.saved, w.bought, pctOf(w.bought, w.saved)])
+      },
+      {
+        name: 'Pieces bought with a ring',
+        columns: ['Piece', 'Orders with a set ring', 'Orders that also held it', 'Share (%)'],
+        rows: [['Pendant of the same set', 'pendant'], ['Earrings of the same set', 'earrings'], ['Another ring', 'another_ring']]
+          .map(([label, key]) => [label, data.with_ring?.orders ?? 0, data.with_ring?.[key] ?? 0, pctOf(data.with_ring?.[key], data.with_ring?.orders)])
+      },
+      { name: 'What the data says', columns: ['Note'], rows: text.productNotes(data).map((n) => [n]) }
+    ];
+  }
+
+  function funnelTables(data) {
+    const now = data.now || {};
+    const visits = data.visits || {};
+    const checkout = data.checkout || {};
+    return [
+      {
+        name: 'Funnel',
+        columns: ['Step', 'Visits', 'Share of product views (%)'],
+        rows: text.FUNNEL_STEPS.map((s) => [s.label, now[s.key] ?? 0, pctOf(now[s.key], now.viewed)])
+      },
+      {
+        name: 'By device',
+        columns: ['Device', 'Viewed a product', 'Added to cart', 'Began checkout', 'Purchased', 'Conversion (%)'],
+        rows: (visits.devices || []).map((d) => [capital(d.device), d.viewed, d.added_to_cart, d.began_checkout, d.purchased, pctOf(d.purchased, d.viewed)])
+      },
+      {
+        name: 'Checkout steps',
+        columns: ['Step', 'Checkouts reaching it', 'Share of started (%)'],
+        rows: STEP_LABELS.map(([key, label]) => [label, checkout[key] ?? 0, pctOf(checkout[key], checkout.started)])
+      },
+      {
+        name: 'Cart abandonment',
+        columns: ['Cart value', 'Decided carts', 'Abandoned', 'Abandonment (%)'],
+        rows: [['All carts', now.decided ?? 0, now.abandoned ?? 0, now.abandonment ?? '']]
+          .concat((data.bands || []).map((b) => [text.BAND_NAMES[b.band] || b.band, b.decided, b.abandoned, pctOf(b.abandoned, b.decided)]))
+      },
+      {
+        name: 'Checkout abandonment',
+        columns: ['Checkouts decided', 'Ended without purchase', 'Checkout abandonment (%)'],
+        rows: [[checkout.decided ?? 0, checkout.abandoned ?? 0, pctOf(checkout.abandoned, checkout.decided)]]
+      },
+      {
+        name: 'By traffic source',
+        columns: ['Source', 'Viewed a product', 'Purchased', 'Conversion (%)'],
+        rows: (visits.sources || []).map((src) => [SOURCE_NAMES[src.source] || src.source, src.viewed, src.purchased, pctOf(src.purchased, src.viewed)])
+      },
+      {
+        name: 'Sign-in prompt',
+        columns: ['Device', 'Visits asked to sign in', 'Left without signing in', 'Drop-off (%)'],
+        rows: [['All devices', visits.signin?.prompted ?? 0, visits.signin?.dropped ?? 0, pctOf(visits.signin?.dropped, visits.signin?.prompted)]]
+          .concat((visits.signin?.by_device || []).map((d) => [capital(d.device), d.prompted, d.dropped, pctOf(d.dropped, d.prompted)]))
+      },
+      {
+        name: 'Cart recovery',
+        columns: ['Abandoned carts', 'Recovered within 7 days', 'Recovery (%)', 'Median days to the order'],
+        rows: [[data.recovery?.abandoned ?? 0, data.recovery?.recovered ?? 0, pctOf(data.recovery?.recovered, data.recovery?.abandoned), data.recovery?.median_days ?? '']]
+      },
+      { name: 'What the data says', columns: ['Note'], rows: text.funnelTabNotes(data).map((n) => [n]) }
+    ];
+  }
+
+  function pricingTables(data) {
+    return [
+      {
+        name: 'Margin by month',
+        columns: ['Month', 'Revenue (PHP)', 'Gross margin (PHP)', 'Margin (%)', 'Sizes repriced up', 'Sizes repriced down', 'Average change (%)'],
+        rows: (data.months || []).map((m) => [m.month.slice(0, 7), m.revenue, m.gross_margin, m.margin_pct ?? '', m.increases, m.decreases, m.avg_change_pct ?? ''])
+      },
+      {
+        name: 'Price changes',
+        columns: ['Date', 'Sizes repriced', 'Increases', 'Average change (%)', 'Units in 30 days before', 'Days before', 'Units in 30 days after', 'Days after', 'Promotion days before', 'Promotion days after'],
+        rows: (data.repricings || []).map((r) => [r.date, r.variants, r.increases, r.avg_change_pct, r.units_before, r.days_before, r.units_after, r.days_after, r.promo_days_before, r.promo_days_after])
+      },
+      {
+        name: 'Promotion days',
+        columns: ['Days', 'Count', 'Units ordered', 'Units a day', 'Margin (%)'],
+        rows: (data.promo_days || []).map((d) => [d.promotion ? 'Promotion days' : 'Other days', d.days, d.units, d.units_per_day ?? '', d.margin_pct ?? ''])
+      },
+      {
+        name: 'Price tiers',
+        columns: ['Tier', 'Revenue (PHP)', 'Units sold', 'Gross margin (PHP)', 'Margin (%)'],
+        rows: (data.tiers || []).map((t) => [t.tier, t.revenue, t.units, t.gross_margin, pctOf(t.gross_margin, t.revenue)])
+      },
+      {
+        name: 'Metal prices',
+        columns: ['Month', 'Metal', 'PHP per gram', 'Index (first month = 100)'],
+        rows: (data.metals || []).map((m) => [m.month.slice(0, 7), capital(m.metal), m.php_per_gram, m.index])
+      },
+      { name: 'What the data says', columns: ['Note'], rows: text.pricingNotes(data).map((n) => [n]) }
+    ];
   }
 
   const fileName = (extension) => {
@@ -574,7 +975,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // ==========================================
-  // 9. Start
+  // 13. Start
   // ==========================================
   admin.ready.then((staff) => {
     if (!staff || !admin.client) return;

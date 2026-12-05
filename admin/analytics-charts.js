@@ -33,15 +33,31 @@ document.addEventListener('DOMContentLoaded', () => {
       host.textContent = '';
       const rem = remPx();
       const width = Math.max(host.clientWidth, 280);
-      const height = Math.round(15 * rem);
+      const height = Math.round((options.height || 15) * rem);
       const pad = { top: rem * 0.75, right: rem * 0.75, bottom: rem * 1.75, left: rem * 3.25 };
       const plotW = width - pad.left - pad.right;
       const plotH = height - pad.top - pad.bottom;
       const count = options.labels.length;
       const all = options.series.flatMap((s) => s.values).filter((v) => Number.isFinite(v));
-      const top = niceMax(Math.max(...all, 0));
+      // Zero-based by default; options.fit zooms in on the data's own range (for rates and indexes)
+      let bottom = 0;
+      let top = niceMax(Math.max(...all, 0));
+      let ticks = 4;
+      if (options.fit && all.length) {
+        // Grid lines land on whole steps, doubling the step until there are 6 lines or fewer
+        let step = options.fit;
+        const lowest = Math.min(...all);
+        const highest = Math.max(...all);
+        do {
+          bottom = Math.max(Math.floor(lowest / step) * step, 0);
+          top = Math.ceil(highest / step) * step;
+          if (top - bottom < step * 2) top = bottom + step * 2;
+          ticks = Math.round((top - bottom) / step);
+          if (ticks > 6) step *= 2;
+        } while (ticks > 6);
+      }
       const x = (i) => pad.left + (count === 1 ? plotW / 2 : (plotW * i) / (count - 1));
-      const y = (v) => pad.top + plotH - (plotH * v) / top;
+      const y = (v) => pad.top + plotH - (plotH * (v - bottom)) / (top - bottom);
 
       const svg = make('svg', {
         class: 'line-chart', width, height, viewBox: `0 0 ${width} ${height}`,
@@ -49,17 +65,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }, host);
 
       // Recessive grid and y labels
-      for (let t = 0; t <= 4; t += 1) {
-        const value = (top * t) / 4;
+      for (let t = 0; t <= ticks; t += 1) {
+        const value = bottom + ((top - bottom) * t) / ticks;
         make('line', { class: 'chart-grid', x1: pad.left, x2: width - pad.right, y1: y(value), y2: y(value) }, svg);
         const label = make('text', { class: 'chart-axis', x: pad.left - rem * 0.5, y: y(value), 'text-anchor': 'end', 'dominant-baseline': 'middle' }, svg);
         label.textContent = options.format(value, true);
       }
 
       // Month labels; long ranges show every second or third month
-      const every = count > 18 ? 3 : count > 9 ? 2 : 1;
+      // As many month labels as fit the width; the last month is always labelled
+      const fits = Math.max(2, Math.floor(plotW / (rem * (options.labelWidth || 4.5))));
+      const every = Math.max(1, Math.ceil(count / fits));
       options.labels.forEach((text, i) => {
-        if (i % every && i !== count - 1) return;
+        const shown = i === count - 1 || (i % every === 0 && count - 1 - i >= every);
+        if (!shown) return;
         const label = make('text', { class: 'chart-axis', x: x(i), y: height - rem * 0.4, 'text-anchor': count === 1 ? 'middle' : i === 0 ? 'start' : i === count - 1 ? 'end' : 'middle' }, svg);
         label.textContent = text;
       });
@@ -70,14 +89,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const points = series.values.map((v, i) => (Number.isFinite(v) ? [x(i), y(v)] : null)).filter(Boolean);
         if (!points.length) return;
         const path = points.map(([px, py], i) => `${i ? 'L' : 'M'}${px.toFixed(1)},${py.toFixed(1)}`).join(' ');
-        if (series.style === 'main' && points.length > 1) {
-          const base = y(0).toFixed(1);
+        if (series.style === 'main' && points.length > 1 && !options.fit) {
+          const base = y(bottom).toFixed(1);
           make('path', { class: 'chart-area', d: `${path} L${points[points.length - 1][0].toFixed(1)},${base} L${points[0][0].toFixed(1)},${base} Z` }, svg);
         }
         make('path', { class: `chart-line is-${series.style}`, d: path }, svg);
-        if (series.style === 'main') {
+        if (series.style === 'main' && !options.noDots) {
           points.forEach(([px, py]) => make('circle', { class: 'chart-dot', cx: px, cy: py, r: rem * 0.3 }, svg));
         }
+      });
+
+      // Marked months, such as list-price changes: a short tick under the plot
+      (options.marks || []).forEach((i) => {
+        make('path', { class: 'chart-mark', d: `M${x(i) - rem * 0.35},${pad.top + plotH + rem * 0.45} L${x(i) + rem * 0.35},${pad.top + plotH + rem * 0.45} L${x(i)},${pad.top + plotH - rem * 0.05} Z` }, svg);
       });
 
       // Crosshair and tooltip: the pointer finds the nearest month anywhere over the plot
@@ -109,6 +133,12 @@ document.addEventListener('DOMContentLoaded', () => {
           row.append(value, ' ', name);
           tip.appendChild(row);
         });
+        if (options.markNotes && options.markNotes[active]) {
+          const note = document.createElement('p');
+          note.className = 'chart-tip-note';
+          note.textContent = options.markNotes[active];
+          tip.appendChild(note);
+        }
         tip.hidden = false;
         const left = Math.min(Math.max(x(active) + rem * 0.75, 0), width - tip.offsetWidth);
         tip.style.left = `${x(active) + rem * 0.75 + tip.offsetWidth > width ? x(active) - tip.offsetWidth - rem * 0.75 : left}px`;

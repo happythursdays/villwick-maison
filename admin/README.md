@@ -38,7 +38,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql` and `supabase/migrations/0021_session_activity.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014.
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014. 0022 adds the Products, Funnel and carts, and Pricing tabs; until it runs, those tabs say so.
 
 ### 2. Deploy the create-staff function
 
@@ -89,15 +89,18 @@ The admin site keeps its sign-in separate from the shop (storage key `vw-admin-a
 
 ## Analytics
 
-- **Tabs.** Summary and Sales are built. Products, Funnel and carts, and Pricing show **Soon**. Customers, Returns and Data quality are Phase 2.
+- **Tabs.** Summary, Sales, Products, Funnel and carts, and Pricing. Customers, Returns and Data quality are Phase 2.
 - **Summary** shows revenue, completed orders, average order value, conversion, cart abandonment and return rate, each with its change against the comparison period; the revenue trend; the conversion funnel; the top five products; orders by device; and the promotion calendar.
 - **Sales** shows revenue by month and by category, sets bought whole or piece by piece, the revenue components from gross sales to net product revenue (shipping and tax tracked apart), and gross margin by category.
+- **Products** lists every product with the visits that viewed it, the share of those that added it to the cart, units sold, revenue and gross margin. Column headings sort the table, 10 products to a page, with category and set filters of its own. Below it: wishlist saves bought within 30 days by category, and the pieces bought with a set ring.
+- **Funnel and carts** shows the funnel overall, by device and by traffic source; checkout steps reached; cart abandonment overall and by cart value, and checkout abandonment, always as separate figures; the checkout sign-in prompt and its drop-off by device; and cart recovery within 7 days.
+- **Pricing** shows gross margin by month with the months of list-price changes marked; units a day of the repriced products in the 30 days before and after each change, with the promotion days inside each window; promotion days against other days; price tiers; and gold, silver and platinum prices per gram, indexed to the first month shown. Choose **All months** to see both years. Products and Pricing show one period, so the comparison filter does not apply there.
 - **Filters.** Last 3, 6 or 12 months or all months, ending with the last month of data; compared with the months before, the same months a year earlier, or nothing; device; and channel. Every panel follows the same filters.
 - **Data switch.** Simulated (the default), Real (sign-ups and orders from the live shop, `data_origin = 'live'`) or Both. The label beside the heading always names the data on screen, and downloads carry it too.
 - **What the data says** is rule-based: fixed sentences filled from the numbers in `analytics-text.js`. Revenue changes during promotions are described as associations, not causes, and small samples are flagged first. The tests run with `node --test analytics-text.test.js` from this folder (Node 18 or later, nothing to install).
 - **Downloads.** CSV gives every table of the tab in one file. Excel gives one sheet per table, using SheetJS 0.20.3 (Apache 2.0) from its own CDN, loaded only when Excel is clicked and pinned with an integrity hash. PDF opens the print dialog with a print layout; choose **Save as PDF**.
 - **Charts** are plain SVG and HTML. Hovering the trend chart, or focusing it and pressing the arrow keys, shows each month; **Show the numbers** lists them as a table.
-- **Privacy.** The page receives totals only, from `app.analytics_summary` and `app.analytics_sales`. No customer names, emails, addresses or IDs reach the browser.
+- **Privacy.** The page receives totals only, from `app.analytics_summary`, `app.analytics_sales`, `app.analytics_products`, `app.analytics_funnel` and `app.analytics_pricing`. No customer names, emails, addresses or IDs reach the browser.
 
 ## Add staff
 

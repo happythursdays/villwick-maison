@@ -73,6 +73,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.18 (Dec 4, 2026): admin access kept to the version 1 roles. The design canvas gives Admins Orders, Returns and Customers screens; those stay Phase 2, so the admin sidebar shows Products to Admins, Analytics to Data Scientists and Team to Super Admins only.
 - v0.19 (Dec 4, 2026): admin Analytics page, first part. The Summary and Sales tabs are built with the shared parts every tab uses: filters (last 3, 6 or 12 months or all months, a comparison with the months before or the same months last year, device and channel), a Simulated, Real or Both data switch that opens on Simulated, rule-based "What the data says" text with tests, and CSV, Excel (SheetJS, Apache 2.0) and PDF (print) downloads. Migration 0020 adds role-checked functions that read the analytics views and return totals only. The tabs follow this blueprint: Summary, Sales (with sets), Products, Funnel and carts (with the sign-in prompt and checkout steps) and Pricing; Customers, Returns and Data quality wait for Phase 2.
 - v0.20 (Dec 5, 2026): dashboard speed fix (migration 0021). The Summary tab timed out on Supabase because the funnel was counted from every stored event on each request. A summary table, `analytics.session_activity`, keeps one row per session with its funnel flags and is updated by triggers whenever events are added, changed or removed, so live orders and simulator reloads appear at once. The dashboards read it through `analytics.session_funnel`, and cart abandonment through the lean `analytics.cart_outcomes`. The numbers are unchanged.
+- v0.21 (Dec 5, 2026): admin Analytics page complete for version 1. The Products, Funnel and carts, and Pricing tabs are built (migration 0022). Products follows the design canvas, with a sortable product table, wishlist-to-purchase by category and the pieces bought with a set ring. Funnel and carts follows the design canvas and adds the checkout sign-in prompt; cart abandonment and checkout abandonment are shown as separate figures. Pricing was designed with the owner: margin by month with list-price changes marked, units before and after each change, promotion days against other days, price tiers and indexed metal prices. Products and Pricing show one period. The rule-based text covers every tab.
 
 ## 3. Brand and business context (proposed)
 
@@ -683,11 +684,11 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
 - [ ] **M6 Must-have dashboards**
   - [ ] Role-based access: Super Admin, Admin and Data Scientist, enforced with Row Level Security and tested
   - [x] Dashboard pages read the `analytics` views only (no personal data). Done Dec 4, 2026: migration 0020 functions return totals only
-  - [ ] Rule-based interpretation: plain-language text generated from the numbers, with tests (Summary and Sales done Dec 4, 2026)
-  - [ ] Downloads: CSV and Excel for every table, PDF for the table or chart on screen (Summary and Sales done Dec 4, 2026)
+  - [x] Rule-based interpretation: plain-language text generated from the numbers, with tests. Done Dec 5, 2026: every tab, 30 tests in `admin/analytics-text.test.js`
+  - [x] Downloads: CSV and Excel for every table, PDF for the table or chart on screen. Done Dec 5, 2026: every tab; PDF prints the open tab
   - [x] Admin product management: add, edit and archive (no delete). Done Dec 3, 2026; photo uploads wait for photo hosting
-  - [ ] Sales and product performance pages (Summary and Sales done Dec 4, 2026; Products next)
-  - [ ] Funnel and abandonment pages, including the sign-in prompt
+  - [x] Sales and product performance pages. Done Dec 5, 2026: Summary, Sales, Products and Pricing tabs
+  - [x] Funnel and abandonment pages, including the sign-in prompt. Done Dec 5, 2026: Funnel and carts tab
 - [ ] **M7 Next tier**
   - [ ] Wishlist, returns, reviews, and the extra staff roles (Business, Finance, Analyst, Merchandiser, Support), invitations, MFA, audit log, and AI-written interpretation or forecasting
   - [ ] Device and traffic segmentation, cart recovery, customer segments, and light inventory with stockouts

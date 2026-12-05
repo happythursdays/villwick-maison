@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
     return `${sign}₱${Math.round(size)}`;
   };
 
+  const capitalize = (word) => (word ? word[0].toUpperCase() + word.slice(1) : '');
+
   const count = (value) => (isNumber(value) ? Math.round(value).toLocaleString('en-PH') : '–');
 
   const pct = (value, digits = 1) => (isNumber(value) ? `${value.toFixed(digits)}%` : '–');
@@ -31,6 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const monthName = (text, withYear = true) => {
     const [year, month] = dateParts(text);
     return withYear ? `${MONTHS[month - 1]} ${year}` : MONTHS[month - 1];
+  };
+
+  const dayName = (text) => {
+    const [year, month, day] = dateParts(text);
+    return `${day} ${MONTHS[month - 1]} ${year}`;
   };
 
   const rangeLabel = (from, to) => {
@@ -245,8 +252,172 @@ document.addEventListener('DOMContentLoaded', () => {
     return notes.slice(0, 5);
   }
 
+
+  // ==========================================
+  // 6. Funnel and carts tab
+  // ==========================================
+  const rate = (part, whole) => (whole > 0 ? (part / whole) * 100 : null);
+  const DEVICE_NAMES = { mobile: 'mobile', desktop: 'desktop', tablet: 'tablet' };
+  const STEP_NAMES = { cart_review: 'cart review', shipping: 'shipping details', payment: 'payment', review: 'review', purchased: 'purchase' };
+  const BAND_NAMES = {
+    '1: under 10,000': 'under ₱10,000',
+    '2: 10,000 to 30,000': '₱10,000 to ₱30,000',
+    '3: 30,000 to 80,000': '₱30,000 to ₱80,000',
+    '4: 80,000 and over': '₱80,000 and over'
+  };
+
+  function deviceGapNote(devices) {
+    const usable = (devices || []).filter((d) => d.viewed >= 200);
+    if (usable.length < 2) return null;
+    const conv = (d) => rate(d.purchased, d.viewed);
+    const sorted = [...usable].sort((a, b) => conv(b) - conv(a));
+    const high = sorted[0];
+    const low = sorted[sorted.length - 1];
+    if (conv(high) - conv(low) < 0.5) return null;
+    return `${capitalize(high.device)} converts at ${pct(conv(high), 2)} and ${low.device} at ${pct(conv(low), 2)}.`;
+  }
+
+  function checkoutNote(checkout) {
+    if (!checkout || !(checkout.decided > 0)) return null;
+    const steps = ['cart_review', 'shipping', 'payment', 'review', 'purchased'];
+    let worst = null;
+    for (let i = 1; i < steps.length; i += 1) {
+      const lost = checkout[steps[i - 1]] - checkout[steps[i]];
+      if (!worst || lost > worst.lost) worst = { lost, after: steps[i - 1] };
+    }
+    const share = rate(checkout.abandoned, checkout.decided);
+    let text = `${pct(share, 0)} of checkouts ended without a purchase`;
+    if (worst && worst.lost > 0) text += `; the most stopped at ${STEP_NAMES[worst.after]}`;
+    return `${text}.`;
+  }
+
+  function signinNote(signin) {
+    if (!signin || !(signin.prompted >= 20)) return null;
+    let text = `${pct(rate(signin.dropped, signin.prompted), 0)} of guests asked to sign in at checkout left without signing in or signing up`;
+    const devices = (signin.by_device || []).filter((d) => d.prompted >= 20);
+    if (devices.length >= 2) {
+      const worst = devices.reduce((a, b) => (rate(b.dropped, b.prompted) > rate(a.dropped, a.prompted) ? b : a));
+      const best = devices.reduce((a, b) => (rate(b.dropped, b.prompted) < rate(a.dropped, a.prompted) ? b : a));
+      if (rate(worst.dropped, worst.prompted) - rate(best.dropped, best.prompted) >= 5) {
+        text += `, most often on ${DEVICE_NAMES[worst.device] || worst.device}`;
+      }
+    }
+    return `${text}.`;
+  }
+
+  function bandNote(bands) {
+    const usable = (bands || []).filter((b) => b.decided >= 30);
+    if (usable.length < 2) return null;
+    const first = usable[0];
+    const last = usable[usable.length - 1];
+    const a = rate(first.abandoned, first.decided);
+    const b = rate(last.abandoned, last.decided);
+    if (Math.abs(a - b) < 5) return `Cart abandonment is similar across cart values, about ${pct((a + b) / 2, 0)}.`;
+    return `Carts of ${BAND_NAMES[last.band] || last.band} are abandoned ${pct(b, 0)} of the time, against ${pct(a, 0)} for carts ${BAND_NAMES[first.band] || first.band}.`;
+  }
+
+  function recoveryNote(recovery) {
+    if (!recovery || !(recovery.abandoned > 0)) return null;
+    if (recovery.recovered === 0) return 'No abandoned cart led to an order by the same customer within 7 days.';
+    return `${pct(rate(recovery.recovered, recovery.abandoned))} of abandoned carts led to an order within 7 days.`;
+  }
+
+  function funnelTabNotes(data) {
+    if (!data?.period?.has_data) return ['No data matches this choice yet.'];
+    const visits = data.visits || {};
+    const notes = [
+      data.now?.viewed > 0 && data.now.viewed < 100 ? `Only ${count(data.now.viewed)} visits viewed a product, so the percentages can swing widely.` : null,
+      funnelNote(data.now),
+      deviceGapNote(visits.devices),
+      checkoutNote(data.checkout),
+      signinNote(visits.signin),
+      bandNote(data.bands),
+      recoveryNote(data.recovery)
+    ].filter(Boolean);
+    return notes.slice(0, 5);
+  }
+
+  // ==========================================
+  // 7. Products tab
+  // ==========================================
+  const MIN_VIEWS = 100;
+
+  function productNotes(data) {
+    if (!data?.period?.has_data) return ['No data matches this choice yet.'];
+    const products = data.products || [];
+    const total = products.reduce((sum, p) => sum + p.revenue, 0);
+    const notes = [];
+    if (total > 0) {
+      const top = products.reduce((a, b) => (b.revenue > a.revenue ? b : a));
+      notes.push(`${top.product_name} brings in ${pct(rate(top.revenue, total), 0)} of product revenue.`);
+    }
+    const viewed = products.filter((p) => p.viewed >= MIN_VIEWS);
+    if (viewed.length >= 2) {
+      const toCart = (p) => rate(p.added, p.viewed);
+      const sorted = [...viewed].sort((a, b) => toCart(b) - toCart(a));
+      notes.push(`${sorted[0].product_name} turns the most viewing visits into carts (${pct(toCart(sorted[0]))}) and ${sorted[sorted.length - 1].product_name} the fewest (${pct(toCart(sorted[sorted.length - 1]))}), among products with at least ${MIN_VIEWS} viewing visits.`);
+    }
+    const unsold = products.filter((p) => p.viewed >= MIN_VIEWS && p.units === 0).length;
+    if (unsold > 0) notes.push(`${count(unsold)} ${unsold === 1 ? 'product was' : 'products were'} viewed in at least ${MIN_VIEWS} visits but had no completed sale.`);
+    const saved = (data.wishlist || []).reduce((sum, w) => sum + w.saved, 0);
+    const bought = (data.wishlist || []).reduce((sum, w) => sum + w.bought, 0);
+    if (saved >= 20) {
+      notes.push(`${pct(rate(bought, saved), 0)} of wishlist saves were bought by the same customer within 30 days. A low share is a question to investigate, not proof of a price or trust problem.`);
+    }
+    const ring = data.with_ring;
+    if (ring && ring.orders >= 10) {
+      notes.push(`${pct(rate(ring.pendant, ring.orders), 0)} of orders with a set ring also held the pendant of the same set.`);
+    }
+    return notes.slice(0, 5);
+  }
+
+  // ==========================================
+  // 8. Pricing tab
+  // ==========================================
+  function pricingNotes(data) {
+    if (!data?.period?.has_data) return ['No data matches this choice yet.'];
+    const notes = [];
+    const months = (data.months || []).filter((m) => m.margin_pct !== null && m.margin_pct !== undefined);
+    if (months.length >= 2) {
+      const low = months.reduce((a, b) => (b.margin_pct < a.margin_pct ? b : a));
+      const high = months.reduce((a, b) => (b.margin_pct > a.margin_pct ? b : a));
+      let text = `Gross margin ranged from ${pct(low.margin_pct)} in ${monthName(low.month)} to ${pct(high.margin_pct)} in ${monthName(high.month)}`;
+      const all = data.months || [];
+      const index = all.findIndex((m) => m.month === low.month);
+      if (index >= 0 && all[index + 1] && all[index + 1].increases > 0) text += '; the lowest month came just before a list-price increase';
+      notes.push(`${text}.`);
+    }
+    const ups = (data.repricings || []).filter((r) => r.increases > 0 && r.days_before > 0 && r.days_after > 0 && r.units_before > 0);
+    if (ups.length) {
+      const changes = ups.map((r) => change(r.units_after / r.days_after, r.units_before / r.days_before));
+      const average = changes.reduce((sum, c) => sum + c, 0) / changes.length;
+      const overlap = ups.some((r) => r.promo_days_before > 0 || r.promo_days_after > 0);
+      notes.push(`In the 30 days after a list-price increase, the repriced products sold ${Math.abs(average).toFixed(0)}% ${average < 0 ? 'fewer' : 'more'} units a day than in the 30 days before, on average over ${ups.length} ${ups.length === 1 ? 'increase' : 'increases'}.${overlap ? ' Promotions fall inside some of these windows, so this is an association, not proof of cause.' : ''}`);
+    }
+    const promo = (data.promo_days || []).find((d) => d.promotion);
+    const other = (data.promo_days || []).find((d) => !d.promotion);
+    if (promo && other && promo.days > 0 && other.days > 0) {
+      notes.push(`Promotion days sold ${promo.units_per_day.toFixed(1)} units a day against ${other.units_per_day.toFixed(1)} on other days, at ${pct(promo.margin_pct)} margin against ${pct(other.margin_pct)}.`);
+    }
+    const tiers = data.tiers || [];
+    const revenue = tiers.reduce((sum, t) => sum + t.revenue, 0);
+    const units = tiers.reduce((sum, t) => sum + t.units, 0);
+    if (revenue > 0 && units > 0) {
+      const top = tiers.reduce((a, b) => (b.revenue > a.revenue ? b : a));
+      notes.push(`${top.tier} pieces bring in ${pct(rate(top.revenue, revenue), 0)} of revenue from ${pct(rate(top.units, units), 0)} of units sold.`);
+    }
+    const metals = data.metals || [];
+    const gold = metals.filter((m) => m.metal === 'gold');
+    if (gold.length >= 2) {
+      const last = gold[gold.length - 1];
+      const diff = last.index - 100;
+      if (Math.abs(diff) >= 1) notes.push(`Gold is ${Math.abs(diff).toFixed(0)}% ${diff > 0 ? 'above' : 'below'} its ${monthName(gold[0].month)} price per gram by ${monthName(last.month)}.`);
+    }
+    return notes.slice(0, 5);
+  }
+
   window.villwickText = {
-    money, moneyShort, count, pct, monthName, rangeLabel, change, pointChange, compareLabel,
-    FUNNEL_STEPS, summaryNotes, salesNotes
+    money, moneyShort, count, pct, monthName, dayName, rangeLabel, change, pointChange, compareLabel,
+    FUNNEL_STEPS, BAND_NAMES, summaryNotes, salesNotes, funnelTabNotes, productNotes, pricingNotes
   };
 });
