@@ -79,6 +79,7 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.24 (Dec 5, 2026): admin design review against common signs of AI-made sites. The sign-in pages lose their small uppercase labels above the heading; the overview drops its link cards (the sidebar already lists every page) and its four number tiles, and now shows the last six months of store figures (Super Admin and Data Scientist) and the catalog as one sentence with the "Needs attention" list (Super Admin and Admin); page leads that only described the page are removed from Analytics and Settings. Demo accounts use role names (Demo Super Admin, Demo Admin, Demo Data Scientist).
 - v0.25 (Dec 5, 2026): admin layout pass. Page content is capped at 80rem and centered on wide screens; the type scale is one step larger (body 17px); the overview shows its three store figures larger, stacked beside a revenue-by-month chart. Shared chart styles move from analytics.css to a new charts.css.
 - v0.26 (Dec 5, 2026): M7 gains a list of admin additions taken from a review of common admin dashboard features: a recent-changes list, an empty and loading state check, the Phase 2 customer service screens, staff MFA and sales by region. Chat, mail, kanban, calendar, colour skins, live counters and command palettes were reviewed and left out because they do not fit a single jewelry store.
+- v0.27 (Dec 5, 2026): admin audit. All admin pages pass the accessibility check in light and dark at 1440, 1024 and 820 pixels with no sideways scrolling. Open items are noted in the checklist: the role-based access test (M6), the SheetJS credit and photo hosting before deployment (M2).
 
 ## 3. Brand and business context (proposed)
 
@@ -672,6 +673,8 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [x] Registration and login, with guests blocked from checkout; password reset and an account page with orders, profile and dark mode
   - [x] Simulated checkout: shipping, payment, confirmation. Card fields take published test numbers only; real card numbers are refused and cleared, and card details never leave the browser
   - [ ] Add the demo banner, privacy notice, terms, and credits pages, then deploy (compare Cloudflare, Vercel, Netlify, and Render)
+    - [ ] Credits: add SheetJS 0.20.3 (Apache 2.0), used for the admin Excel downloads
+    - [ ] Photos: the admin sign-in, change-password and phone pages and the product pictures load from the `jewelry pics` folder, which stays off GitHub. Choose photo hosting before deploying, or these pictures are missing online
 - [ ] **M3 Tracking**
   - [ ] Build the `track()` wrapper that writes to OpenPanel and Supabase
   - [ ] Emit every must-have event with the full contract
@@ -688,6 +691,10 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [x] Add basic data tests (no orphan keys, no negative prices, valid status order)
 - [ ] **M6 Must-have dashboards**
   - [ ] Role-based access: Super Admin, Admin and Data Scientist, enforced with Row Level Security and tested
+    - [ ] Demo Admin: only Products opens; typing the address of Analytics or Team is blocked
+    - [ ] Demo Data Scientist: only Analytics opens; Products and Team are blocked
+    - [ ] Demo Super Admin: every page opens, and every save shows the demo message
+    - [ ] Private Super Admin: changes save
   - [x] Dashboard pages read the `analytics` views only (no personal data). Done Dec 4, 2026: migration 0020 functions return totals only
   - [x] Rule-based interpretation: plain-language text generated from the numbers, with tests. Done Dec 5, 2026: every tab, 30 tests in `admin/analytics-text.test.js`
   - [x] Downloads: CSV and Excel for every table, PDF for the table or chart on screen. Done Dec 5, 2026: every tab; PDF prints the open tab
