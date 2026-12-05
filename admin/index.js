@@ -1,32 +1,26 @@
-// Staff overview: greeting, what the role can do, the catalog summary and links to the tools
+// Staff overview: greeting, the last six months of store figures and the catalog check
 document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 1. Elements
   // ==========================================
   const greetingText = document.getElementById('greeting');
   const deniedMessage = document.getElementById('deniedMessage');
+  const storeRevenue = document.getElementById('storeRevenue');
+  const storeChange = document.getElementById('storeChange');
+  const storeTrend = document.getElementById('storeTrend');
+  const storeOrders = document.getElementById('storeOrders');
+  const storeConversion = document.getElementById('storeConversion');
+  const storeNote = document.getElementById('storeNote');
+  const catalogLine = document.getElementById('catalogLine');
   const catalogMessage = document.getElementById('catalogMessage');
-  const statActive = document.getElementById('statActive');
-  const statCategories = document.getElementById('statCategories');
-  const statArchived = document.getElementById('statArchived');
-  const statSizes = document.getElementById('statSizes');
-  const statMargin = document.getElementById('statMargin');
   const attentionList = document.getElementById('attentionList');
   const attentionNote = document.getElementById('attentionNote');
 
   if (!greetingText) return;
 
   const { client, ready, friendlyError } = window.villwickAdmin;
+  const STORE_ROLES = ['super_admin', 'data_scientist'];
   const CATALOG_ROLES = ['super_admin', 'admin'];
-
-  // ==========================================
-  // 2. Role descriptions
-  // ==========================================
-  const ROLE_TEXT = {
-    super_admin: 'Full access to products, analytics and the team.',
-    admin: 'Access to products: add, edit and archive them.',
-    data_scientist: 'Access to analytics and downloads, with no personal data and no catalog changes.'
-  };
 
   // Greeting follows the store's clock (Manila), not the visitor's
   function greeting() {
@@ -36,8 +30,68 @@ document.addEventListener('DOMContentLoaded', () => {
     return 'Good evening';
   }
 
+  const missingMigration = (error) => error && (error.code === 'PGRST202' || error.code === '42883');
+  const count = (value) => Number(value || 0).toLocaleString('en-PH');
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthName = (text) => {
+    const [year, month] = String(text).split('-').map(Number);
+    return `${MONTHS[month - 1]} ${year}`;
+  };
+
   // ==========================================
-  // 3. Catalog summary (Super Admin and Admin)
+  // 2. Last six months (Super Admin and Data Scientist)
+  // ==========================================
+  const moneyShort = (value) => {
+    const size = Math.abs(value || 0);
+    if (size >= 1e6) return `₱${(size / 1e6).toFixed(size >= 1e7 ? 1 : 2).replace(/\.?0+$/, '')}M`;
+    if (size >= 1e3) return `₱${Math.round(size / 1e3)}K`;
+    return `₱${Math.round(size)}`;
+  };
+
+  async function loadStore() {
+    if (!client || !storeRevenue) return;
+    const { data, error } = await client.rpc('analytics_summary', {
+      p_months: 6, p_compare: 'previous', p_device: null, p_source: null, p_origin: 'synthetic'
+    });
+    if (error) {
+      storeNote.textContent = missingMigration(error)
+        ? 'These figures need migration 0020 in Supabase first.'
+        : friendlyError(error, 'The figures could not be loaded. Analytics has the full view.');
+      return;
+    }
+    const period = data?.period;
+    if (!period?.has_data) {
+      storeNote.textContent = 'No simulated data yet.';
+      return;
+    }
+    const now = data.now || {};
+    const before = data.before;
+    storeRevenue.textContent = moneyShort(now.revenue);
+    if (before && before.revenue > 0) {
+      const change = Math.round(((now.revenue - before.revenue) / before.revenue) * 100);
+      storeChange.textContent = `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change)}%`;
+    }
+    storeOrders.textContent = count(now.orders);
+    storeConversion.textContent = now.conversion == null ? '–' : `${now.conversion}%`;
+    storeNote.textContent = `Simulated data, ${monthName(period.from)} to ${monthName(period.to)}${before ? '; the change compares with the 6 months before' : ''}.`;
+
+    // Same chart as the Analytics page, without the comparison line
+    const charts = window.villwickCharts;
+    const trend = data.trend || [];
+    if (charts && storeTrend && trend.length) {
+      charts.lineChart(storeTrend, {
+        labels: trend.map((m) => monthName(m.month).split(' ')[0]),
+        tipLabels: trend.map((m) => monthName(m.month)),
+        series: [{ name: 'Revenue', style: 'main', values: trend.map((m) => m.revenue) }],
+        format: (value, axis) => (axis ? moneyShort(value).replace('₱', '') : `₱${Math.round(value).toLocaleString('en-PH')}`),
+        height: 12,
+        ariaLabel: `Revenue by month, ${monthName(period.from)} to ${monthName(period.to)}. Use the left and right arrow keys to read each month.`
+      });
+    }
+  }
+
+  // ==========================================
+  // 3. Catalog (Super Admin and Admin)
   // ==========================================
   const ISSUE_TEXT = {
     below_cost: () => 'A size is priced below its unit cost',
@@ -46,21 +100,22 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   async function loadCatalog() {
-    if (!client || !statActive) return;
+    if (!client || !catalogLine) return;
     const { data, error } = await client.rpc('staff_catalog_overview');
     if (error) {
-      const missing = error.code === 'PGRST202' || error.code === '42883';
-      catalogMessage.textContent = missing
-        ? 'The catalog summary needs migration 0023 in Supabase first.'
-        : friendlyError(error, 'The catalog summary could not be loaded.');
+      catalogLine.textContent = '';
+      catalogMessage.textContent = missingMigration(error)
+        ? 'The catalog check needs migration 0023 in Supabase first.'
+        : friendlyError(error, 'The catalog check could not be loaded.');
       catalogMessage.hidden = false;
       return;
     }
-    statActive.textContent = data.active.toLocaleString('en-PH');
-    statCategories.textContent = (data.by_category || []).map((c) => `${c.category} ${c.active}`).join(' · ');
-    statArchived.textContent = data.archived.toLocaleString('en-PH');
-    statSizes.textContent = data.sizes_on_sale.toLocaleString('en-PH');
-    statMargin.textContent = data.avg_margin_pct == null ? '–' : `${data.avg_margin_pct}%`;
+    // One sentence instead of a row of number tiles
+    const categories = (data.by_category || []).map((c) => `${c.category.toLowerCase()} ${c.active}`).join(', ');
+    let line = `${count(data.active)} active products (${categories}), ${count(data.sizes_on_sale)} sizes on sale`;
+    if (data.avg_margin_pct != null) line += ` at an average margin of ${data.avg_margin_pct}%`;
+    line += data.archived ? `. ${count(data.archived)} archived.` : '.';
+    catalogLine.textContent = line;
 
     attentionList.textContent = '';
     (data.attention || []).forEach((item) => {
@@ -87,8 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
       attentionList.appendChild(row);
     });
     attentionNote.textContent = data.attention?.length
-      ? `Checks: a size below cost, a margin under ${data.thin_margin_pct}%, or an active product with no size on sale.`
-      : `All active products look fine: no size below cost, no margin under ${data.thin_margin_pct}%, and every product has a size on sale.`;
+      ? `Flagged: a size below cost, a margin under ${data.thin_margin_pct}%, or no size on sale.`
+      : `Nothing to fix: no size below cost, no margin under ${data.thin_margin_pct}%, and every active product has a size on sale.`;
   }
 
   // ==========================================
@@ -96,9 +151,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   ready.then((staff) => {
     if (!staff) return;
-    const firstName = staff.display_name.split(' ')[0];
-    greetingText.textContent = `${greeting()}, ${firstName}. ${ROLE_TEXT[staff.role] || ''}`;
+    // Demo accounts have role names, not first names, so they get the full name
+    const name = staff.is_demo ? staff.display_name : staff.display_name.split(' ')[0];
+    greetingText.textContent = `${greeting()}, ${name}.`;
     if (deniedMessage && new URLSearchParams(location.search).has('denied')) deniedMessage.hidden = false;
+    if (STORE_ROLES.includes(staff.role)) loadStore();
     if (CATALOG_ROLES.includes(staff.role)) loadCatalog();
   });
 });

@@ -20,7 +20,7 @@ Access follows the blueprint's version 1 roles. The design canvas also shows Ord
 | --- | --- | --- |
 | Staff sign in | `signin.html`, `auth.css`, `auth.js` | Anyone |
 | Choose a password | `change-password.html`, `auth.css`, `auth.js` | Staff signing in with a temporary password for the first time |
-| Overview | `index.html`, `index.css`, `index.js` | All staff; the catalog summary shows for Super Admins and Admins |
+| Overview | `index.html`, `index.css`, `index.js` | All staff; store figures show for Super Admins and Data Scientists, the catalog check for Super Admins and Admins |
 | Products | `products.html`, `products.css`, `products.js` | Super Admin and Admin |
 | Add or edit product | `product-edit.html`, `products.css`, `product-edit.js` | Super Admin and Admin |
 | Analytics | `analytics.html`, `analytics.css`, `analytics.js`, `analytics-charts.js`, `analytics-text.js` | Super Admin and Data Scientist |
@@ -38,7 +38,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014. 0022 adds the Products, Funnel and carts, and Pricing tabs; until it runs, those tabs say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview.
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary tab can fail with code 57014. 0022 adds the Products, Funnel and carts, and Pricing tabs; until it runs, those tabs say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview. `supabase/migrations/0024_demo_staff_accounts.sql` adds the demo account rules.
 
 ### 2. Deploy the create-staff function
 
@@ -79,9 +79,11 @@ The admin site keeps its sign-in separate from the shop (storage key `vw-admin-a
 
 ## Overview
 
-- **Your tools** links to the pages the role can open.
-- **Catalog at a glance** (Super Admins and Admins) counts active and archived products, the sizes on sale and their average margin at today's list price and unit cost, with active products by category.
-- **Needs attention** lists active products with a size priced below its unit cost, a size with a margin under 50% (the catalog normally sits at 55% to 65%), or no size on sale, each with an Edit link. When nothing is flagged, the panel says so.
+- **Last 6 months** (Super Admins and Data Scientists) shows simulated revenue with its change, completed orders and conversion, a small revenue-by-month chart (the same chart as Analytics, without the comparison line) and a link to Analytics.
+- **Catalog** (Super Admins and Admins) sums up the catalog in one sentence: active products by category, sizes on sale and their average margin at today's list price and unit cost, and archived products.
+- **Needs attention** lists active products with a size priced below its unit cost, a size with a margin under 50% (the catalog normally sits at 55% to 65%), or no size on sale, each with an Edit link.
+
+The sidebar is the only menu; the overview has no separate link cards.
 
 ## Products
 
@@ -117,9 +119,27 @@ The admin site keeps its sign-in separate from the shop (storage key `vw-admin-a
 
 Staff accounts are never deleted. **Change role** switches between Admin and Data Scientist. **Archive** turns an account off, and **Restore** turns it back on. Nobody can change their own account, and Super Admin accounts are changed by hand in Supabase.
 
+## Look and copy
+
+The admin site avoids the common signs of template or AI-made design: no gradients, rounded cards, emoji icons, arrows on links, zero-padded numbers or small uppercase labels above headings. Colours are the brand's own ivory, sage, espresso and gold. Panels are used for dashboards and forms only; summaries are written as sentences or plain rows of figures instead of number tiles, and every sentence on a page has a job (a rule, a definition or a status). On wide screens the page content stops at 80rem (about 1,280px) and sits in the middle, so lines and tables do not stretch from edge to edge. Body text is 17px; chart styles shared by Overview and Analytics live in `charts.css`.
+
+## Demo accounts
+
+The portfolio lists demo logins for the Super Admin, Admin and Data Scientist roles. They use made-up addresses on `villwick.example`, a domain reserved for examples, so no mail is ever sent to them.
+
+- Demo accounts open every page of their role and show the same data as any other account.
+- Changes are refused by the database (migration 0024): products, sizes and prices, staff names, roles and archiving, new staff accounts, and the account's own password. The page shows "This is a demo account, so changes are not saved."
+- The top bar shows the role with "· Demo". Colour mode still works, saved in that browser only.
+- On the Team page, a demo Super Admin sees "Hidden in the demo" instead of the email of any real account.
+- The owner keeps a private, non-demo Super Admin for real changes. A demo account's password can still be reset from the SQL editor.
+
+Marking an account as demo is done by hand in the SQL editor (`update app.staff_profiles set is_demo = true where staff_id = ...`), so personal emails never appear in the repository.
+
 ## Common questions
 
 **Why temporary passwords instead of invitation emails?** Supabase's built-in email only reaches members of the Supabase project team, at about 2 emails an hour. Invitation emails can replace temporary passwords once a custom email provider is connected.
+
+**Who handles orders, returns and customer questions?** Nobody in version 1. Orders, Returns and Customers screens and the Support role are Phase 2. Real orders placed in the shop stay at "paid" (or "placed" for cash on delivery), so they never complete and the Real data switch shows no revenue yet. Deletion and takedown requests arrive through the contact on the privacy page and are handled by hand in Supabase.
 
 **A staff member forgot their password.** Version 1 has no reset email for staff. In **Authentication**, then **Users**, open the user and send a password recovery, or set a new password, then ask them to change it after signing in.
 

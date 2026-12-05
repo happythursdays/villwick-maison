@@ -1,56 +1,32 @@
 /* ==========================================
-   1. Tool cards
+   1. Overview panels
    ========================================== */
-.tool-section { display: flex; flex-direction: column; gap: var(--space-xs); }
-
-.tool-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.tool-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2xs);
-  padding: 1.375rem;
-  background: var(--pbg);
-  border: 1px solid var(--line);
-}
-.tool-card h2 { font-size: var(--fs-xl); }
-.tool-card p { font-size: var(--fs-sm); color: var(--muted); }
-
-/* The heading link covers the whole card */
-.tool-link { text-decoration: none; }
-.tool-link::after { content: ''; position: absolute; inset: 0; }
-.tool-card:has(.tool-link):hover { border-color: var(--outline); }
-.tool-link:focus-visible { outline: none; }
-.tool-link:focus-visible::after { outline: 0.125rem solid var(--outline); outline-offset: 0.1875rem; }
-
-/* ==========================================
-   2. Catalog summary
-   ========================================== */
-.catalog-section { display: flex; flex-direction: column; gap: var(--space-sm); }
+.overview-panel { gap: var(--space-sm); }
 .section-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs); }
 
-.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1.25rem; }
-.stat-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 1.375rem;
-  background: var(--pbg);
-  border: 1px solid var(--line);
-}
-.stat-value { font-family: var(--serif); font-size: clamp(1.75rem, 1.4rem + 0.8vw, 2.25rem); line-height: 1.15; color: var(--text); }
-.stat-note { font-size: var(--fs-sm); color: var(--muted); }
+/* Links styled as buttons keep the 44px target and sit on the row's centre line */
+.overview-panel .link-button { display: inline-flex; align-items: center; justify-self: end; }
 
-.attention-panel { gap: var(--space-xs); }
+/* Store figures on the left, the revenue trend on the right; stacked on narrow screens */
+.store-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-md) var(--space-xl); align-items: start; }
+@media (min-width: 64em) {
+  .store-body { grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 2fr); }
+}
+.figure-list { display: flex; flex-direction: column; gap: var(--space-md); margin: 0; }
+.figure-list div { display: flex; flex-direction: column; gap: 0.25rem; }
+.figure-list dt { font-size: var(--fs-sm); color: var(--muted); }
+.figure-list dd { margin: 0; font-family: var(--serif); font-size: clamp(2rem, 1.6rem + 1vw, 2.75rem); line-height: 1.1; color: var(--text); }
+.figure-change { font-family: var(--sans); font-size: var(--fs-base); color: var(--body); }
+.store-chart { display: flex; flex-direction: column; gap: var(--space-2xs); margin: 0; min-width: 0; }
+
+.catalog-line { max-width: 60rem; font-size: var(--fs-lg); color: var(--body); }
+.sub-heading { margin-top: var(--space-xs); font-family: var(--sans); font-size: var(--fs-md); font-weight: 500; }
+
+/* ==========================================
+   2. Needs attention
+   ========================================== */
 .attention-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.attention-list:empty { display: none; }
 .attention-item {
   display: grid;
   grid-template-columns: minmax(10rem, 1.2fr) minmax(6rem, 0.6fr) minmax(12rem, 2fr) auto;
@@ -69,6 +45,3 @@
   .attention-item { grid-template-columns: 1fr auto; }
   .attention-category, .attention-issue { grid-column: 1 / -1; }
 }
-
-/* Links styled as buttons keep the 44px target and sit on the row's centre line */
-.catalog-section .link-button { display: inline-flex; align-items: center; justify-self: end; }

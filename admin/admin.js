@@ -60,6 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // Database errors raised on purpose carry readable text; anything else gets a general message
+  const DEMO_TEXT = 'This is a demo account, so changes are not saved.';
+
   const friendlyError = (error, fallback) => {
     const readable = ['P0001', '22023', '42501'];
     return error && readable.includes(error.code) && error.message ? error.message : fallback;
@@ -74,9 +76,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!sessionData?.session) return null;
     // Row level security returns only the signed-in person's own staff row
     const columns = 'staff_id, display_name, role, is_active, must_change_password';
-    let { data, error } = await client.from('staff_profiles').select(`${columns}, theme_preference`).maybeSingle();
-    // Before migration 0018 there is no theme column; read the rest so sign-in still works
-    if (error && error.code === '42703') ({ data, error } = await client.from('staff_profiles').select(columns).maybeSingle());
+    // Newer columns first; before migrations 0024 (is_demo) and 0018 (theme) fall back so sign-in still works
+    // A missing column (42703) or a column not yet granted (42501) falls back, so sign-in never breaks
+    const retry = (problem) => problem && (problem.code === '42703' || problem.code === '42501');
+    let { data, error } = await client.from('staff_profiles').select(`${columns}, theme_preference, is_demo`).maybeSingle();
+    if (retry(error)) ({ data, error } = await client.from('staff_profiles').select(`${columns}, theme_preference`).maybeSingle());
+    if (retry(error)) ({ data, error } = await client.from('staff_profiles').select(columns).maybeSingle());
     if (error || !data) return { notStaff: true };
     return { ...data, email: sessionData.session.user?.email || '' };
   }
@@ -101,7 +106,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (current) current.setAttribute('aria-current', 'page');
 
     const roleName = ROLE_NAMES[staff.role] || staff.role;
-    if (roleChip) roleChip.textContent = roleName;
+    // Demo accounts say so in the top bar; the database refuses their changes
+    if (roleChip) roleChip.textContent = staff.is_demo ? `${roleName} · Demo` : roleName;
+    if (staff.is_demo) document.body.dataset.demo = 'true';
     if (avatarInitials) avatarInitials.textContent = initials(staff.display_name);
     if (menuName) menuName.textContent = staff.display_name;
     if (menuEmail) menuEmail.textContent = staff.email;
@@ -216,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   window.villwickAdmin = {
-    client, ready, ROLE_NAMES, escapeHtml, safeNext, friendlyError, loadStaff, signOut, setTheme,
+    client, ready, ROLE_NAMES, DEMO_TEXT, escapeHtml, safeNext, friendlyError, loadStaff, signOut, setTheme,
     getTheme: () => themeMode, fillShell, hidePasswords, formatPeso, photoFor, staff: null
   };
 

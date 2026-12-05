@@ -17,7 +17,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const changeMessage = document.getElementById('changeMessage');
   const changeLead = document.getElementById('changeLead');
   const changeTitle = document.getElementById('changeTitle');
-  const changeEyebrow = document.getElementById('changeEyebrow');
   const changeBack = document.getElementById('changeBack');
   const changeSignOut = document.getElementById('changeSignOut');
 
@@ -100,11 +99,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!staff) return;
       // Opened from the account menu rather than at first sign-in
       if (!staff.must_change_password) {
-        if (changeEyebrow) changeEyebrow.textContent = 'MY ACCOUNT';
         if (changeTitle) changeTitle.textContent = 'Change your password';
         if (changeLead) changeLead.textContent = 'Choose a new password for this staff account.';
         if (changeBack) changeBack.hidden = false;
         if (changeSignOut) changeSignOut.hidden = true;
+      }
+      // Demo accounts keep their published password
+      if (staff.is_demo) {
+        changeButton.disabled = true;
+        if (changeLead) changeLead.textContent = 'This is a demo account, so the password cannot be changed.';
       }
       // Lets password managers save the new password under the right account
       const { data } = await client.auth.getUser();

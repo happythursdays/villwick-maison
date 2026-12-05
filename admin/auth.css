@@ -23,7 +23,6 @@
 }
 
 .auth-main .wordmark { align-self: flex-start; margin-bottom: var(--space-md); }
-.auth-eyebrow { font-size: 0.8125rem; letter-spacing: 0.28em; color: var(--label); }
 .auth-lead { color: var(--body); }
 .auth-form { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-2xs); }
 .auth-form .btn { width: 100%; min-height: 3.25rem; margin-top: var(--space-2xs); font-size: var(--fs-base); }

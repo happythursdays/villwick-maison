@@ -25,6 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&amp;family=Jost:wght@400;500&amp;family=Tinos:wght@400;700&amp;display=swap">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="charts.css">
   <link rel="stylesheet" href="index.css">
 </head>
 <body data-roles="any">
@@ -82,60 +83,35 @@
         <p class="form-message is-error" id="deniedMessage" role="alert" hidden>That page is not part of this role, so the overview opened instead.</p>
         <p class="demo-note">Maison Vill-Wick is a fictional store. All store data here is simulated, apart from sign-ups and orders from people testing the shop.</p>
 
-        <section class="tool-section" aria-labelledby="toolsTitle">
-          <p class="panel-label" id="toolsTitle">Your tools</p>
-          <ul class="tool-grid">
-            <li class="tool-card" data-show-for="super_admin admin">
-              <h2><a href="products.html" class="tool-link">Products</a></h2>
-              <p>Add, edit and archive products and their sizes. Nothing is ever deleted.</p>
-            </li>
-            <li class="tool-card" data-show-for="super_admin data_scientist">
-              <h2><a href="analytics.html" class="tool-link">Analytics</a></h2>
-              <p>Sales and products, the funnel and cart abandonment, and sets and pricing, with downloads.</p>
-            </li>
-            <li class="tool-card" data-show-for="super_admin">
-              <h2><a href="team.html" class="tool-link">Team</a></h2>
-              <p>Add staff accounts, change roles and archive accounts.</p>
-            </li>
-          </ul>
+        <section class="panel overview-panel" aria-labelledby="storeTitle" data-show-for="super_admin data_scientist">
+          <div class="section-top">
+            <h2 class="panel-label" id="storeTitle">Last 6 months</h2>
+            <a class="link-button" href="analytics.html">Open Analytics</a>
+          </div>
+          <div class="store-body">
+            <dl class="figure-list" id="storeFigures">
+              <div><dt>Revenue</dt><dd><span id="storeRevenue">&ndash;</span> <span class="figure-change" id="storeChange"></span></dd></div>
+              <div><dt>Completed orders</dt><dd id="storeOrders">&ndash;</dd></div>
+              <div><dt>Conversion</dt><dd id="storeConversion">&ndash;</dd></div>
+            </dl>
+            <figure class="store-chart">
+              <div class="chart-host chart-host-small" id="storeTrend"></div>
+              <figcaption class="panel-note">Revenue by month, completed orders by delivery date</figcaption>
+            </figure>
+          </div>
+          <p class="panel-note" id="storeNote"></p>
         </section>
 
-        <section class="catalog-section" aria-labelledby="catalogTitle" data-show-for="super_admin admin">
+        <section class="panel overview-panel" aria-labelledby="catalogTitle" data-show-for="super_admin admin">
           <div class="section-top">
-            <h2 class="panel-label" id="catalogTitle">Catalog at a glance</h2>
-            <p class="form-status is-error" id="catalogMessage" role="alert" hidden></p>
+            <h2 class="panel-label" id="catalogTitle">Catalog</h2>
+            <a class="link-button" href="products.html">All products</a>
           </div>
-          <div class="stat-grid">
-            <article class="stat-card">
-              <h3 class="panel-label">Active products</h3>
-              <p class="stat-value" id="statActive">&ndash;</p>
-              <p class="stat-note" id="statCategories"></p>
-            </article>
-            <article class="stat-card">
-              <h3 class="panel-label">Archived</h3>
-              <p class="stat-value" id="statArchived">&ndash;</p>
-              <p class="stat-note">Hidden from the store, kept on file</p>
-            </article>
-            <article class="stat-card">
-              <h3 class="panel-label">Sizes on sale</h3>
-              <p class="stat-value" id="statSizes">&ndash;</p>
-              <p class="stat-note">Across active products</p>
-            </article>
-            <article class="stat-card">
-              <h3 class="panel-label">Average margin</h3>
-              <p class="stat-value" id="statMargin">&ndash;</p>
-              <p class="stat-note">Sizes on sale, today's price and unit cost</p>
-            </article>
-          </div>
-
-          <section class="panel attention-panel" aria-labelledby="attentionTitle">
-            <div class="section-top">
-              <h3 class="panel-label" id="attentionTitle">Needs attention</h3>
-              <a class="link-button" href="products.html">All products</a>
-            </div>
-            <ul class="attention-list" id="attentionList"></ul>
-            <p class="panel-note" id="attentionNote"></p>
-          </section>
+          <p class="catalog-line" id="catalogLine">&ndash;</p>
+          <p class="form-status is-error" id="catalogMessage" role="alert" hidden></p>
+          <h3 class="sub-heading" id="attentionTitle">Needs attention</h3>
+          <ul class="attention-list" id="attentionList" aria-labelledby="attentionTitle"></ul>
+          <p class="panel-note" id="attentionNote"></p>
         </section>
       </main>
     </div>
@@ -144,6 +120,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="config.js"></script>
   <script src="admin.js"></script>
+  <script src="analytics-charts.js"></script>
   <script src="index.js"></script>
 </body>
 </html>

@@ -5,7 +5,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 1. Elements
   // ==========================================
-  const tabLead = document.getElementById('tabLead');
   const dataChip = document.getElementById('dataChip');
   const filterForm = document.getElementById('filterForm');
   const filterMonths = document.getElementById('filterMonths');
@@ -76,13 +75,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 2. Settings and state
   // ==========================================
-  const TAB_LEADS = {
-    summary: 'The summary page. A read-only view of the reporting data; source tables cannot be edited from here.',
-    sales: 'Sales performance by period, category and set.',
-    products: 'How each product performs from view to purchase.',
-    funnel: 'Where visitors leave, and where carts are lost.',
-    pricing: 'Margin, list-price changes, promotions and metal costs.'
-  };
   const ORIGIN_NAMES = { synthetic: 'Simulated data', live: 'Real data', both: 'Simulated and real data' };
   const RPC = {
     summary: 'analytics_summary', sales: 'analytics_sales', products: 'analytics_products',
@@ -664,7 +656,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (selected && focus) button.focus();
       document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
     });
-    tabLead.textContent = TAB_LEADS[tab];
     if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
     load(tab);
   }
