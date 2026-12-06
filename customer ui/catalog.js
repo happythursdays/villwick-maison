@@ -13,16 +13,48 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 2. Product photos
   // ==========================================
-  // Used until image_url is filled in the database. Original photos only, matched to each piece's metal and stone.
+  // Used until image_url is filled in the database. Close matches to each piece's type, metal and stone; Celeste Sapphire Pendant has none yet.
   const PHOTO_FOLDER = '../jewelry pics/';
   const PRODUCT_PHOTOS = {
-    'Solene Solitaire Ring': 'web-ring-4.jpg',
-    'Etoile Diamond Ring': 'web-ring-2.jpg',
+    'Solene Solitaire Ring': 'web-solene-solitaire-ring.jpg',
+    'Eloise Halo Ring': 'web-eloise-halo-ring.jpg',
+    'Etoile Diamond Ring': 'web-etoile-diamond-ring.jpg',
+    'Celeste Sapphire Ring': 'web-celeste-sapphire-ring.jpg',
+    'Verde Emerald Ring': 'web-verde-emerald-ring.jpg',
     'Aube Diamond Band': 'web-3-rings.jpg',
-    'Rosalie Heart Ring': 'web-ring-1.jpg',
+    'Lune Signet Ring': 'web-lune-signet-ring.jpg',
+    'Fil Stacking Ring': 'web-fil-stacking-ring.jpg',
+    'Perle Pearl Ring': 'web-perle-pearl-ring.jpg',
+    'Petite Silver Ring': 'web-petite-silver-ring.jpg',
+    'Aria Silver Pearl Ring': 'web-aria-silver-pearl-ring.jpg',
+    'Rosalie Heart Ring': 'web-rosalie-heart-ring.jpg',
+    'Etoile Diamond Pendant': 'web-etoile-diamond-pendant.jpg',
+    'Fil Chain Necklace': 'web-fil-chain-necklace.jpg',
     'Perle Pearl Pendant': 'web-necklace-3.jpg',
-    'Mother and Child Pendant': 'web-necklace-5.jpg',
-    'Perle Drop Earrings': 'web-earrings-1.jpg'
+    'Lune Crescent Pendant': 'web-lune-crescent-pendant.jpg',
+    'Silver Chain Necklace': 'web-silver-chain-necklace.jpg',
+    'Rosalie Heart Pendant': 'web-rosalie-heart-pendant.jpg',
+    'Mother and Child Pendant': 'web-mother-and-child-pendant.jpg',
+    'Noel Snowflake Pendant': 'web-noel-snowflake-pendant.jpg',
+    'Riviere Diamond Necklace': 'web-riviere-diamond-necklace.jpg',
+    'Fil Stud Earrings': 'web-fil-stud-earrings.jpg',
+    'Etoile Diamond Studs': 'web-etoile-diamond-studs.jpg',
+    'Perle Drop Earrings': 'web-earrings-1.jpg',
+    'Fil Mini Hoop Earrings': 'web-fil-mini-hoop-earrings.jpg',
+    'Silver Hoop Earrings': 'web-silver-hoop-earrings.jpg',
+    'Silver Pearl Studs': 'web-silver-pearl-studs.jpg',
+    'Celeste Sapphire Studs': 'web-celeste-sapphire-studs.jpg',
+    'Aurore Chandelier Earrings': 'web-aurore-chandelier-earrings.jpg',
+    'Rosalie Heart Studs': 'web-rosalie-heart-studs.jpg',
+    'Bloom Pearl Earrings': 'web-bloom-pearl-earrings.jpg',
+    'Fil Chain Bracelet': 'web-fil-chain-bracelet.jpg',
+    'Riviere Tennis Bracelet': 'web-riviere-tennis-bracelet.jpg',
+    'Lune Cuff': 'web-lune-cuff.jpg',
+    'Perle Pearl Bracelet': 'web-perle-pearl-bracelet.jpg',
+    'Silver Chain Bracelet': 'web-silver-chain-bracelet.jpg',
+    'Noel Charm Bracelet': 'web-noel-charm-bracelet.jpg',
+    'Noel Diamond Bangle': 'web-noel-diamond-bangle.jpg',
+    'Lune Bangle': 'web-lune-bangle.jpg'
   };
 
   function photoFor(product) {
