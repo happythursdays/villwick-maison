@@ -414,6 +414,8 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 
 Signed-in shoppers may read their own rows in customer_addresses, orders and order_items (never order_items.unit_cost). Promotions and promotion_targets are readable by everyone, like the catalog (migration 0016), so the cart can show a discount before checkout. Signed-in shoppers may update only first_name, last_name, mobile_number and theme_preference in their own customers row (migration 0013), which the account page uses. They cannot insert or change these rows directly; place_order writes them.
 
+Site photos (the web-sized `web-*.jpg` copies only) are stored in the public Supabase Storage bucket `product-photos` (migration 0025): JPG, PNG or WebP, at most 2 MB a file. Everyone can view them. Only active Super Admins and Admins can add, replace or remove them, and demo accounts cannot. The original photos are never uploaded.
+
 Shipping regions on live orders use the 18 official region names (for example `NCR`, `Region IV-A (CALABARZON)`, `NIR (Negros Island Region)`). The simulator uses five of these plus `Other`.
 
 ## Monitor views
