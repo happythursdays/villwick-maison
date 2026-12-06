@@ -14,7 +14,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Product photos
   // ==========================================
   // Used until image_url is filled in the database. Close matches to each piece's type, metal and stone; Celeste Sapphire Pendant has none yet.
-  const PHOTO_FOLDER = '../jewelry pics/';
+  // Photos live in the public Supabase Storage bucket (migration 0025)
+  const PHOTO_FOLDER = `${VILLWICK_CONFIG.supabaseUrl}/storage/v1/object/public/product-photos/`;
   const PRODUCT_PHOTOS = {
     'Solene Solitaire Ring': 'web-solene-solitaire-ring.jpg',
     'Eloise Halo Ring': 'web-eloise-halo-ring.jpg',

@@ -138,9 +138,12 @@
 .set-name { display: block; margin-top: 0.875rem; font-family: var(--serif); font-size: var(--fs-xl); }
 .set-meta { display: block; margin-top: 0.25rem; font-size: var(--fs-sm); color: var(--muted); }
 
-.looks-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.25rem; }
-.look-photo { aspect-ratio: 4 / 5; box-shadow: 0 22px 32px -22px var(--shadow); }
-.look-tile span { display: block; margin-top: 0.75rem; font-size: var(--fs-base); color: var(--body); }
+/* One wide photo of the same design in two metals, then a link per metal */
+.looks { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: clamp(2rem, 1rem + 3vw, 4.5rem); align-items: center; }
+.looks-photo { aspect-ratio: 3 / 2; box-shadow: 0 22px 32px -22px var(--shadow); }
+.looks-links { display: flex; flex-direction: column; gap: 0.75rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+.looks-links a { font-size: var(--fs-base); color: var(--body); text-underline-offset: 0.25em; }
+.looks-links a:hover { color: var(--text); }
 
 .split { display: grid; grid-template-columns: 1fr 1fr; margin-top: var(--section-y); }
 .split-photo { min-height: clamp(25rem, 9.04rem + 28.85vw, 35rem); }
