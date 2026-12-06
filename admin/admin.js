@@ -43,7 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
     : `₱${Number(value).toLocaleString('en-PH', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`);
 
   // Same photo list as the shop (customer ui/catalog.js) until image_url is filled in the database
-  const PHOTO_FOLDER = '../jewelry pics/';
+  // Photos live in the public Supabase Storage bucket (migration 0025)
+  const PHOTO_FOLDER = `${VILLWICK_CONFIG.supabaseUrl}/storage/v1/object/public/product-photos/`;
   const PRODUCT_PHOTOS = {
     'Solene Solitaire Ring': 'web-solene-solitaire-ring.jpg',
     'Eloise Halo Ring': 'web-eloise-halo-ring.jpg',

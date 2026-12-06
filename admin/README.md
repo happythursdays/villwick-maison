@@ -28,7 +28,7 @@ Access follows the blueprint's version 1 roles. The design canvas also shows Ord
 | Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode, and a summary of the account's role, last sign-in and start date |
 | Phone note | `phone.html`, `auth.css` | Phones |
 
-Shared files: `style.css` (colors, type and layout, light and dark), `admin.js` (Supabase client, staff check, sidebar and its size, top bar, colour mode, sign out) and `config.js` (the project address and public key only). The sign-in pages show `jewelry pics/web-set-2.jpg`, the same photo folder the shop uses.
+Shared files: `style.css` (colors, type and layout, light and dark), `admin.js` (Supabase client, staff check, sidebar and its size, top bar, colour mode, sign out) and `config.js` (the project address and public key only). The sign-in pages show `web-set-2.jpg`, and the Products page shows product photos, both from the public Supabase Storage bucket `product-photos` (migration 0025) that the shop uses.
 
 ## One-time setup
 

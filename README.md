@@ -8,6 +8,13 @@ platform, built as a data analytics portfolio project.
 > sign-ups from the storefront, which are tagged `live`. Nothing here is real
 > business data.
 
+## Live site
+
+The site is hosted on Cloudflare Pages from this repository. The main address
+opens the shop (the `customer ui` folder), and the staff site is at `/admin/`.
+Product and page photos load from a public Supabase Storage bucket, so the
+original photos never enter the repository.
+
 ## Business problem
 
 A jewelry retailer needs to know what drives revenue and margin, where
