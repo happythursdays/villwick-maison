@@ -80,7 +80,8 @@ Principle: design what the analysis needs, and build what will be demonstrated. 
 - v0.25 (Dec 5, 2026): admin layout pass. Page content is capped at 80rem and centered on wide screens; the type scale is one step larger (body 17px); the overview shows its three store figures larger, stacked beside a revenue-by-month chart. Shared chart styles move from analytics.css to a new charts.css.
 - v0.26 (Dec 5, 2026): M7 gains a list of admin additions taken from a review of common admin dashboard features: a recent-changes list, an empty and loading state check, the Phase 2 customer service screens, staff MFA and sales by region. Chat, mail, kanban, calendar, colour skins, live counters and command palettes were reviewed and left out because they do not fit a single jewelry store.
 - v0.27 (Dec 5, 2026): admin audit. All admin pages pass the accessibility check in light and dark at 1440, 1024 and 820 pixels with no sideways scrolling. Open items are noted in the checklist: the role-based access test (M6), the SheetJS credit and photo hosting before deployment (M2).
-- v0.28 (Dec 6, 2026): product photos and hosting. 39 of the 40 products have a free-license photo (Pexels License, added to the allowed licenses); the Celeste Sapphire Pendant still needs one. Site photos move to the public Supabase Storage bucket `product-photos` (migration 0025), so the hosted site shows them while the original photos stay off GitHub. Only Super Admins and Admins can change photos, and demo accounts cannot. The site will be hosted on Cloudflare Pages.
+- v0.28 (Dec 6, 2026): product photos and hosting. 39 of the 40 products have a free-license photo (Pexels License, added to the allowed licenses); the Celeste Sapphire Pendant still needs one. Site photos move to the public Supabase Storage bucket `product-photos` (migration 0025), so the hosted site shows them while the original photos stay off GitHub. Only Super Admins and Admins can change photos, and demo accounts cannot. The site is hosted on Cloudflare Pages at villwick-maison.pages.dev (live Dec 7, 2026).
+- v0.29 (Dec 7, 2026): staff site navigation. The sidebar is split into sections by lines; Analytics is a section title over five view links (Summary, Sales, Product performance, Funnel and carts, Pricing) that replace the page tabs. The wordmark under VILL•WICK reads STAFF for every role. Key figures are a plain row of labelled numbers, and panel headings use the heading font in sentence case, following the design audit. The site is live on Cloudflare Pages.
 
 ## 3. Brand and business context (proposed)
 
@@ -640,7 +641,7 @@ Breadth shows through the depth of the work itself: a clean data model, a workin
 
 **Still open**
 
-1. Hosting: Cloudflare, Vercel, Netlify, or Render, compared at M2. Decided Dec 6, 2026: Cloudflare Pages for the site and Supabase Storage for the photos.
+1. Hosting: Cloudflare, Vercel, Netlify, or Render, compared at M2. Decided Dec 6, 2026: Cloudflare Pages for the site (villwick-maison.pages.dev) and Supabase Storage for the photos.
 2. Final font pairing, tested on the hero section at M2.
 3. Image sources and the catalog built around them, done last in M2.
 4. Supabase free-tier size limit, which the sizing plan in Section 7.3 covers. The baseline stays at 100,000 sessions until the test tier is measured.
@@ -676,7 +677,7 @@ Each milestone is done when all its boxes are ticked. Build order (updated Nov 2
   - [ ] Add the demo banner, privacy notice, terms, and credits pages, then deploy (compare Cloudflare, Vercel, Netlify, and Render)
     - [ ] Credits: add SheetJS 0.20.3 (Apache 2.0), used for the admin Excel downloads
     - [ ] Photos: hosted in the public Supabase Storage bucket `product-photos` (migration 0025, decided Dec 6, 2026); upload the `web-*.jpg` copies before deploying
-    - [ ] Hosting: Cloudflare Pages, one project with the shop and `/admin` (decided Dec 6, 2026)
+    - [x] Hosting: Cloudflare Pages at villwick-maison.pages.dev, live Dec 7, 2026; one project with the shop and `/admin` (decided Dec 6, 2026)
 - [ ] **M3 Tracking**
   - [ ] Build the `track()` wrapper that writes to OpenPanel and Supabase
   - [ ] Emit every must-have event with the full contract

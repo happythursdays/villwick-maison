@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 4. Summary tab
+  // 4. Summary view
   // ==========================================
   const FUNNEL_STEPS = [
     { key: 'viewed', label: 'Product view' },
@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 5. Sales tab
+  // 5. Sales view
   // ==========================================
   function categoryNote(categories, revenue) {
     if (!categories?.length || !(revenue > 0)) return null;
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // ==========================================
-  // 6. Funnel and carts tab
+  // 6. Funnel and carts view
   // ==========================================
   const rate = (part, whole) => (whole > 0 ? (part / whole) * 100 : null);
   const DEVICE_NAMES = { mobile: 'mobile', desktop: 'desktop', tablet: 'tablet' };
@@ -338,7 +338,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 7. Products tab
+  // 7. Products view
   // ==========================================
   const MIN_VIEWS = 100;
 
@@ -372,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 8. Pricing tab
+  // 8. Pricing view
   // ==========================================
   function pricingNotes(data) {
     if (!data?.period?.has_data) return ['No data matches this choice yet.'];

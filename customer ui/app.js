@@ -198,7 +198,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // Sends shoppers back to this page after they sign in
   if (!/signin|register|verify|password/.test(location.pathname)) {
-    const here = location.pathname.split('/').pop() + location.search;
+    // Hosts like Cloudflare Pages drop ".html", so add it back for the return address
+    const name = location.pathname.split('/').pop() || 'index';
+    const here = (name.endsWith('.html') ? name : `${name}.html`) + location.search;
     [signInLink, accountShortcut].forEach((link) => {
       if (link) link.href = `${link.getAttribute('href')}?next=${encodeURIComponent(here)}`;
     });

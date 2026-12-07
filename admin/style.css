@@ -174,7 +174,12 @@ html[data-auth='pending'] .auth-shell { visibility: hidden; }
 }
 .side-brand { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-2xs); padding: 0 var(--space-sm) 0 1.375rem; }
 
-.side-nav { display: flex; flex-direction: column; gap: 0.125rem; }
+.side-nav { display: flex; flex-direction: column; }
+/* Sections of the menu, split by a line. The first section is never hidden */
+.side-group { display: flex; flex-direction: column; gap: 0.125rem; }
+.side-group + .side-group { margin-top: var(--space-xs); padding-top: var(--space-xs); border-top: 1px solid var(--line); }
+/* A section name, not a link */
+.side-title { margin: 0.25rem 0 0.375rem; padding: 0 1.5rem; font-size: var(--fs-xs); letter-spacing: 0.16em; text-transform: uppercase; color: var(--label); }
 .side-link {
   display: flex;
   align-items: center;
@@ -334,6 +339,7 @@ a.side-link:hover { color: var(--text); background: var(--cbg); }
 :root[data-sidebar='collapsed'] .side-brand .wordmark-short { display: inline; }
 :root[data-sidebar='collapsed'] .side-link { justify-content: center; padding-inline: 0; }
 :root[data-sidebar='collapsed'] .side-label,
+:root[data-sidebar='collapsed'] .side-title,
 :root[data-sidebar='collapsed'] .soon-tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 :root[data-sidebar='collapsed'] .side-link.is-soon { opacity: 0.55; }
 :root[data-sidebar='collapsed'] .side-toggle .icon { transform: scaleX(-1); }
@@ -349,6 +355,7 @@ a.side-link:hover { color: var(--text); background: var(--cbg); }
   :root:not([data-sidebar='expanded']) .side-brand .wordmark-short { display: inline; }
   :root:not([data-sidebar='expanded']) .side-link { justify-content: center; padding-inline: 0; }
   :root:not([data-sidebar='expanded']) .side-label,
+  :root:not([data-sidebar='expanded']) .side-title,
   :root:not([data-sidebar='expanded']) .soon-tag { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :root:not([data-sidebar='expanded']) .side-link.is-soon { opacity: 0.55; }
   :root:not([data-sidebar='expanded']) .side-toggle .icon { transform: scaleX(-1); }
@@ -370,7 +377,8 @@ a.side-link:hover { color: var(--text); background: var(--cbg); }
   background: var(--pbg);
   border: 1px solid var(--line);
 }
-.panel-label { font-family: var(--sans); font-size: var(--fs-xs); font-weight: 400; line-height: 1.6; letter-spacing: 0.14em; text-transform: uppercase; color: var(--label); }
+/* Panel headings in the heading font and sentence case, so labels do not shout */
+.panel-label { font-family: var(--serif); font-size: var(--fs-lg); font-weight: 400; line-height: 1.3; color: var(--text); }
 .panel-note { font-size: var(--fs-sm); color: var(--muted); }
 
 /* ==========================================

@@ -10,8 +10,23 @@ platform, built as a data analytics portfolio project.
 
 ## Live site
 
-The site is hosted on Cloudflare Pages from this repository. The main address
-opens the shop (the `customer ui` folder), and the staff site is at `/admin/`.
+Live at **https://villwick-maison.pages.dev**, hosted on Cloudflare Pages, which
+redeploys on every push to `main`. The main address opens the shop (the
+`customer ui` folder), and the staff site is at `/admin/`.
+
+### Demo staff accounts
+
+The staff site at [villwick-maison.pages.dev/admin/](https://villwick-maison.pages.dev/admin/)
+can be explored with these shared demo logins. They open every page of their
+role but cannot save changes: the database refuses edits from demo accounts.
+
+| Role | Email | Password |
+|---|---|---|
+| Super Admin (sees everything) | `superadmin@villwick.example` | `VillWick-SuperAdmin-Demo` |
+| Admin (products) | `admin@villwick.example` | `VillWick-Admin-Demo` |
+| Data Scientist (analytics) | `datascientist@villwick.example` | `VillWick-Analyst-Demo` |
+
+The admin site is built for desktop screens; phones see a short note instead.
 Product and page photos load from a public Supabase Storage bucket, so the
 original photos never enter the repository.
 

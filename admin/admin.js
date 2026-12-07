@@ -17,7 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // 2. Settings
   // ==========================================
   const ROLE_NAMES = { super_admin: 'Super Admin', admin: 'Admin', data_scientist: 'Data Scientist' };
-  const page = location.pathname.split('/').pop() || 'index.html';
+  // Hosts like Cloudflare Pages drop ".html" from addresses, so add it back for comparisons
+  const lastPart = decodeURIComponent(location.pathname.split('/').pop() || 'index');
+  const page = lastPart.endsWith('.html') ? lastPart : `${lastPart}.html`;
   const allowedRoles = (document.body.dataset.roles || '').split(/\s+/).filter(Boolean);
   const isPublicPage = allowedRoles.includes('public');
 

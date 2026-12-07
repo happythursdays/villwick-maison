@@ -1,4 +1,4 @@
-// Analytics page: Summary and Sales tabs, the filters and data switch, and the downloads.
+// Analytics page: the five views (opened from the sidebar), the filters and data switch, and the downloads.
 // Numbers come from app.analytics_summary and app.analytics_sales (migration 0020), which
 // return totals only. The text in "What the data says" comes from analytics-text.js.
 document.addEventListener('DOMContentLoaded', () => {
@@ -17,7 +17,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const downloadCsv = document.getElementById('downloadCsv');
   const downloadExcel = document.getElementById('downloadExcel');
   const downloadPdf = document.getElementById('downloadPdf');
-  const tabs = document.querySelectorAll('.an-tab[role="tab"]');
+  const viewTitle = document.getElementById('viewTitle');
+  const topbarPage = document.getElementById('topbarPage');
+  const viewLinks = document.querySelectorAll('.side-link[href^="analytics.html#"]');
 
   const summaryTrend = document.getElementById('summaryTrend');
   const summaryMonthRows = document.getElementById('summaryMonthRows');
@@ -130,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const slow = error.code === '57014';
       // The code helps match the problem to the database log
       loadMessage.textContent = missing
-        ? `This tab needs migration ${tab === 'summary' || tab === 'sales' ? '0020' : '0022'} in Supabase first.`
+        ? `This view needs migration ${tab === 'summary' || tab === 'sales' ? '0020' : '0022'} in Supabase first.`
         : slow
           ? 'The database took too long to answer (code 57014). Try a shorter period.'
           : `${admin.friendlyError(error, 'The numbers could not be loaded. Check the connection and try again.')}${error.code ? ` (code ${error.code})` : ''}`;
@@ -152,7 +154,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function showShared(data, f) {
     const period = data.period || {};
-    // Products and Pricing show one period; the comparison applies to the other tabs
+    // Products and Pricing show one period; the comparison applies to the other views
     const usesCompare = activeTab !== 'products' && activeTab !== 'pricing';
     const hasCompare = usesCompare && Boolean(period.prev_from);
     document.body.classList.toggle('has-compare', hasCompare);
@@ -171,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
         line += `, compared with ${text.rangeLabel(period.prev_from, period.prev_to)}`;
         if (!period.prev_complete) line += ' (only partly covered by the data)';
       } else if (!usesCompare) {
-        line += '. This tab has no comparison';
+        line += '. This view has no comparison';
       } else if (f.compare !== 'none') {
         line += '. No earlier data to compare with';
       }
@@ -644,33 +646,30 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 11. Tabs
+  // 11. Views
   // ==========================================
-  function openTab(tab, focus = false) {
+  // Each view has its own sidebar link (analytics.html#sales); the address picks the view
+  function openTab(tab) {
     if (!RPC[tab]) tab = 'summary';
     activeTab = tab;
-    tabs.forEach((button) => {
-      const selected = button.dataset.tab === tab;
-      button.setAttribute('aria-selected', String(selected));
-      button.tabIndex = selected ? 0 : -1;
-      if (selected && focus) button.focus();
-      document.getElementById(button.getAttribute('aria-controls')).hidden = !selected;
+    Object.keys(RPC).forEach((key) => {
+      const panel = document.getElementById(`panel-${key}`);
+      if (panel) panel.hidden = key !== tab;
     });
+    let name = 'Summary';
+    viewLinks.forEach((link) => {
+      const current = link.getAttribute('href') === `analytics.html#${tab}`;
+      if (current) { link.setAttribute('aria-current', 'page'); name = link.textContent.trim(); }
+      else link.removeAttribute('aria-current');
+    });
+    if (viewTitle) viewTitle.textContent = name;
+    if (topbarPage) topbarPage.textContent = `Analytics / ${name}`;
+    document.title = `${name} | Maison Vill-Wick Admin`;
     if (location.hash !== `#${tab}`) history.replaceState(null, '', `#${tab}`);
     load(tab);
   }
 
-  tabs.forEach((button, index) => {
-    button.addEventListener('click', () => openTab(button.dataset.tab));
-    // Arrow keys move between tabs, as screen reader users expect
-    button.addEventListener('keydown', (event) => {
-      const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (!step) return;
-      event.preventDefault();
-      const next = tabs[(index + step + tabs.length) % tabs.length];
-      openTab(next.dataset.tab, true);
-    });
-  });
+  window.addEventListener('hashchange', () => openTab(location.hash.replace('#', '')));
 
   filterForm.addEventListener('change', () => load(activeTab));
 
