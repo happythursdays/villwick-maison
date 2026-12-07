@@ -27,9 +27,11 @@ jobs:
             echo "Could not read the address or public key from customer ui/config.js"
             exit 1
           fi
+          # The store tables live in the app schema, so ask for that schema.
           # A failed request fails the run, so GitHub sends an email
           code=$(curl -s -o response.json -w "%{http_code}" \
             -H "apikey: $key" \
+            -H "Accept-Profile: app" \
             "$url/rest/v1/categories?select=category_id&limit=1")
           echo "Supabase answered with status $code"
           cat response.json; echo
