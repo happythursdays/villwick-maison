@@ -46,7 +46,7 @@ Dimension keys: `date_key` in `dim_date` matches the date columns of the facts (
 
 ## Metric to view
 
-| Metric (blueprint section 9) | View and columns |
+| Metric (blueprint, Metrics) | View and columns |
 | --- | --- |
 | Net product sales | `fact_order_items.net_sales`, by `delivered_date` |
 | Booked sales | `fact_order_items.booked_sales`, by `placed_date` |

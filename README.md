@@ -139,7 +139,8 @@ The fact views and `analytics.dim_customer` carry `data_origin` too, so the same
 
 ## Documentation
 
-- [Project blueprint](docs/blueprint.md): scope, milestones, decisions and open items. This is the source of truth.
+- [Project blueprint](docs/blueprint.md): scope, rules, decisions and the milestone checklist. This is the source of truth.
+- [Changelog](docs/changelog.md): what changed and when.
 - [Data dictionary](docs/data-dictionary.md): every table, column, event and analytics view.
 - [Simulator specification](docs/simulator-spec.md): how the 24 months of synthetic data are generated, with the assumptions and planted patterns.
 - [Analytics views](docs/analytics-views.md): each view, which view answers which metric, the rules behind the numbers, and the known limits.

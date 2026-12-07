@@ -90,15 +90,12 @@ the fictional store, not to the photographers.
 | `web-silver-chain-bracelet.jpg` | Silver Chain Bracelet | [Pexels 31459469](https://www.pexels.com/photo/31459469/) | Quang Viet Nguyen | Pexels License | Dec 2026 |
 | `web-lune-bangle.jpg` | Lune Bangle and the Bracelets tile | [Pexels 17521716](https://www.pexels.com/photo/17521716/) | Aniket sharma | Pexels License | Dec 2026 |
 
-### To be replaced
+### Removed photos
 
-These older photos are still in use, but their sources are not known, so each
-one is being replaced with a credited photo.
-
-- `web-necklace-model-2.jpg`: home page, layered necklaces section
-- `web-set-1.jpg`: home page, gold leaf section
-
-Removed from the site on Dec 7, 2026 and replaced by credited photos above:
-`web-2-rings.jpg`, `web-ring-model.jpg`, `web-necklace-1.jpg`,
-`web-necklace-3.jpg`, `web-earrings-1.jpg`, `web-set-2.jpg` and
-`web-set-4.jpg`.
+These older photos had no known source, so they were taken off the site on
+Dec 7, 2026: `web-2-rings.jpg`, `web-ring-model.jpg`, `web-necklace-1.jpg`,
+`web-necklace-3.jpg`, `web-earrings-1.jpg`, `web-necklace-model-2.jpg`,
+`web-set-1.jpg`, `web-set-2.jpg` and `web-set-4.jpg`. Every photo on the site
+now appears in the table above. The two photo-and-text sections on the home
+page and the Celeste Sapphire Pendant show a blank frame until a credited
+photo is found.
