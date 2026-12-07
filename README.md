@@ -14,6 +14,12 @@ Live at **https://villwick-maison.pages.dev**, hosted on Cloudflare Pages, which
 redeploys on every push to `main`. The main address opens the shop (the
 `customer ui` folder), and the staff site is at `/admin/`.
 
+The database runs on the Supabase free plan, which pauses a project after a
+week with no visits. The GitHub Actions workflow
+`.github/workflows/keep-awake.yml` reads one category from the public catalog
+every 3 days, using only the public key in `customer ui/config.js`, so the live
+site stays awake. It can also be run by hand from the Actions tab.
+
 ### Demo staff accounts
 
 The staff site at [villwick-maison.pages.dev/admin/](https://villwick-maison.pages.dev/admin/)
