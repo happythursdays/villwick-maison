@@ -2,16 +2,33 @@
 
 This file lists every outside asset used in the project, with its source and
 license. Nothing is added to the project before its license is checked and
-logged here.
+logged here. The public Credits page (`customer ui/credits.html` and
+`customer ui/mobile-credits.html`) shows the same list.
 
 ## License policy
 
 Only these licenses are accepted for outside assets: CC0, CC BY, public
-domain, Apache 2.0 and MIT. Each asset is credited as its license requires.
+domain, Apache 2.0, MIT and the Pexels License. Each asset is credited, even
+when its license does not require it.
 
 ## Code
 
 The project code is released under the MIT license (see `LICENSE`).
+
+| Library | Use | License |
+|---|---|---|
+| supabase-js | Connects the store and staff site to the database | MIT |
+| SheetJS 0.20.3 | Excel downloads on the staff site | Apache License 2.0 |
+
+## Fonts
+
+All three fonts are served by Google Fonts.
+
+| Font | Use | Designer | License |
+|---|---|---|---|
+| Tinos | Headings and names | Steve Matteson | Apache License 2.0 |
+| Bodoni Moda | Wordmark | Owen Earl (indestructible type*) | SIL Open Font License 1.1 |
+| Jost | Body text | Owen Earl (indestructible type*) | SIL Open Font License 1.1 |
 
 ## Data
 
@@ -21,8 +38,66 @@ simulated and are not copied from any data provider.
 
 ## Images
 
-No images have been added yet. Each image will be logged here with its source
-URL, photographer, license and date accessed.
+Photos are cropped to 4:5 (or 3:2 for wide photos) and resized. Stone colours
+are never changed. The web copies are stored in the public Supabase Storage
+bucket `product-photos`; the originals stay off GitHub. Product names belong to
+the fictional store, not to the photographers.
 
-| File | Source URL | Creator | License | Date accessed |
-|---|---|---|---|---|
+| File | Used for | Source | Creator | License | Date accessed |
+|---|---|---|---|---|---|
+| `web-solene-solitaire-ring.jpg` | Solene Solitaire Ring and Aube Diamond Band | [Pexels 12427696](https://www.pexels.com/photo/12427696/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-3-rings.jpg` | Solene Solitaire Ring and Aube Diamond Band | [Pexels 12427696](https://www.pexels.com/photo/12427696/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-eloise-halo-ring.jpg` | Eloise Halo Ring | [Pexels 14466168](https://www.pexels.com/photo/14466168/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-celeste-sapphire-ring.jpg` | Celeste Sapphire Ring | [Pexels 18451697](https://www.pexels.com/photo/18451697/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-verde-emerald-ring.jpg` | Verde Emerald Ring | [Pexels 17389544](https://www.pexels.com/photo/17389544/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-fil-stacking-ring.jpg` | Fil Stacking Ring | [Pexels 40179578](https://www.pexels.com/photo/40179578/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-etoile-diamond-pendant.jpg` | Etoile Diamond Pendant, Etoile Diamond Studs and the Etoile set | [Pexels 8891961](https://www.pexels.com/photo/8891961/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-etoile-diamond-studs.jpg` | Etoile Diamond Pendant, Etoile Diamond Studs and the Etoile set | [Pexels 8891961](https://www.pexels.com/photo/8891961/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-set-etoile.jpg` | Etoile Diamond Pendant, Etoile Diamond Studs and the Etoile set | [Pexels 8891961](https://www.pexels.com/photo/8891961/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-fil-chain-necklace.jpg` | Fil Chain Necklace | [Pexels 14111399](https://www.pexels.com/photo/14111399/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-lune-crescent-pendant.jpg` | Lune Crescent Pendant | [Pexels 13204125](https://www.pexels.com/photo/13204125/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-rosalie-heart-pendant.jpg` | Rosalie Heart Pendant and the Rosalie set | [Pexels 30746012](https://www.pexels.com/photo/30746012/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-set-rosalie.jpg` | Rosalie Heart Pendant and the Rosalie set | [Pexels 30746012](https://www.pexels.com/photo/30746012/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-mother-and-child-pendant.jpg` | Mother and Child Pendant | [Pexels 40179575](https://www.pexels.com/photo/40179575/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-fil-mini-hoop-earrings.jpg` | Fil Mini Hoop Earrings | [Pexels 20943477](https://www.pexels.com/photo/20943477/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-celeste-sapphire-studs.jpg` | Celeste Sapphire Studs | [Pexels 5370643](https://www.pexels.com/photo/5370643/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-aurore-chandelier-earrings.jpg` | Aurore Chandelier Earrings | [Pexels 40179579](https://www.pexels.com/photo/40179579/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-fil-chain-bracelet.jpg` | Fil Chain Bracelet | [Pexels 14111401](https://www.pexels.com/photo/14111401/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-riviere-tennis-bracelet.jpg` | Riviere Tennis Bracelet | [Pexels 8891956](https://www.pexels.com/photo/8891956/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-lune-cuff.jpg` | Lune Cuff | [Pexels 29245553](https://www.pexels.com/photo/29245553/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-looks-solitaires.jpg` | Solitaires photo on the home page | [Pexels 21790285](https://www.pexels.com/photo/21790285/) | The Glorious Studio | Pexels License | Dec 2026 |
+| `web-riviere-diamond-necklace.jpg` | Riviere Diamond Necklace | [Pexels 39130516](https://www.pexels.com/photo/39130516/) | PRAHANT STUDIO | Pexels License | Dec 2026 |
+| `web-noel-snowflake-pendant.jpg` | Noel Snowflake Pendant | [Pexels 36746401](https://www.pexels.com/photo/36746401/) | PRAHANT STUDIO | Pexels License | Dec 2026 |
+| `web-noel-charm-bracelet.jpg` | Noel Charm Bracelet | [Pexels 25283498](https://www.pexels.com/photo/25283498/) | PRAHANT STUDIO | Pexels License | Dec 2026 |
+| `web-noel-diamond-bangle.jpg` | Noel Diamond Bangle | [Pexels 25283503](https://www.pexels.com/photo/25283503/) | PRAHANT STUDIO | Pexels License | Dec 2026 |
+| `web-etoile-diamond-ring.jpg` | Etoile Diamond Ring | [Pexels 14056405](https://www.pexels.com/photo/14056405/) | Jimmy Chan | Pexels License | Dec 2026 |
+| `web-rosalie-heart-ring.jpg` | Rosalie Heart Ring | [Pexels 15171470](https://www.pexels.com/photo/15171470/) | cnrdmroglu | Pexels License | Dec 2026 |
+| `web-ring-hand.jpg` | Shop sign-in page photo | [Pexels 16689795](https://www.pexels.com/photo/16689795/) | cnrdmroglu | Pexels License | Dec 2026 |
+| `web-lune-signet-ring.jpg` | Lune Signet Ring | [Pexels 6451976](https://www.pexels.com/photo/6451976/) | Dhaya Eddine Bentaleb | Pexels License | Dec 2026 |
+| `web-perle-pearl-ring.jpg` | Perle Pearl Ring | [Pexels 19525066](https://www.pexels.com/photo/19525066/) | Sina Rezakhani | Pexels License | Dec 2026 |
+| `web-petite-silver-ring.jpg` | Petite Silver Ring | [Pexels 29816649](https://www.pexels.com/photo/29816649/) | Eugenia Sol | Pexels License | Dec 2026 |
+| `web-aria-silver-pearl-ring.jpg` | Aria Silver Pearl Ring | [Pexels 15827695](https://www.pexels.com/photo/15827695/) | Arif | Pexels License | Dec 2026 |
+| `web-silver-chain-necklace.jpg` | Silver Chain Necklace | [Pexels 16109306](https://www.pexels.com/photo/16109306/) | COPPERTIST WU | Pexels License | Dec 2026 |
+| `web-fil-stud-earrings.jpg` | Fil Stud Earrings | [Pexels 38952015](https://www.pexels.com/photo/38952015/) | hatice genç | Pexels License | Dec 2026 |
+| `web-silver-hoop-earrings.jpg` | Silver Hoop Earrings | [Pexels 34372589](https://www.pexels.com/photo/34372589/) | sejio402 | Pexels License | Dec 2026 |
+| `web-silver-pearl-studs.jpg` | Silver Pearl Studs | [Pexels 28807340](https://www.pexels.com/photo/28807340/) | shanks emperor | Pexels License | Dec 2026 |
+| `web-rosalie-heart-studs.jpg` | Rosalie Heart Studs | [Pexels 13442883](https://www.pexels.com/photo/13442883/) | Betül Balcı | Pexels License | Dec 2026 |
+| `web-bloom-pearl-earrings.jpg` | Bloom Pearl Earrings | [Pexels 34444209](https://www.pexels.com/photo/34444209/) | Laura Oliveira | Pexels License | Dec 2026 |
+| `web-perle-pearl-bracelet.jpg` | Perle Pearl Bracelet | [Pexels 11260679](https://www.pexels.com/photo/11260679/) | Nurfa Khoirunnisa | Pexels License | Dec 2026 |
+| `web-silver-chain-bracelet.jpg` | Silver Chain Bracelet | [Pexels 31459469](https://www.pexels.com/photo/31459469/) | Quang Viet Nguyen | Pexels License | Dec 2026 |
+| `web-lune-bangle.jpg` | Lune Bangle | [Pexels 17521716](https://www.pexels.com/photo/17521716/) | Aniket sharma | Pexels License | Dec 2026 |
+
+### Still to be credited
+
+These older photos are in use, but their Pexels pages are not yet recorded.
+Each one is either credited above or replaced.
+
+- `web-2-rings.jpg`
+- `web-ring-model.jpg`
+- `web-necklace-1.jpg`
+- `web-earrings-1.jpg`
+- `web-necklace-3.jpg`
+- `web-necklace-model-2.jpg`
+- `web-set-1.jpg`
+- `web-set-2.jpg`
+- `web-set-4.jpg`
