@@ -347,6 +347,7 @@ The README opens with the business problem, the data model and the findings. How
 
 ## Open questions
 
+- Customer chat is next. The idea is a help chat on the shop with automatic answers first, then an offer to talk to a real person. Still to settle with the owner: whether it is version 1 or Phase 2 (customer service is Phase 2 since Dec 5, 2026), where the "real person" messages land on the staff site, and how chat messages are stored and kept away from the dashboards.
 - The Vill-Wick trademark check. A Google search and a GitHub search found nothing on Nov 27, 2026. Trademark registries (WIPO, Philippine IPO), domains and handles still need a manual check.
 - The traffic source values (direct, organic, social, referral, paid) are simpler than GA4's default channel groups. Aligning them is put off for now.
 

@@ -4,6 +4,8 @@ What changed in the plan and the build, newest first. The current plan is in [bl
 
 ## Dec 7, 2026
 
+v0.31 - noted the next thing to build: a customer help chat with auto replies, then "want to talk to a real person?". nothing designed yet
+
 v0.30 - locked the demo emails and finished the credits
 
 - demo staff accounts can't change their email or phone anymore (migration 0026), so nobody can take over a public demo login
