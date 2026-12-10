@@ -287,7 +287,7 @@ The promotion calendar doubles as a test. Some promotions run in year 1 but not 
 
 ### Outside data
 
-Outside data only shapes the simulator, and only from clearly permissive sources: CC0, public domain, CC BY, Apache 2.0, MIT and the Pexels License for photos. Non-commercial or share-alike sources (for example Olist) are not used, even privately, and neither is anything with an unclear license. Raw rows from outside datasets never go in the repository, only the ratios and shapes taken from them.
+Outside data only shapes the simulator, and only from clearly permissive sources: CC0, public domain, CC BY, Apache 2.0, MIT and the Pexels License for photos. Non-commercial or share-alike sources (for example Olist) are not used, even privately, and neither is anything with an unclear license. Raw rows from outside datasets never go in the repository, only the ratios and shapes taken from them. Test tools may also use MPL 2.0 when they are not stored in the repository or sent to visitors; axe-core in the guard tests is the one case (decided Dec 10, 2026).
 
 | Source | License | Used for |
 | --- | --- | --- |
