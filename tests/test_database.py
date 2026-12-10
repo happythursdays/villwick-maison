@@ -1,0 +1,152 @@
+# Checks against the live database using only the public key and the public
+# demo logins. Nothing here changes data. Where a check tries a change, it uses
+# the value that is already there, or puts the old value back if a change slips through.
+import pytest
+
+from conftest import DEMO, SUPABASE_URL, call, sign_in
+from test_static import photo_list
+
+# ==========================================
+# 1. What must stay private
+# ==========================================
+PRIVATE_TABLES = [
+    'customers', 'customer_addresses', 'consent_log', 'orders', 'order_items', 'order_status_history',
+    'payments', 'returns', 'sessions', 'events', 'carts', 'cart_items', 'checkout_sessions',
+    'wishlist_items', 'staff_profiles', 'price_changes', 'inventory',
+]
+PUBLIC_TABLES = ['products', 'categories', 'collections', 'product_variants', 'bundles']
+PRIVATE_SCHEMAS = ['analytics', 'monitor', 'auth']
+
+WHO = ['public visitor'] + list(DEMO)
+
+
+def token_for(who):
+    return None if who == 'public visitor' else sign_in(who)['access_token']
+
+
+def user_id(who):
+    return sign_in(who)['user']['id']
+
+
+def is_locked(status, body):
+    # Locked means an error, or an empty answer
+    return status >= 400 or body == []
+
+
+# ==========================================
+# 2. The public key works at all
+# ==========================================
+@pytest.mark.parametrize('table', PUBLIC_TABLES)
+def test_shop_tables_are_readable(table):
+    # Without this, every "locked" result below could just mean a broken key
+    status, body = call('GET', f'/rest/v1/{table}?select=*&limit=1')
+    assert status == 200 and len(body) == 1, f'{table} is not readable: {status} {body}'
+
+
+def test_demo_accounts_listed_in_readme():
+    assert set(DEMO) == {'superadmin', 'admin', 'datascientist'}, f'demo accounts found: {list(DEMO)}'
+
+
+# ==========================================
+# 3. Private data stays private
+# ==========================================
+@pytest.mark.parametrize('who', WHO)
+@pytest.mark.parametrize('table', PRIVATE_TABLES)
+def test_private_tables_are_locked(table, who):
+    status, body = call('GET', f'/rest/v1/{table}?select=*&limit=5', token=token_for(who))
+    if table == 'staff_profiles' and who != 'public visitor':
+        # Staff may read their own profile and nobody else's
+        assert status == 200 and all(row['staff_id'] == user_id(who) for row in body), \
+            f'{who} can read other staff profiles'
+        return
+    assert is_locked(status, body), f'{who} can read {table}: {body}'
+
+
+@pytest.mark.parametrize('who', WHO)
+@pytest.mark.parametrize('schema', PRIVATE_SCHEMAS)
+def test_private_schemas_are_closed(schema, who):
+    table = {'analytics': 'dim_customer', 'monitor': 'customers', 'auth': 'users'}[schema]
+    status, body = call('GET', f'/rest/v1/{table}?select=*&limit=1', token=token_for(who), profile=schema)
+    assert is_locked(status, body), f'{who} can read the {schema} schema: {body}'
+
+
+@pytest.mark.parametrize('who', ['public visitor', 'admin'])
+def test_dashboards_closed_to_other_roles(who):
+    status, body = call('POST', '/rest/v1/rpc/analytics_summary', token=token_for(who), body={})
+    assert status >= 400, f'{who} can open the dashboards'
+
+
+@pytest.mark.parametrize('who', ['superadmin', 'datascientist'])
+def test_dashboards_open_to_their_roles(who):
+    status, body = call('POST', '/rest/v1/rpc/analytics_summary', token=token_for(who), body={})
+    assert status == 200, f'{who} cannot open the dashboards: {body}'
+
+
+@pytest.mark.parametrize('who', ['public visitor', 'admin', 'datascientist'])
+def test_staff_list_closed_to_other_roles(who):
+    status, body = call('POST', '/rest/v1/rpc/list_staff', token=token_for(who), body={})
+    assert is_locked(status, body), f'{who} can list staff: {body}'
+
+
+def test_demo_super_admin_cannot_see_real_staff_emails():
+    status, body = call('POST', '/rest/v1/rpc/list_staff', token=token_for('superadmin'), body={})
+    assert status == 200, body
+    shown = [row.get('email') for row in body if not row.get('email', '').endswith('@villwick.example')]
+    assert all(email == 'Hidden in the demo' for email in shown), f'real staff emails are visible: {shown}'
+
+
+# ==========================================
+# 4. Demo accounts cannot change anything
+# ==========================================
+def refused(status, body):
+    return status >= 400 and 'demo' in str(body).lower()
+
+
+@pytest.mark.parametrize('who', ['superadmin', 'admin'])
+def test_demo_cannot_change_products(who):
+    status, rows = call('GET', '/rest/v1/products?select=product_id&is_active=eq.true&limit=1')
+    product_id = rows[0]['product_id']
+    # Setting an active product to active again changes nothing, even if it went through
+    status, body = call('POST', '/rest/v1/rpc/staff_set_product_active', token=token_for(who),
+                        body={'p_product_id': product_id, 'p_active': True})
+    assert refused(status, body), f'{who} was not refused: {status} {body}'
+
+
+@pytest.mark.parametrize('who', list(DEMO))
+def test_demo_cannot_change_own_name(who):
+    status, rows = call('GET', '/rest/v1/staff_profiles?select=display_name', token=token_for(who))
+    name = rows[0]['display_name']
+    status, body = call('POST', '/rest/v1/rpc/update_my_staff_name', token=token_for(who), body={'new_name': name})
+    assert refused(status, body), f'{who} was not refused: {status} {body}'
+
+
+@pytest.mark.parametrize('who', list(DEMO))
+def test_demo_cannot_change_password(who):
+    token = token_for(who)
+    password = DEMO[who]['password']
+    status, body = call('PUT', '/auth/v1/user', token=token, profile=None, body={'password': password + '-guard'})
+    if status < 400:
+        # It went through, so put the public password back before failing
+        call('PUT', '/auth/v1/user', token=token, profile=None, body={'password': password})
+    assert status >= 400, f'{who} changed its password'
+
+
+@pytest.mark.parametrize('who', list(DEMO))
+def test_demo_cannot_change_email_or_phone(who):
+    token = token_for(who)
+    call('PUT', '/auth/v1/user', token=token, profile=None, body={'email': f'guard-{who}@villwick.example'})
+    call('PUT', '/auth/v1/user', token=token, profile=None, body={'phone': '639170000000'})
+    status, user = call('GET', '/auth/v1/user', token=token, profile=None)
+    assert status == 200, user
+    assert user.get('email') == DEMO[who]['email'], f'{who} email changed to {user.get("email")}'
+    assert not user.get('new_email'), f'{who} has a pending email change to {user.get("new_email")}'
+    assert not user.get('phone') and not user.get('new_phone'), f'{who} phone changed'
+
+
+# ==========================================
+# 5. Photos are online
+# ==========================================
+@pytest.mark.parametrize('photo', photo_list())
+def test_photo_is_in_the_bucket(photo):
+    status, body = call('HEAD', f'/storage/v1/object/public/product-photos/{photo}', profile=None)
+    assert status == 200, f'{photo} is missing from the product-photos bucket ({SUPABASE_URL})'

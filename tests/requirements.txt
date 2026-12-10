@@ -1,0 +1,3 @@
+# Guard test tools: pytest (MIT) and Playwright for Python (Apache 2.0)
+pytest==9.1.1
+playwright==1.63.0

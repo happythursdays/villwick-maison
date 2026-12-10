@@ -54,12 +54,13 @@ is intentionally empty of results.
 
 | Area | Tool | Status |
 |---|---|---|
-| Storefront | React, Vite, Tailwind | Planned |
-| Database | Supabase (PostgreSQL) | Schema and seed data built |
+| Shop and staff site | Plain HTML, CSS and JavaScript, no build step | Built. Live on Cloudflare Pages |
+| Database | Supabase (PostgreSQL, Auth, row level security, Storage) | Built |
 | Event tracking | OpenPanel, with a copy written to Supabase | Planned |
 | Data generation | Python simulator (seeded, reproducible) | Built. 100,000-session dataset loaded |
 | Analytics models | SQL views in a star schema | Built. 7 dimension and 8 fact views, 56 data tests |
-| Dashboards | In-site pages in the admin site, reading the analytics views | Planned |
+| Dashboards | Pages in the staff site, reading the analytics views | Built |
+| Guard tests | Python, pytest and Playwright, run by GitHub Actions on every push | Built. See [tests/README.md](tests/README.md) |
 
 ## Project status
 
@@ -141,6 +142,7 @@ The fact views and `analytics.dim_customer` carry `data_origin` too, so the same
 
 - [Project blueprint](docs/blueprint.md): scope, rules, decisions and the milestone checklist. This is the source of truth.
 - [Changelog](docs/changelog.md): what changed and when.
+- [Guard tests](tests/README.md): the automatic checks that run after every push.
 - [Data dictionary](docs/data-dictionary.md): every table, column, event and analytics view.
 - [Simulator specification](docs/simulator-spec.md): how the 24 months of synthetic data are generated, with the assumptions and planted patterns.
 - [Analytics views](docs/analytics-views.md): each view, which view answers which metric, the rules behind the numbers, and the known limits.

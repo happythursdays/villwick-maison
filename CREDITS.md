@@ -20,6 +20,14 @@ The project code is released under the MIT license (see `LICENSE`).
 | supabase-js | Connects the store and staff site to the database | MIT |
 | SheetJS 0.20.3 | Excel downloads on the staff site | Apache License 2.0 |
 
+Test tools, used only by the guard tests in `tests/` and never sent to visitors:
+
+| Tool | Use | License |
+|---|---|---|
+| pytest 9.1.1 | Runs the guard tests | MIT |
+| Playwright for Python 1.63.0 | Opens the site in a test browser | Apache License 2.0 |
+| axe-core 4.14.1 | Accessibility checks, downloaded only while the tests run | Mozilla Public License 2.0 |
+
 ## Fonts
 
 All three fonts are served by Google Fonts.

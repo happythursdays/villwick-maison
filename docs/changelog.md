@@ -2,6 +2,15 @@
 
 What changed in the plan and the build, newest first. The current plan is in [blueprint.md](blueprint.md).
 
+## Dec 10, 2026
+
+v0.32 - added the guard tests, basically a security guard for the site that doesn't need Claude
+
+- GitHub runs them after every push (and there's a Run workflow button). red X and an email if something breaks
+- checks for leaked keys, missing noindex, broken links, photos without credits, locked private data, demo accounts that can save, page errors, broken photos, accessibility, and the shop flow up to the sign-in at checkout
+- nothing in them changes data. no orders, no new accounts
+- the main index.html was missing noindex and the referrer policy. first thing the guard caught, fixed
+
 ## Dec 7, 2026
 
 v0.31 - noted the next thing to build: a customer help chat with auto replies, then "want to talk to a real person?". nothing designed yet

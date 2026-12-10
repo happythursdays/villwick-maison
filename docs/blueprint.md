@@ -332,6 +332,7 @@ Every dashboard and write-up is labeled as simulated data.
 | Event tracking | OpenPanel through one `track()` function, plus a copy in Supabase (M3) |
 | Hosting | Cloudflare Pages at villwick-maison.pages.dev |
 | Keep-awake | A GitHub Actions workflow that reads the catalog every 3 days so the free Supabase project does not pause |
+| Guard tests | Python tests (pytest and Playwright) that GitHub runs after every push: secrets, page settings, links, photo credits, locked data, demo refusals, page errors, accessibility and the shop flow. See `tests/README.md` |
 | Later analysis | Jupyter notebooks for forecasting, clustering and promotion effects |
 
 Power BI was in the first plan and was dropped on Nov 29, 2026, when the dashboards moved into the staff site.
@@ -438,4 +439,5 @@ This is practical risk reduction for a made-up demo store, not legal advice.
 | Overstated results | Everything is labeled simulated, the assumptions register is kept, and results are not described as causes |
 | Copying other brands | No real brand logos, product photos or product text, and an original wordmark |
 | Free plan limits | Database size measured early, volumes tuned, and the keep-awake workflow |
+| Something breaks and nobody notices | The guard tests run after every push and email on failure |
 | Simulated data only confirms what was planted | The ground truth is written down, and live data from real sign-ups is added over time |
