@@ -9,12 +9,19 @@ from test_static import photo_list
 # ==========================================
 # 1. What must stay private
 # ==========================================
-PRIVATE_TABLES = [
-    'customers', 'customer_addresses', 'consent_log', 'orders', 'order_items', 'order_status_history',
-    'payments', 'returns', 'sessions', 'events', 'carts', 'cart_items', 'checkout_sessions',
-    'wishlist_items', 'staff_profiles', 'price_changes', 'inventory',
-]
-PUBLIC_TABLES = ['products', 'categories', 'collections', 'product_variants', 'bundles']
+# Each table with its id column. Asking for all columns and for the id alone
+# catches both kinds of lock: hidden columns and hidden rows.
+PRIVATE_TABLES = {
+    'customers': 'customer_id', 'customer_addresses': 'address_id', 'consent_log': 'consent_id',
+    'orders': 'order_id', 'order_items': 'order_item_id', 'order_status_history': 'order_id',
+    'payments': 'payment_id', 'returns': 'return_id', 'sessions': 'session_id', 'events': 'event_id',
+    'carts': 'cart_id', 'cart_items': 'cart_item_id', 'checkout_sessions': 'checkout_id',
+    'wishlist_items': 'wishlist_item_id', 'staff_profiles': 'staff_id', 'price_changes': 'price_change_id',
+    'inventory': 'variant_id',
+}
+# Shop tables share only some columns with visitors (costs stay hidden), so each check asks for the id
+PUBLIC_TABLES = {'products': 'product_id', 'categories': 'category_id', 'collections': 'collection_id',
+                 'product_variants': 'variant_id', 'bundles': 'bundle_id'}
 PRIVATE_SCHEMAS = ['analytics', 'monitor', 'auth']
 
 WHO = ['public visitor'] + list(DEMO)
@@ -39,7 +46,7 @@ def is_locked(status, body):
 @pytest.mark.parametrize('table', PUBLIC_TABLES)
 def test_shop_tables_are_readable(table):
     # Without this, every "locked" result below could just mean a broken key
-    status, body = call('GET', f'/rest/v1/{table}?select=*&limit=1')
+    status, body = call('GET', f'/rest/v1/{table}?select={PUBLIC_TABLES[table]}&limit=1')
     assert status == 200 and len(body) == 1, f'{table} is not readable: {status} {body}'
 
 
@@ -53,13 +60,18 @@ def test_demo_accounts_listed_in_readme():
 @pytest.mark.parametrize('who', WHO)
 @pytest.mark.parametrize('table', PRIVATE_TABLES)
 def test_private_tables_are_locked(table, who):
-    status, body = call('GET', f'/rest/v1/{table}?select=*&limit=5', token=token_for(who))
     if table == 'staff_profiles' and who != 'public visitor':
+        # Staff see only some columns of their own row, so ask for the id alone
+        status, body = call('GET', '/rest/v1/staff_profiles?select=staff_id', token=token_for(who))
         # Staff may read their own profile and nobody else's
-        assert status == 200 and all(row['staff_id'] == user_id(who) for row in body), \
-            f'{who} can read other staff profiles'
+        assert status == 200, f'{who} cannot read its own profile: {status} {body}'
+        assert all(row['staff_id'] == user_id(who) for row in body), f'{who} can read other staff profiles'
         return
-    assert is_locked(status, body), f'{who} can read {table}: {body}'
+    for columns in ('*', PRIVATE_TABLES[table]):
+        status, body = call('GET', f'/rest/v1/{table}?select={columns}&limit=5', token=token_for(who))
+        # A wrong column name would look locked, so catch the test's own mistake
+        assert not (isinstance(body, dict) and body.get('code') == '42703'), f'no column {columns} in {table}'
+        assert is_locked(status, body), f'{who} can read {table} ({columns}): {body}'
 
 
 @pytest.mark.parametrize('who', WHO)

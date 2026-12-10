@@ -46,7 +46,8 @@ JWT = re.compile(r'eyJ[A-Za-z0-9_-]{10,}\.(eyJ[A-Za-z0-9_-]{10,})\.[A-Za-z0-9_-]
 SECRET_PATTERNS = {
     'Supabase secret key': re.compile(r'sb_secret_[A-Za-z0-9_-]{10,}'),
     'service-role key in a setting': re.compile(r'SERVICE_ROLE_KEY\s*[=:]\s*["\']?[A-Za-z0-9_.-]{20,}'),
-    'database address with a password': re.compile(r'postgres(?:ql)?://[^:\s/]+:[^@\s]{4,}@'),
+    # Local test databases (localhost) are examples, not real logins
+    'database address with a password': re.compile(r'postgres(?:ql)?://[^:\s/]+:[^@\s]{4,}@(?!localhost|127\.0\.0\.1)'),
     'private key': re.compile(r'-----BEGIN [A-Z ]*PRIVATE KEY-----'),
     'GitHub token': re.compile(r'gh[pousr]_[A-Za-z0-9]{30,}'),
 }

@@ -165,7 +165,8 @@ def test_demo_staff_reach_only_their_pages(site, browser, role, staff_role):
         page.goto(ADMIN_URL + name)
         page.wait_for_load_state('networkidle')
         page.wait_for_timeout(500)
-        denied = 'denied=1' in page.url or not page.url.split('?')[0].endswith(name)
+        # Analytics adds the open view after #, so compare the address without it
+        denied = 'denied=1' in page.url or not re.split(r'[?#]', page.url)[0].endswith(name)
         if allowed == denied:
             wrong.append(f'{name}: {"blocked" if denied else "opened"}, ended at {page.url}')
     context.close()
@@ -176,7 +177,7 @@ def test_demo_staff_reach_only_their_pages(site, browser, role, staff_role):
 @pytest.mark.parametrize('role', list(DEMO))
 def test_demo_accounts_are_labeled(site, browser, role):
     context, page, problems = staff_sign_in(browser, role)
-    page.wait_for_function("(document.getElementById('roleChip') || {}).textContent?.includes('Demo')", timeout=10000, wait_until='commit')
+    page.wait_for_function("(document.getElementById('roleChip') || {}).textContent?.includes('Demo')", timeout=10000)
     context.close()
 
 
@@ -249,7 +250,7 @@ def test_guest_shop_flow_stops_at_sign_in(site, browser):
 
     # Open a product and add it to the cart
     page.locator('#productGrid a[href*="product.html"]').first.click()
-    page.wait_for_selector('#addButton', timeout=15000, wait_until='commit')
+    page.wait_for_selector('#addButton', timeout=15000)
     size = page.locator('#sizeSelect')
     if size.count():
         values = [v for v in size.locator('option').evaluate_all('o => o.map(x => x.value)') if v]
