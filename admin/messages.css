@@ -1,0 +1,115 @@
+/* ==========================================
+   Messages page: conversation list beside the open conversation
+   ========================================== */
+.inbox {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 34rem;
+  margin-top: var(--space-md);
+  background: var(--pbg);
+  border: 1px solid var(--line);
+}
+
+/* Open and Resolved switch (same look as the Products page tabs) */
+.tab-group { display: flex; flex-wrap: wrap; gap: 0.625rem; }
+.tab-button {
+  min-height: 2.75rem;
+  padding: 0.375rem 1.125rem;
+  font: inherit;
+  font-size: var(--fs-md);
+  color: var(--text);
+  background: var(--pbg);
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.tab-button:hover { border-color: var(--outline); }
+.tab-button[aria-pressed='true'] { color: var(--strong-text); background: var(--strong); border-color: var(--strong); }
+
+/* ==========================================
+   1. Conversation list
+   ========================================== */
+.inbox-list { flex: 1 1 18rem; max-width: 24rem; min-width: 0; border-right: 1px solid var(--line); }
+.conversation-list { margin: 0; padding: 0; list-style: none; max-height: 40rem; overflow-y: auto; }
+.inbox-empty { padding: var(--space-sm); font-size: var(--fs-sm); color: var(--muted); }
+
+.conversation {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  width: 100%;
+  padding: 0.875rem var(--space-sm) 0.875rem calc(var(--space-sm) - 3px);
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+.conversation:hover { background: var(--cbg); }
+.conversation[aria-current='true'] { background: var(--cbg); border-left-color: var(--label); }
+.conversation-top { display: flex; justify-content: space-between; gap: var(--space-2xs); font-size: var(--fs-md); }
+.conversation-time { flex: 0 0 auto; font-size: var(--fs-xs); color: var(--muted); }
+.conversation-topic { font-size: var(--fs-xs); color: var(--label); }
+.conversation-last { overflow: hidden; font-size: var(--fs-sm); color: var(--body); white-space: nowrap; text-overflow: ellipsis; }
+.conversation.is-unread .conversation-name { font-weight: 500; }
+.conversation.is-unread .conversation-name::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--error);
+}
+
+/* ==========================================
+   2. Open conversation
+   ========================================== */
+.inbox-thread { flex: 999 1 28rem; min-width: 0; display: flex; flex-direction: column; }
+.thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--line);
+}
+.thread-title { margin: 0; font-family: var(--serif, 'Tinos', serif); font-size: var(--fs-xl); font-weight: 400; }
+.thread-title:focus { outline: none; }
+.thread-meta { margin: 0.25rem 0 0; font-size: var(--fs-sm); color: var(--body); }
+
+.thread-log {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  max-height: 28rem;
+  overflow-y: auto;
+  padding: var(--space-md);
+}
+.thread-msg { max-width: min(36rem, 80%); }
+.thread-msg.from-customer { align-self: flex-start; }
+.thread-msg.from-staff { align-self: flex-end; }
+.thread-bubble {
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  font-size: var(--fs-md);
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  color: var(--body);
+  border: 1px solid var(--line);
+}
+.from-staff .thread-bubble { color: var(--banner-text); background: var(--banner); border-color: var(--banner); }
+.thread-time { margin: 0.25rem 0 0; font-size: var(--fs-xs); color: var(--muted); }
+.from-staff .thread-time { text-align: right; }
+
+.thread-form { display: flex; flex-direction: column; gap: var(--space-2xs); padding: var(--space-sm) var(--space-md) var(--space-md); border-top: 1px solid var(--line); }
+.thread-form[hidden] { display: none; }
+.thread-row { display: flex; gap: var(--space-2xs); }
+.thread-row .text-input { flex: 1 1 auto; resize: vertical; }
+.thread-row .btn { align-self: stretch; }

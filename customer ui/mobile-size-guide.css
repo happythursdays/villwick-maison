@@ -1,0 +1,20 @@
+/* ==========================================
+   Ring size guide on phones: the drawing sits above its steps
+   ========================================== */
+.guide-step { display: flex; flex-direction: column-reverse; gap: var(--space-sm); }
+.guide-figure svg { max-width: 10rem; }
+.guide-figure { margin: 0; color: var(--body); }
+.guide-figure svg { display: block; width: 100%; height: auto; }
+.guide-figure figcaption { margin-top: var(--space-xs); font-size: var(--fs-sm); color: var(--muted); }
+.guide-line, .guide-accent, .guide-band { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.guide-line { stroke: currentColor; stroke-width: 1.5; }
+.guide-soft { opacity: 0.6; }
+.guide-band { stroke: currentColor; stroke-width: 14; opacity: 0.18; }
+/* Gold lines show what to measure */
+.guide-accent { stroke: var(--label); stroke-width: 2; }
+.guide-mark { stroke-width: 3; }
+/* The note after the steps keeps its usual gap */
+.guide-step + p { margin-top: var(--space-sm); }
+/* Small note marked with an asterisk in the steps */
+.guide-star { color: var(--label); }
+.policy-section .guide-note { font-size: var(--fs-sm); color: var(--muted); }
