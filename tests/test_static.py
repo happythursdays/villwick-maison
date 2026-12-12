@@ -137,6 +137,13 @@ def test_every_shop_page_has_a_phone_page():
     assert desktop == mobile, f'without a pair: {sorted(desktop ^ mobile)}'
 
 
+@pytest.mark.parametrize('page', sorted(SHOP.glob('*.html')), ids=short)
+def test_shop_page_has_the_help_chat(page):
+    text = page.read_text(encoding='utf-8')
+    assert 'href="chat.css"' in text and 'src="chat.js"' in text, 'the help chat is missing'
+    assert text.index('src="app.js"') < text.index('src="chat.js"'), 'chat.js must load after app.js'
+
+
 # ==========================================
 # 5. Photos and credits
 # ==========================================

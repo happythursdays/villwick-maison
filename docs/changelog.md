@@ -4,6 +4,24 @@ What changed in the plan and the build, newest first. The current plan is in [bl
 
 ## Dec 12, 2026
 
+v0.35 - made the chat answers more specific
+
+- shipping now lists delivery times for Metro Manila, rest of Luzon, Visayas and Mindanao, with example places, and says no international shipping for now. the Shipping page matches
+- returns lists the steps, ring sizing points to a new Ring size guide page (size chart plus two ways to measure at home) instead of the team, and my order explains step by step how to find your orders
+- links in the chat sit on their own line and are underlined so they're easier to see, and long answers start at the top
+- ring product pages and every footer link to the size guide
+- the size guide has a small line drawing beside each way to measure (the hole of a ring, a paper strip around a finger). drawn in code, so they follow dark mode and need no photo credit
+- took out the far-flung islands row, Mindanao covers those now
+- the Ring sizing sample conversation had the customer saying thank you to nobody. migration 0028 just removes the thank-you, so it's an open question waiting for a reply
+
+v0.34 - built the help chat
+
+- Help button on every shop page (desktop and phone), with the five topics and their answers, "did that answer it?", and talk to a person
+- signed-in customers can message the team and see replies in the chat. a dot on the Help button means there's a reply. the account page got a Messages section too
+- new Messages page on the staff site for Super Admins and Admins, with an unread count in the sidebar
+- migration 0027 adds the chat tables and functions. nobody reads the tables directly, only through the functions, and demo staff only see 3 sample conversations from simulated customers (so no real customer's messages ever show to the public demo logins)
+- guard tests now check the chat too: guests and Data Scientists can't read messages, demo accounts can't reply, and the chat answers and asks guests to sign in
+
 v0.33 - the help chat moved into version 1 (just the chat, the other customer service screens stay Phase 2)
 
 - topic buttons with set answers first, no AI. "talk to a person" only for signed-in customers

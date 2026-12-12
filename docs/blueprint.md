@@ -164,7 +164,7 @@ People who sign up are told this is a demo store and asked to use made-up names 
 
 ## Shop and staff site
 
-The shop has a home page, shop page with filters, sort and search, product pages, cart, sign-up, sign-in, password reset, checkout, account and orders pages, and Shipping, Returns, Privacy, Terms and Credits pages. Every desktop page has a phone version.
+The shop has a home page, shop page with filters, sort and search, product pages, cart, sign-up, sign-in, password reset, checkout, account and orders pages, and Shipping, Returns, Ring size guide, Privacy, Terms and Credits pages. Ring product pages link to the size guide. Every desktop page has a phone version.
 
 Checkout is one page with shipping and payment, then a confirmation page. The database function `app.place_order` checks prices, applies the set discount and promotions, adds shipping (₱250, free from ₱10,000) and 12% VAT, and writes the order with its events. Card fields take published test numbers only. Real card numbers are refused, and card details never leave the browser.
 
@@ -176,12 +176,12 @@ Each Analytics view has filters (time range, comparison, device, channel), a Sim
 
 Added to version 1 on Dec 12, 2026, as a change to the scope baseline. Only the chat moves up; the Orders, Returns and Customers screens stay in Phase 2.
 
-- A Help button sits on every shop page, desktop and phone. It opens a chat with topic buttons: Shipping and delivery, Returns, Ring sizing, My order, and Something else. Each topic gives a fixed answer that matches the policy pages, then asks whether it helped. Nothing in the chat uses AI.
+- A Help button sits on every shop page, desktop and phone. It opens a chat with topic buttons: Shipping and delivery, Returns, Ring sizing, My order, and Something else. Each topic gives a fixed answer that matches the policy pages (delivery times by area, return steps, a link to the ring size guide, the steps to find an order), then asks whether it helped. Ring sizing points to the size guide page instead of the team, so the most common question never needs a person. Nothing in the chat uses AI.
 - "Talk to a person" is for signed-in customers, so staff know the account and orders. A guest is asked to sign in or create an account first.
-- A customer's messages show in the chat and under Messages in their account.
+- A customer's messages show in the chat, and the Messages section of their account page opens them. A dot on the Help button means the team has replied.
 - The staff site gets a Messages page for Super Admins and Admins, with open and resolved conversations, the customer's name, topic and order count, a reply box and "Mark as resolved". When the Phase 2 Support role exists, the Messages page moves to it.
 - Messages are personal data. They stay in the `app` schema, are readable only by their customer and by staff who answer chats, and never reach the dashboards. Demo staff accounts can read but not send.
-- The design is in the "Vill-Wick customer chat" design canvas.
+- The design is in the "Vill-Wick customer chat" design canvas. Built Dec 12, 2026: `chat.js` and `chat.css` in the shop, the staff Messages page, and migration 0027.
 
 ## Data
 
@@ -392,7 +392,7 @@ Each milestone is done when all its boxes are ticked. The build order is M0 and 
   - [x] Credits for SheetJS and every photo in use; photos with unknown sources removed
   - [x] Photos in the Supabase Storage bucket `product-photos` (migration 0025)
   - [x] Hosting on Cloudflare Pages, live Dec 7, 2026
-  - [ ] Help chat: design approved, chat on every shop page, Messages page on the staff site, guard tests for it
+  - [ ] Help chat (design approved and built Dec 12, 2026; done once migration 0027 is run and the guard passes)
   - [ ] Credited photos for the two blank home page sections (layered necklaces, gold leaf set) and the Celeste Sapphire Pendant
 - [ ] **M3 Tracking**
   - [ ] Build `track()` to write to OpenPanel and Supabase

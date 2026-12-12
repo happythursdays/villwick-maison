@@ -17,7 +17,7 @@ PRIVATE_TABLES = {
     'payments': 'payment_id', 'returns': 'return_id', 'sessions': 'session_id', 'events': 'event_id',
     'carts': 'cart_id', 'cart_items': 'cart_item_id', 'checkout_sessions': 'checkout_id',
     'wishlist_items': 'wishlist_item_id', 'staff_profiles': 'staff_id', 'price_changes': 'price_change_id',
-    'inventory': 'variant_id',
+    'inventory': 'variant_id', 'chat_conversations': 'conversation_id', 'chat_messages': 'message_id',
 }
 # Shop tables share only some columns with visitors (costs stay hidden), so each check asks for the id
 PUBLIC_TABLES = {'products': 'product_id', 'categories': 'category_id', 'collections': 'collection_id',
@@ -156,7 +156,40 @@ def test_demo_cannot_change_email_or_phone(who):
 
 
 # ==========================================
-# 5. Photos are online
+# 5. Help chat
+# ==========================================
+def test_guests_cannot_message_the_team():
+    status, body = call('POST', '/rest/v1/rpc/chat_start', body={'p_topic': 'other', 'p_body': 'guard check'})
+    assert status >= 400, f'a guest could start a conversation: {body}'
+
+
+@pytest.mark.parametrize('who', ['public visitor', 'datascientist'])
+def test_messages_closed_to_other_roles(who):
+    status, body = call('POST', '/rest/v1/rpc/staff_chats', token=token_for(who), body={'p_status': 'open'})
+    assert status >= 400, f'{who} can read customer messages: {body}'
+
+
+@pytest.mark.parametrize('who', ['superadmin', 'admin'])
+def test_demo_sees_only_sample_messages(who):
+    status, body = call('POST', '/rest/v1/rpc/staff_chats', token=token_for(who), body={'p_status': 'open'})
+    assert status == 200, f'{who} cannot open Messages: {body}'
+    # The three sample conversations belong to simulated customers made by the simulator
+    status, resolved = call('POST', '/rest/v1/rpc/staff_chats', token=token_for(who), body={'p_status': 'resolved'})
+    assert len(body) + len(resolved) <= 3, f'{who} sees more than the sample conversations'
+
+
+@pytest.mark.parametrize('who', ['superadmin', 'admin'])
+@pytest.mark.parametrize('action', ['staff_chat_reply', 'staff_chat_set_status'])
+def test_demo_cannot_answer_messages(who, action):
+    # A made-up conversation: the demo check comes first, so nothing is written either way
+    args = {'p_conversation_id': '00000000-0000-0000-0000-000000000000'}
+    args.update({'p_body': 'guard check'} if action == 'staff_chat_reply' else {'p_status': 'resolved'})
+    status, body = call('POST', f'/rest/v1/rpc/{action}', token=token_for(who), body=args)
+    assert refused(status, body), f'{who} was not refused: {status} {body}'
+
+
+# ==========================================
+# 6. Photos are online
 # ==========================================
 @pytest.mark.parametrize('photo', photo_list())
 def test_photo_is_in_the_bucket(photo):

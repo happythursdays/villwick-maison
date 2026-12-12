@@ -231,7 +231,40 @@ def test_staff_sign_in_accessibility(site, browser, axe_source):
 
 
 # ==========================================
-# 6. Shop flow up to checkout
+# 6. Help chat
+# ==========================================
+@pytest.mark.parametrize('name,viewport', [('index.html', DESKTOP), ('mobile-index.html', PHONE)])
+def test_help_chat_answers_and_asks_guests_to_sign_in(site, browser, name, viewport):
+    context, page, problems = open_page(browser, viewport)
+    page.goto(SHOP_URL + name)
+    settle(page)
+    page.click('#helpButton')
+    page.wait_for_selector('#helpPanel:not([hidden])')
+    page.click('.help-choice:has-text("Returns")')
+    assert '7 days' in page.inner_text('#helpLog'), 'the Returns answer is missing'
+    page.click('.help-choice:has-text("Talk to a person")')
+    sign_in = page.locator('#helpChoices a', has_text='Sign in')
+    assert sign_in.count() == 1 and 'signin.html?next=' in sign_in.get_attribute('href'), 'guests are not asked to sign in'
+    page.keyboard.press('Escape')
+    assert page.locator('#helpPanel').is_hidden(), 'Escape does not close the chat'
+    context.close()
+    assert not problems, '\n'.join(problems)
+
+
+@pytest.mark.parametrize('name', ['index.html', 'mobile-index.html'])
+def test_help_chat_accessibility(site, browser, axe_source, name):
+    context, page, problems = open_page(browser, PHONE if name.startswith('mobile-') else DESKTOP)
+    page.goto(SHOP_URL + name)
+    settle(page)
+    page.click('#helpButton')
+    page.click('.help-choice:has-text("Shipping and delivery")')
+    issues = run_axe(page, axe_source)
+    context.close()
+    assert not issues, '\n'.join(issues)
+
+
+# ==========================================
+# 7. Shop flow up to checkout
 # ==========================================
 def test_guest_shop_flow_stops_at_sign_in(site, browser):
     context, page, problems = open_page(browser, DESKTOP)
