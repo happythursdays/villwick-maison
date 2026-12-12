@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Messages | Maison Vill-Wick Admin</title>
-  <meta name="description" content="Reply to customers who asked for a person in the shop help chat.">
+  <meta name="description" content="Answer the shop help chats assigned to you.">
   <script>
     // Admin is built for computers; phones get a short note instead
     if (window.matchMedia('(max-width: 47.9375em)').matches) location.replace('phone.html');
@@ -89,29 +89,31 @@
         <div class="page-head">
           <div>
             <h1>Messages</h1>
-            <p class="page-lead">Customers who asked to talk to a person through Help. Reply within a day.</p>
           </div>
-          <div class="tab-group" role="group" aria-label="Show">
-            <button class="tab-button" type="button" data-status="open" aria-pressed="true">Open</button>
-            <button class="tab-button" type="button" data-status="resolved" aria-pressed="false">Resolved</button>
+          <div class="inbox-tools">
+            <p class="away-status" id="awayStatus" hidden><span class="away-dot" aria-hidden="true"></span><span id="awayText">Available</span> &middot; <a href="settings.html#chatAway">Change in Settings</a></p>
+            <div class="tab-group" role="group" aria-label="Show">
+              <button class="tab-button" type="button" data-status="open" aria-pressed="true">Open</button>
+              <button class="tab-button" type="button" data-status="resolved" aria-pressed="false">Closed</button>
+            </div>
           </div>
         </div>
 
         <p class="form-message is-error" id="listMessage" role="alert" hidden></p>
 
         <div class="inbox">
-          <nav class="inbox-list" aria-label="Conversations">
+          <nav class="inbox-list" aria-label="Chats">
             <ul class="conversation-list" id="conversationList" aria-busy="true">
-              <li class="inbox-empty">Loading messages&hellip;</li>
+              <li class="inbox-empty">Loading chats&hellip;</li>
             </ul>
           </nav>
           <section class="inbox-thread" aria-labelledby="threadTitle">
             <div class="thread-head">
               <div>
-                <h2 class="thread-title" id="threadTitle" tabindex="-1">Choose a conversation</h2>
+                <h2 class="thread-title" id="threadTitle" tabindex="-1">Choose a chat</h2>
                 <p class="thread-meta" id="threadMeta">Pick one from the list to read it and reply.</p>
               </div>
-              <button class="btn btn-quiet" id="statusButton" type="button" hidden>Mark as resolved</button>
+              <button class="btn btn-quiet" id="statusButton" type="button" hidden>Close chat</button>
             </div>
             <div class="thread-log" id="threadLog" aria-live="polite"></div>
             <form class="thread-form" id="replyForm" hidden>

@@ -189,6 +189,18 @@
               </fieldset>
               <p class="panel-note" id="themeNote">The choice is saved to this account and applies on every device.</p>
             </section>
+
+            <section class="panel" aria-labelledby="chatTitle" id="chatPanel" hidden>
+              <h2 class="panel-label" id="chatTitle">Live chat</h2>
+              <div class="away-row">
+                <div>
+                  <p class="away-label" id="chatAwayLabel">I&rsquo;m away</p>
+                  <p class="panel-note" id="chatAwayHelp">New chats skip you while this is on. Turning it on moves your open chats to the next available Admin right away.</p>
+                </div>
+                <button class="switch" id="chatAway" type="button" role="switch" aria-checked="false" aria-labelledby="chatAwayLabel" aria-describedby="chatAwayHelp"><span class="switch-knob" aria-hidden="true"></span></button>
+              </div>
+              <p class="form-status" id="chatAwayMessage" role="status"></p>
+            </section>
           </div>
         </div>
       </main>

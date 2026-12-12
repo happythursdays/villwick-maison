@@ -1,4 +1,4 @@
-// Messages page (Super Admin and Admin): read and answer the shop's help chat
+// Messages page (Super Admin and Admin): answer the live help chats assigned to you
 document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 1. Elements
@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const replyInput = document.getElementById('replyInput');
   const replyButton = document.getElementById('replyButton');
   const replyMessage = document.getElementById('replyMessage');
+  const awayStatus = document.getElementById('awayStatus');
+  const awayText = document.getElementById('awayText');
   if (!conversationList || !threadLog || !replyForm) return;
 
   const { client, ready, DEMO_TEXT, friendlyError } = window.villwickAdmin;
@@ -24,11 +26,15 @@ document.addEventListener('DOMContentLoaded', () => {
   let conversations = [];
   let current = null;
   let isDemo = false;
+  let isSuperAdmin = false;
+  let myFirstName = '';
 
   // ==========================================
   // 2. Helpers
   // ==========================================
   const timeText = (iso) => new Date(iso).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const clockText = (iso) => new Date(iso).toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
+  const minutesLeft = (iso) => Math.max(0, Math.ceil((new Date(iso) - Date.now()) / 60000));
   const sinceText = (iso) => new Date(iso).toLocaleDateString('en-PH', { month: 'short', year: 'numeric' });
 
   function showError(box, error, fallback) {
@@ -59,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!conversations.length) {
       const empty = document.createElement('li');
       empty.className = 'inbox-empty';
-      empty.textContent = status === 'open' ? 'No open messages. New ones show here.' : 'No resolved messages yet.';
+      empty.textContent = status === 'open' ? 'No open chats. New ones show here.' : 'No closed chats yet.';
       conversationList.append(empty);
       return;
     }
@@ -75,8 +81,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <span class="conversation-last"></span>`;
       button.querySelector('.conversation-name').textContent = c.customer_name || 'Customer';
       button.querySelector('.conversation-time').textContent = timeText(c.last_message_at);
-      button.querySelector('.conversation-topic').textContent = TOPICS[c.topic] || 'Something else';
-      button.querySelector('.conversation-last').textContent = c.last_message || '';
+      button.querySelector('.conversation-topic').textContent = topicLine(c);
+      button.querySelector('.conversation-last').textContent = c.last_sender === 'staff' ? `You: ${c.last_message || ''}` : (c.last_message || '');
+      if (!c.assigned_name && c.status === 'open') button.classList.add('is-waiting');
       if (c.unread) {
         button.classList.add('is-unread');
         const label = document.createElement('span');
@@ -88,6 +95,15 @@ document.addEventListener('DOMContentLoaded', () => {
       item.append(button);
       conversationList.append(item);
     });
+  }
+
+  // Topic, plus who has it (Super Admins), a move, or the closing timer
+  function topicLine(c) {
+    const parts = [TOPICS[c.topic] || 'Something else'];
+    if (isSuperAdmin) parts.push(c.assigned_name ? `Assigned to ${c.assigned_name}` : 'Unassigned');
+    if (c.moved_from_name) parts.push(`moved from ${c.moved_from_name}`);
+    if (c.closes_at) parts.push(`closes in ${minutesLeft(c.closes_at)} min`);
+    return parts.join(' · ');
   }
 
   statusTabs.forEach((tab) => {
@@ -104,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   function clearThread() {
     current = null;
-    threadTitle.textContent = 'Choose a conversation';
+    threadTitle.textContent = 'Choose a chat';
     threadMeta.textContent = 'Pick one from the list to read it and reply.';
     threadLog.textContent = '';
     replyForm.hidden = true;
@@ -116,10 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const orders = Number(c.order_count) === 1 ? '1 order' : `${c.order_count} orders`;
     threadTitle.textContent = c.customer_name || 'Customer';
     threadMeta.textContent = `${TOPICS[c.topic] || 'Something else'} · Customer since ${sinceText(c.customer_since)} · ${orders}`;
-    statusButton.textContent = c.status === 'open' ? 'Mark as resolved' : 'Open again';
-    statusButton.hidden = false;
-    replyLabel.textContent = `Reply to ${(c.customer_name || 'the customer').split(' ')[0]}`;
-    replyForm.hidden = false;
+    // A closed chat is read only; the customer starts a new one to write again
+    const open = c.status === 'open';
+    statusButton.hidden = !open;
+    const firstName = (c.customer_name || 'the customer').split(' ')[0];
+    replyLabel.textContent = myFirstName
+      ? `Reply to ${firstName} · they see it from "${myFirstName} · Vill-Wick team"`
+      : `Reply to ${firstName}`;
+    replyForm.hidden = !open;
     replyMessage.hidden = true;
     await drawMessages();
     drawList(c.conversation_id);
@@ -134,6 +154,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     (data || []).forEach((m) => {
+      if (m.sender === 'note') {
+        const note = document.createElement('p');
+        note.className = 'thread-note';
+        note.textContent = `${m.body} (${clockText(m.created_at)})`;
+        threadLog.append(note);
+        return;
+      }
       const wrap = document.createElement('div');
       wrap.className = `thread-msg ${m.sender === 'staff' ? 'from-staff' : 'from-customer'}`;
       const bubble = document.createElement('p');
@@ -145,6 +172,13 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.append(bubble, meta);
       threadLog.append(wrap);
     });
+    if (current.status !== 'open' && current.closed_at) {
+      const note = document.createElement('p');
+      note.className = 'thread-note';
+      const why = current.closed_reason === 'quiet' ? 'the customer did not reply for 15 minutes' : 'closed by the team';
+      note.textContent = `Chat closed at ${timeText(current.closed_at)}, ${why}.`;
+      threadLog.append(note);
+    }
     threadLog.scrollTop = threadLog.scrollHeight;
     // Reading marks the messages as read, so the list and sidebar count update
     if (current.unread && !isDemo) {
@@ -153,8 +187,26 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // New chats, replies and timers show without reloading the page
+  async function refresh() {
+    if (document.hidden) return;
+    const openId = current && current.conversation_id;
+    await loadList(openId);
+    if (!openId) return;
+    const fresh = conversations.find((c) => c.conversation_id === openId);
+    if (!fresh) {
+      // Closed by the timer or moved to someone else
+      if (status === 'open') { clearThread(); threadMeta.textContent = 'That chat was closed or moved, so it left this list.'; }
+      return;
+    }
+    if (fresh.last_message_at !== current.last_message_at || fresh.unread) {
+      current = fresh;
+      await drawMessages();
+    }
+  }
+
   // ==========================================
-  // 5. Reply and resolve
+  // 5. Reply and close
   // ==========================================
   replyForm.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -175,9 +227,8 @@ document.addEventListener('DOMContentLoaded', () => {
   statusButton.addEventListener('click', async () => {
     if (!current) return;
     if (isDemo) { replyMessage.textContent = DEMO_TEXT; replyMessage.hidden = false; return; }
-    const next = current.status === 'open' ? 'resolved' : 'open';
-    const { error } = await client.rpc('staff_chat_set_status', { p_conversation_id: current.conversation_id, p_status: next });
-    if (error) { showError(replyMessage, error, 'The status could not be changed.'); return; }
+    const { error } = await client.rpc('staff_chat_set_status', { p_conversation_id: current.conversation_id, p_status: 'resolved' });
+    if (error) { showError(replyMessage, error, 'The chat could not be closed.'); return; }
     clearThread();
     await loadList();
   });
@@ -185,9 +236,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 6. Start
   // ==========================================
+  async function showAway() {
+    const { data, error } = await client.rpc('my_chat_away');
+    if (error) return;
+    awayText.textContent = data ? 'Away' : 'Available';
+    awayStatus.classList.toggle('is-away', Boolean(data));
+    awayStatus.hidden = false;
+  }
+
   ready.then((staff) => {
     if (!staff) return;
     isDemo = Boolean(staff.is_demo);
+    isSuperAdmin = staff.role === 'super_admin';
+    myFirstName = (staff.display_name || '').trim().split(' ')[0];
     loadList();
+    showAway();
+    setInterval(refresh, 20000);
   });
 });

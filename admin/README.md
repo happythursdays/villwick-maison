@@ -26,7 +26,7 @@ Access follows the blueprint's version 1 roles. The design canvas also shows Ord
 | Analytics | `analytics.html`, `analytics.css`, `analytics.js`, `analytics-charts.js`, `analytics-text.js` | Super Admin and Data Scientist |
 | Messages | `messages.html`, `messages.css`, `messages.js` | Super Admin and Admin |
 | Team | `team.html`, `team.css`, `team.js` | Super Admin |
-| Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode, and a summary of the account's role, last sign-in and start date |
+| Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode, and a summary of the account's role, last sign-in and start date. Super Admins and Admins also get the help chat **I'm away** switch |
 | Phone note | `phone.html`, `auth.css` | Phones |
 
 Shared files: `style.css` (colors, type and layout, light and dark), `admin.js` (Supabase client, staff check, sidebar and its size, top bar, colour mode, sign out) and `config.js` (the project address and public key only). The sign-in pages show `web-ring-hand.jpg` (the same photo as the shop sign-in page), and the Products page shows product photos, both from the public Supabase Storage bucket `product-photos` (migration 0025) that the shop uses.
@@ -39,7 +39,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary view can fail with code 57014. 0022 adds the Product performance, Funnel and carts, and Pricing views; until it runs, those views say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview. `supabase/migrations/0024_demo_staff_accounts.sql` adds the demo account rules. `supabase/migrations/0026_demo_email_lock.sql` stops demo accounts from changing their email or phone number (it needs 0024 first). `supabase/migrations/0027_help_chat.sql` adds the help chat and the Messages page; until it runs, the Messages page shows an error and the shop chat cannot send messages. `supabase/migrations/0028_chat_sample_thanks.sql` removes the unanswered thank-you message from the first sample conversation.
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary view can fail with code 57014. 0022 adds the Product performance, Funnel and carts, and Pricing views; until it runs, those views say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview. `supabase/migrations/0024_demo_staff_accounts.sql` adds the demo account rules. `supabase/migrations/0026_demo_email_lock.sql` stops demo accounts from changing their email or phone number (it needs 0024 first). `supabase/migrations/0027_help_chat.sql` adds the help chat and the Messages page; until it runs, the Messages page shows an error and the shop chat cannot send messages. `supabase/migrations/0028_chat_sample_thanks.sql` removes the unanswered thank-you message from the first sample conversation. `supabase/migrations/0029_chat_assign.sql` gives each chat to one admin, adds the away switch and closes quiet chats; it needs 0027 first.
 
 ### 2. Deploy the create-staff function
 
@@ -98,11 +98,15 @@ The sidebar is the only menu; the overview has no separate link cards.
 
 ## Messages
 
-- Customers who pick **Talk to a person** in the shop's Help chat, while signed in, show here. Guests are asked to sign in first.
-- **Open** and **Resolved** switch between the two lists. Each conversation shows the customer's name, topic, last message and time; a dot marks an unread one.
-- Opening a conversation shows the customer's topic, sign-up month and number of orders, the messages, and a reply box. **Mark as resolved** moves it to Resolved, and a new message from the customer opens it again.
-- The sidebar shows the number of unread open conversations beside **Messages**.
-- Demo accounts see three sample conversations from simulated customers and cannot reply or resolve. When the Phase 2 Support role exists, this page moves to it.
+- Customers who pick **Talk to a person** in the shop's Help chat, while signed in, show here as live chats. Guests are asked to sign in first.
+- Each chat belongs to one person. New chats go to Admins in turn, skipping anyone who is away. Super Admins are not in the turn. When no Admin is available, the chat shows at the top of the Super Admins' list as **Unassigned**, and the Super Admin who replies takes it over.
+- Admins see only their own chats. Super Admins see every chat, with an **Assigned to** name.
+- **Open** and **Closed** switch between the two lists. Each chat shows the customer's name, topic, last message and time, a dot when it is unread, "moved from" when it came from someone who went away, and "closes in" once the team has replied.
+- A chat closes by itself 15 minutes after the team's last reply if the customer says nothing more. **Close chat** closes it sooner. A closed chat cannot be opened again; if the customer writes later, it starts a new chat.
+- Customers see replies as "first name · Vill-Wick team". Lines such as "This chat moved to Ana" are for staff only.
+- The list updates every 20 seconds. The sidebar shows the number of unread open chats beside **Messages**.
+- The page shows whether the signed-in person is available or away, with a link to **Settings**, where the **I'm away** switch is. Turning it on moves that person's open chats to the next Admin straight away.
+- Demo accounts see sample chats from simulated customers, which never close by themselves. Two belong to the demo Admin. The third is unassigned, so only the demo Super Admin sees it, at the top of the list. They cannot reply, close chats or switch to away. When the Phase 2 Support role exists, this page moves to it.
 
 ## Analytics
 
