@@ -88,3 +88,6 @@
 .skeleton-price { height: 1.625rem; width: 30%; }
 .skeleton-select { height: 3rem; width: 15rem; margin-top: 1.5rem; }
 .skeleton-button { height: 3.375rem; width: 100%; }
+
+/* Link under the ring size choice */
+.size-guide-link { display: inline-block; margin-top: var(--space-xs); font-size: var(--fs-sm); }
