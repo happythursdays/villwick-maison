@@ -54,8 +54,7 @@ flowchart LR
 - **Analytics layer.** 7 dimension views and 8 fact views with no personal data, checked by 56 data tests and against the simulator's own records.
 - **Security.** Row level security on every table, column-level grants that keep costs hidden from visitors, demo accounts locked by database triggers, and no secrets in the repository.
 - **Guard tests.** About 390 automatic checks that GitHub runs after every push: leaked keys, page safety settings, links, photo credits, locked private data, demo refusals, page errors, accessibility and the shop flow. See [tests/README.md](tests/README.md).
-
-In progress: a help chat on the shop, with topic answers first and a "talk to a person" option for signed-in customers, answered from a Messages page on the staff site.
+- **Help chat.** A Help button on every shop page with set answers for common topics, and messages to the team for signed-in customers, answered from a Messages page on the staff site. Demo staff logins see sample conversations only.
 
 ## Tech stack
 
@@ -83,7 +82,7 @@ The Supabase free plan pauses a project after a week with no visits, so a second
 | M4 Simulator and history | Done |
 | M5 Analytics layer | Done |
 | M6 Dashboards | Done. One manual check left |
-| Help chat | In design (added to version 1 on Dec 12, 2026) |
+| Help chat | Built (added to version 1 on Dec 12, 2026) |
 | M7 to M9 | Phase 2 features, deeper analysis, and the findings write-up |
 
 ## Documentation

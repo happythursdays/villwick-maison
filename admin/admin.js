@@ -225,7 +225,27 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // ==========================================
-  // 6. Page check
+  // 6. Unread help chat count beside Messages
+  // ==========================================
+  async function refreshMessageCount() {
+    const link = document.querySelector('.side-link[href="messages.html"]');
+    if (!client || !link) return;
+    const { data, error } = await client.rpc('staff_chat_unread_count');
+    // Before migration 0027 the function is missing; the link simply shows no count
+    if (error) return;
+    let badge = link.querySelector('.side-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'side-badge';
+      link.append(badge);
+    }
+    const count = Number(data) || 0;
+    badge.hidden = count === 0;
+    badge.innerHTML = `${count}<span class="sr-only"> unread</span>`;
+  }
+
+  // ==========================================
+  // 7. Page check
   // ==========================================
   let resolveReady;
   const ready = new Promise((resolve) => { resolveReady = resolve; });
@@ -250,6 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     fillShell(staff);
+    if (staff.role === 'super_admin' || staff.role === 'admin') refreshMessageCount();
     // The account's saved colour mode wins over this browser's copy
     if (staff.theme_preference) setTheme(staff.theme_preference);
     window.villwickAdmin.staff = staff;
@@ -259,7 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.villwickAdmin = {
     client, ready, ROLE_NAMES, DEMO_TEXT, escapeHtml, safeNext, friendlyError, loadStaff, signOut, setTheme,
-    getTheme: () => themeMode, fillShell, hidePasswords, formatPeso, photoFor, staff: null
+    getTheme: () => themeMode, fillShell, hidePasswords, formatPeso, photoFor, refreshMessageCount, staff: null
   };
 
   checkPage();

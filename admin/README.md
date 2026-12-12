@@ -24,6 +24,7 @@ Access follows the blueprint's version 1 roles. The design canvas also shows Ord
 | Products | `products.html`, `products.css`, `products.js` | Super Admin and Admin |
 | Add or edit product | `product-edit.html`, `products.css`, `product-edit.js` | Super Admin and Admin |
 | Analytics | `analytics.html`, `analytics.css`, `analytics.js`, `analytics-charts.js`, `analytics-text.js` | Super Admin and Data Scientist |
+| Messages | `messages.html`, `messages.css`, `messages.js` | Super Admin and Admin |
 | Team | `team.html`, `team.css`, `team.js` | Super Admin |
 | Settings | `settings.html`, `settings.css`, `settings.js` | All staff: own name, password and colour mode, and a summary of the account's role, last sign-in and start date |
 | Phone note | `phone.html`, `auth.css` | Phones |
@@ -38,7 +39,7 @@ These steps are done once, in the Supabase dashboard.
 
 Run `supabase/migrations/0017_staff_access.sql` in the **SQL Editor**. It adds the Data Scientist role, the temporary-password flag and the staff functions.
 
-Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary view can fail with code 57014. 0022 adds the Product performance, Funnel and carts, and Pricing views; until it runs, those views say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview. `supabase/migrations/0024_demo_staff_accounts.sql` adds the demo account rules. `supabase/migrations/0026_demo_email_lock.sql` stops demo accounts from changing their email or phone number (it needs 0024 first).
+Then run `supabase/migrations/0018_staff_settings.sql`, `supabase/migrations/0019_staff_products.sql` `supabase/migrations/0020_dashboard_summary_sales.sql`, `supabase/migrations/0021_session_activity.sql` and `supabase/migrations/0022_dashboard_funnel_products_pricing.sql`. 0018 lets each staff member save their own name and colour mode from Settings; until it runs, Settings shows a note, and the colour mode is kept in that browser only. 0019 adds the product tools. 0020 adds the dashboard numbers; until it runs, the Analytics page says so. 0021 makes the dashboards fast enough for Supabase's 8-second request limit; without it, the Summary view can fail with code 57014. 0022 adds the Product performance, Funnel and carts, and Pricing views; until it runs, those views say so. `supabase/migrations/0023_staff_catalog_overview.sql` adds the catalog summary on the overview. `supabase/migrations/0024_demo_staff_accounts.sql` adds the demo account rules. `supabase/migrations/0026_demo_email_lock.sql` stops demo accounts from changing their email or phone number (it needs 0024 first). `supabase/migrations/0027_help_chat.sql` adds the help chat and the Messages page; until it runs, the Messages page shows an error and the shop chat cannot send messages. `supabase/migrations/0028_chat_sample_thanks.sql` removes the unanswered thank-you message from the first sample conversation.
 
 ### 2. Deploy the create-staff function
 
@@ -94,6 +95,14 @@ The sidebar is the only menu; the overview has no separate link cards.
 - The category is fixed once a product is saved, because its product code and sizes depend on it. Sets are read-only here.
 - **Archive** hides a product from the store and **Restore** brings it back. Nothing is deleted.
 - Photos are shown but cannot be uploaded yet; that waits for photo hosting.
+
+## Messages
+
+- Customers who pick **Talk to a person** in the shop's Help chat, while signed in, show here. Guests are asked to sign in first.
+- **Open** and **Resolved** switch between the two lists. Each conversation shows the customer's name, topic, last message and time; a dot marks an unread one.
+- Opening a conversation shows the customer's topic, sign-up month and number of orders, the messages, and a reply box. **Mark as resolved** moves it to Resolved, and a new message from the customer opens it again.
+- The sidebar shows the number of unread open conversations beside **Messages**.
+- Demo accounts see three sample conversations from simulated customers and cannot reply or resolve. When the Phase 2 Support role exists, this page moves to it.
 
 ## Analytics
 
