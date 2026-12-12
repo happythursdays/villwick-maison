@@ -65,7 +65,7 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | customers | app | Customers and staff | Registered shoppers. A guest is not a row here until they register. Only customers with an auth_user_id can sign in. | One row per customer | 3000 | 14 | Yes | v1 |
 | customer_addresses | app | Customers and staff | Shipping, billing, and return addresses for a customer. | One row per saved address | 4500 | 14 | Yes | v1 |
 | consent_log | app | Customers and staff | Proof of what each customer accepted and when. | One row per consent decision | 6000 | 6 | No | v1 |
-| staff_profiles | app | Customers and staff | Staff accounts and their roles. Created by a Super Admin from the admin Team page. | One row per staff member | 5 | 12 | Yes | v1 (super_admin, admin, data_scientist) |
+| staff_profiles | app | Customers and staff | Staff accounts and their roles. Created by a Super Admin from the admin Team page. | One row per staff member | 5 | 15 | Yes | v1 (super_admin, admin, data_scientist) |
 | audit_log | app | Customers and staff | Record of every staff action that changes data. | One row per action | 500 | 8 | No | Phase 2 (not created in v1) |
 | categories | app | Catalog | Product categories. | One row per category | 4 | 4 | No | v1 |
 | collections | app | Catalog | Named collections, a separate dimension from categories. | One row per collection | 6 | 5 | No | v1 |
@@ -91,7 +91,7 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | reviews | app | Orders | Product reviews (Next tier). | One row per review | 600 | 6 | No | Phase 2 (not created in v1) |
 | sessions | app | Behavior | One row per visit. Created in the browser, so the ID is generated on the client. | One row per session | 100000 | 11 | No | v1 |
 | events | app | Behavior | Append-only log of everything shoppers do. Largest table. | One row per event | 700000 | 14 | No | v1 |
-| chat_conversations | app | Help chat | A help chat conversation between a signed-in customer and the team (migration 0027). Read only through the chat functions. | One row per conversation | 0 at baseline, plus 3 samples | 11 | Yes | v1 (added Dec 12, 2026) |
+| chat_conversations | app | Help chat | A help chat conversation between a signed-in customer and the team (migration 0027). Read only through the chat functions. | One row per conversation | 0 at baseline, plus 3 samples | 15 | Yes | v1 (added Dec 12, 2026) |
 | chat_messages | app | Help chat | Messages in a help chat conversation (migration 0027). Read only through the chat functions. | One row per message | 0 at baseline, plus 4 samples (migration 0028 removes a fifth) | 6 | Yes | v1 (added Dec 12, 2026) |
 
 ## Columns
@@ -145,6 +145,8 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | staff_profiles | must_change_password | boolean |  | No | No | Whether the account still uses its temporary password. | Default false. Set true by create-staff; cleared by a trigger when the password changes (migration 0017). |
 | staff_profiles | theme_preference | text |  | No | No | Admin colour mode chosen in Settings. | light, dark or system (follows the device). Default light (migration 0018). |
 | staff_profiles | is_demo | boolean |  | No | No | Portfolio demo account: every page of the role opens, and changes are refused. | Default false (migration 0024). Set by hand in the SQL editor. Staff can read their own value. |
+| staff_profiles | chat_away | boolean |  | No | No | Away switch for the help chat, set in Settings. | Default false (migration 0029). While true, new chats skip this person; turning it on moves their open chats to the next Admin. |
+| staff_profiles | chat_last_assigned_at | timestamptz |  | Yes | No | When this person last got a help chat. | Used to take turns: the Admin who waited longest gets the next chat (migration 0029). |
 | staff_profiles | created_at | timestamptz |  | No | No | When the row was created. | Default now(). |
 | audit_log | audit_id | bigint | PK | No | No | Audit identifier. | Identity column. |
 | audit_log | staff_id | uuid | FK to staff_profiles.staff_id | No | No | Who acted. |  |
@@ -353,17 +355,21 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | chat_conversations | conversation_id | uuid | PK | No | No | Conversation identifier. | gen_random_uuid(). |
 | chat_conversations | customer_id | uuid | FK to customers.customer_id | No | Yes | Customer who wrote. | Only signed-in customers can start a conversation. |
 | chat_conversations | topic | text |  | No | No | Help chat topic the customer started from. | See Allowed values. |
-| chat_conversations | status | text |  | No | No | Open or resolved. | A new customer message opens a resolved conversation again. |
+| chat_conversations | status | text |  | No | No | Open or resolved (shown as Closed). | A closed chat stays closed; the customer starts a new chat to write again (migration 0029). |
 | chat_conversations | created_at | timestamptz |  | No | No | When the customer first wrote. | UTC. |
 | chat_conversations | last_message_at | timestamptz |  | No | No | Time of the newest message. | Sorts the staff list. |
 | chat_conversations | customer_read_at | timestamptz |  | No | No | When the customer last read the conversation. | Staff replies after this are unread for the customer. |
 | chat_conversations | staff_read_at | timestamptz |  | Yes | No | When staff last read the conversation. | Customer messages after this count as unread on the staff site. Demo accounts never set it. |
-| chat_conversations | resolved_at | timestamptz |  | Yes | No | When it was marked resolved. |  |
-| chat_conversations | resolved_by | uuid | FK to staff_profiles.staff_id | Yes | No | Staff member who resolved it. |  |
+| chat_conversations | resolved_at | timestamptz |  | Yes | No | When it closed. |  |
+| chat_conversations | resolved_by | uuid | FK to staff_profiles.staff_id | Yes | No | Staff member who closed it. | Empty when it closed by itself. |
+| chat_conversations | assigned_to | uuid | FK to staff_profiles.staff_id | Yes | No | Staff member who has the chat. | New chats go to Admins in turn (migration 0029). Empty means no Admin was available, so Super Admins answer it; a Super Admin who replies takes it over. Two samples belong to the demo Admin; the "Something else" sample is unassigned, so only Super Admins see it. |
+| chat_conversations | assigned_at | timestamptz |  | Yes | No | When the current owner got the chat. |  |
+| chat_conversations | moved_from | uuid | FK to staff_profiles.staff_id | Yes | No | Previous owner, when the chat moved because they switched to away. |  |
+| chat_conversations | closed_reason | text |  | Yes | No | Why it closed. | staff, or quiet (no customer reply for 15 minutes after the team's last reply). Samples never close by themselves. |
 | chat_conversations | is_sample | boolean |  | No | No | Sample conversation from a simulated customer. | Demo staff accounts see only these. |
 | chat_messages | message_id | bigint | PK | No | No | Message identifier. | Generated always as identity. |
 | chat_messages | conversation_id | uuid | FK to chat_conversations.conversation_id | No | No | Conversation the message belongs to. |  |
-| chat_messages | sender | text |  | No | No | Who wrote it. | customer or staff. |
+| chat_messages | sender | text |  | No | No | Who wrote it. | customer, staff, or note (a line for staff only, such as "This chat moved to Ana"; customers never see notes). |
 | chat_messages | staff_id | uuid | FK to staff_profiles.staff_id | Yes | No | Staff member who replied. | Set only when sender is staff. |
 | chat_messages | body | text |  | No | Yes | The message text. | 1 to 2,000 characters. Customers are asked not to share real personal details. |
 | chat_messages | created_at | timestamptz |  | No | No | When it was sent. | UTC. |
@@ -402,7 +408,8 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | events | event_name | See the Event catalog sheet (23 events: 19 GA4 standard or recommended, 4 custom) |
 | chat_conversations | topic | shipping, returns, sizing, my_order, other |
 | chat_conversations | status | open, resolved |
-| chat_messages | sender | customer, staff |
+| chat_conversations | closed_reason | staff, quiet |
+| chat_messages | sender | customer, staff, note |
 
 ## Database functions
 
@@ -433,11 +440,12 @@ The return window is exactly 7 x 24 hours in UTC, from orders.delivered_at to de
 | analytics.rebuild_session_activity(p_sessions) | Triggers on app.events (migrations 0021 and 0022) | Rebuilds the session_activity and product_activity rows of the given sessions from their events. Inserts, updates and deletes on app.events call it once per statement; truncating app.events empties session_activity. Closed to the browser. |
 | app.check_analytics_staff() | The analytics functions (migration 0020) | Refuses anyone who is not an active Super Admin or Data Scientist. The building blocks app.an_period, app.an_sales, app.an_sessions, app.an_carts, app.an_months and app.an_check_filters are closed to the browser. |
 | create-staff (Edge Function) | Super Admins, from the admin Team page | Creates a confirmed staff login with a generated 16-character temporary password and a staff_profiles row with must_change_password = true. Returns the password once. Runs with the secret key on Supabase's servers. |
-| app.chat_start(p_topic, p_body), app.chat_send(p_conversation_id, p_body) | Signed-in customers (migration 0027) | Start a help chat conversation, or add to one of their own. Guests and staff are refused. At most 20 customer messages an hour. |
-| app.my_chats(), app.my_chat_messages(p_conversation_id) | Signed-in customers (migration 0027) | List their own conversations with an unread flag, and read one, which marks the team's replies as read. |
-| app.staff_chats(p_status), app.staff_chat_messages(p_conversation_id) | Super Admins and Admins (migration 0027) | List open or resolved conversations with the customer's name, topic, last message, unread flag, order count and sign-up date, and read one. Demo accounts see only the sample conversations and never mark anything read. |
-| app.staff_chat_reply(p_conversation_id, p_body), app.staff_chat_set_status(p_conversation_id, p_status) | Super Admins and Admins, not demo accounts (migration 0027) | Reply to a conversation, or mark it resolved or open. |
-| app.staff_chat_unread_count() | Super Admins and Admins (migration 0027) | Number of open conversations with an unread customer message, shown beside Messages in the staff sidebar. |
+| app.chat_start(p_topic, p_body), app.chat_send(p_conversation_id, p_body) | Signed-in customers (migrations 0027 and 0029) | Start a help chat conversation, which goes to the next Admin in turn, or add to one of their own open chats. A closed chat is refused. Guests and staff are refused. At most 20 customer messages an hour. |
+| app.my_chats(), app.my_chat_messages(p_conversation_id) | Signed-in customers (migrations 0027 and 0029) | List their own conversations with an unread flag and closing time, and read one, which marks the team's replies as read. Replies show as "first name · Vill-Wick team"; staff notes are left out. |
+| app.staff_chats(p_status), app.staff_chat_messages(p_conversation_id) | Super Admins and Admins (migrations 0027 and 0029) | List open or closed chats with the customer's name, topic, last message, unread flag, order count, sign-up date, owner, previous owner and closing time, and read one. Admins see only their own chats; Super Admins see all, with unassigned chats first. Demo accounts see only the sample chats and never mark anything read. |
+| app.staff_chat_reply(p_conversation_id, p_body), app.staff_chat_set_status(p_conversation_id, p_status) | Super Admins and Admins, not demo accounts (migrations 0027 and 0029) | Reply to an open chat they can see, or close it. A closed chat cannot be opened again. |
+| app.staff_chat_unread_count() | Super Admins and Admins (migration 0027) | Number of open chats they can see with an unread customer message, shown beside Messages in the staff sidebar. |
+| app.my_chat_away(), app.set_my_chat_away(p_away) | Super Admins and Admins; demo accounts can read but not change (migration 0029) | Read or change the away switch. Turning it on moves the person's open chats to the next Admin, or to the Super Admins when none is available, and returns how many moved. |
 
 Signed-in shoppers may read their own rows in customer_addresses, orders and order_items (never order_items.unit_cost). Promotions and promotion_targets are readable by everyone, like the catalog (migration 0016), so the cart can show a discount before checkout. Signed-in shoppers may update only first_name, last_name, mobile_number and theme_preference in their own customers row (migration 0013), which the account page uses. They cannot insert or change these rows directly; place_order writes them.
 

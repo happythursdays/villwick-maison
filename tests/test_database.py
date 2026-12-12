@@ -188,6 +188,33 @@ def test_demo_cannot_answer_messages(who, action):
     assert refused(status, body), f'{who} was not refused: {status} {body}'
 
 
+def test_admin_sees_only_own_chats():
+    # Migration 0029: two samples belong to the demo Admin and one is unassigned,
+    # so the demo Super Admin sees one chat more than the demo Admin
+    status, boss = call('POST', '/rest/v1/rpc/staff_chats', token=token_for('superadmin'), body={'p_status': 'open'})
+    assert status == 200, f'Messages could not be read: {boss}'
+    assert boss, 'the demo has no sample chats'
+    assert 'assigned_name' in boss[0], 'chats have no owner yet: run migration 0029'
+    status, admin = call('POST', '/rest/v1/rpc/staff_chats', token=token_for('admin'), body={'p_status': 'open'})
+    assert status == 200, f'Messages could not be read: {admin}'
+    assert len(admin) < len(boss), 'the demo Admin sees the same chats as the demo Super Admin'
+    assert all(row['is_mine'] for row in admin), 'the demo Admin sees a chat that is not theirs'
+
+
+@pytest.mark.parametrize('who', ['superadmin', 'admin'])
+def test_demo_cannot_switch_to_away(who):
+    status, body = call('POST', '/rest/v1/rpc/set_my_chat_away', token=token_for(who), body={'p_away': True})
+    assert refused(status, body), f'{who} could change the away switch: {status} {body}'
+
+
+@pytest.mark.parametrize('who', ['public visitor', 'datascientist'])
+@pytest.mark.parametrize('action', ['my_chat_away', 'set_my_chat_away'])
+def test_away_switch_closed_to_other_roles(who, action):
+    args = {'p_away': False} if action == 'set_my_chat_away' else {}
+    status, body = call('POST', f'/rest/v1/rpc/{action}', token=token_for(who), body=args)
+    assert status >= 400, f'{who} could use {action}: {body}'
+
+
 # ==========================================
 # 6. Photos are online
 # ==========================================

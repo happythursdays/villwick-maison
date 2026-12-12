@@ -4,6 +4,16 @@ What changed in the plan and the build, newest first. The current plan is in [bl
 
 ## Dec 12, 2026
 
+v0.36 - one admin per chat
+
+- before this, every admin saw every chat, so two people could answer the same customer (or nobody, each thinking the other had it). now each chat belongs to one admin, like Shopee or TikTok live chat
+- new chats go to admins in turn. super admins aren't in the turn, they see everything and pick up any chat no admin could take
+- an "I'm away" switch in Settings. new chats skip you, and your open chats move to the next admin right away
+- a chat closes 15 minutes after the team's last reply if the customer goes quiet. writing again starts a new chat
+- customers see who's answering, like "Ana · Vill-Wick team"
+- in the demo, the Admin gets two of the sample chats and the third is unassigned, so the demo Admin and demo Super Admin actually see different lists
+- migration 0029, plus guard checks for the away switch and chat owners
+
 v0.35 - made the chat answers more specific
 
 - shipping now lists delivery times for Metro Manila, rest of Luzon, Visayas and Mindanao, with example places, and says no international shipping for now. the Shipping page matches

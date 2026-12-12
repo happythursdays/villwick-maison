@@ -179,9 +179,15 @@ Added to version 1 on Dec 12, 2026, as a change to the scope baseline. Only the 
 - A Help button sits on every shop page, desktop and phone. It opens a chat with topic buttons: Shipping and delivery, Returns, Ring sizing, My order, and Something else. Each topic gives a fixed answer that matches the policy pages (delivery times by area, return steps, a link to the ring size guide, the steps to find an order), then asks whether it helped. Ring sizing points to the size guide page instead of the team, so the most common question never needs a person. Nothing in the chat uses AI.
 - "Talk to a person" is for signed-in customers, so staff know the account and orders. A guest is asked to sign in or create an account first.
 - A customer's messages show in the chat, and the Messages section of their account page opens them. A dot on the Help button means the team has replied.
-- The staff site gets a Messages page for Super Admins and Admins, with open and resolved conversations, the customer's name, topic and order count, a reply box and "Mark as resolved". When the Phase 2 Support role exists, the Messages page moves to it.
+- The staff site gets a Messages page for Super Admins and Admins, with open and closed chats, the customer's name, topic and order count, a reply box and "Close chat". When the Phase 2 Support role exists, the Messages page moves to it.
+- Chats work like the live chat of big online shops: each one is handled in one sitting by one person (changed Dec 12, 2026, migration 0029).
+  - New chats go to Admins in turn. Super Admins are not in the turn. With no Admin available, the chat waits for the Super Admins, and the one who replies takes it over.
+  - Admins see only their own chats, so two people never answer the same customer. Super Admins see all of them.
+  - An "I'm away" switch in Settings skips that person for new chats and moves their open chats to the next Admin straight away.
+  - A chat closes 15 minutes after the team's last reply if the customer says nothing more. Writing again starts a new chat.
+  - Customers see replies as "first name · Vill-Wick team".
 - Messages are personal data. They stay in the `app` schema, are readable only by their customer and by staff who answer chats, and never reach the dashboards. Demo staff accounts can read but not send.
-- The design is in the "Vill-Wick customer chat" design canvas. Built Dec 12, 2026: `chat.js` and `chat.css` in the shop, the staff Messages page, and migration 0027.
+- The design is in the "Vill-Wick customer chat" design canvas. Built Dec 12, 2026: `chat.js` and `chat.css` in the shop, the staff Messages page, the away switch in Settings, and migrations 0027 to 0029.
 
 ## Data
 
@@ -392,7 +398,7 @@ Each milestone is done when all its boxes are ticked. The build order is M0 and 
   - [x] Credits for SheetJS and every photo in use; photos with unknown sources removed
   - [x] Photos in the Supabase Storage bucket `product-photos` (migration 0025)
   - [x] Hosting on Cloudflare Pages, live Dec 7, 2026
-  - [ ] Help chat (design approved and built Dec 12, 2026; done once migration 0027 is run and the guard passes)
+  - [ ] Help chat (design approved and built Dec 12, 2026; done once migrations 0027 to 0029 are run and the guard passes)
   - [ ] Credited photos for the two blank home page sections (layered necklaces, gold leaf set) and the Celeste Sapphire Pendant
 - [ ] **M3 Tracking**
   - [ ] Build `track()` to write to OpenPanel and Supabase

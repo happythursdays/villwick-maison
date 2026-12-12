@@ -25,6 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const themeChoices = document.getElementById('themeChoices');
   const themeNote = document.getElementById('themeNote');
 
+  const chatPanel = document.getElementById('chatPanel');
+  const chatAway = document.getElementById('chatAway');
+  const chatAwayHelp = document.getElementById('chatAwayHelp');
+  const chatAwayMessage = document.getElementById('chatAwayMessage');
+
   if (!profileForm || !passwordForm || !themeChoices) return;
 
   const { client, ready, friendlyError, setTheme, getTheme, fillShell, hidePasswords, ROLE_NAMES, DEMO_TEXT } = window.villwickAdmin;
@@ -156,8 +161,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // 6. Account facts
   // ==========================================
   const ROLE_CAN = {
-    super_admin: 'Manage products, read analytics, and add and change staff accounts.',
-    admin: 'Add, edit and archive products. No analytics or staff accounts.',
+    super_admin: 'Manage products, answer help chats, read analytics, and add and change staff accounts.',
+    admin: 'Add, edit and archive products, and answer help chats. No analytics or staff accounts.',
     data_scientist: 'Read analytics and download it, with no personal data. No product or staff changes.'
   };
 
@@ -180,7 +185,51 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // ==========================================
-  // 7. Start
+  // 7. Live chat away switch (Super Admin and Admin)
+  // ==========================================
+  function markAway(away) {
+    chatAway.setAttribute('aria-checked', String(away));
+  }
+
+  async function showChat(staff) {
+    if (!chatPanel || !chatAway || !['super_admin', 'admin'].includes(staff.role)) return;
+    const { data, error } = await client.rpc('my_chat_away');
+    // Before migration 0029 the panel stays hidden
+    if (error) return;
+    if (staff.role === 'super_admin') {
+      chatAwayHelp.textContent = "Super Admins don't get new chats in turn. Turning this on moves any chats you took over to the next available Admin.";
+    }
+    markAway(Boolean(data));
+    chatPanel.hidden = false;
+    // The Messages page links here
+    if (location.hash === '#chatAway') chatAway.focus();
+    if (staff.is_demo) {
+      chatAway.disabled = true;
+      showStatus(chatAwayMessage, DEMO_TEXT, '');
+    }
+  }
+
+  if (chatAway) {
+    chatAway.addEventListener('click', async () => {
+      const away = chatAway.getAttribute('aria-checked') !== 'true';
+      chatAway.disabled = true;
+      const { data, error } = await client.rpc('set_my_chat_away', { p_away: away });
+      chatAway.disabled = false;
+      if (error) {
+        showStatus(chatAwayMessage, friendlyError(error, 'The setting could not be saved.'), 'error');
+        return;
+      }
+      markAway(away);
+      const moved = Number(data) || 0;
+      const movedText = moved === 1 ? ' 1 open chat moved to another team member.' : moved ? ` ${moved} open chats moved to other team members.` : '';
+      showStatus(chatAwayMessage, away
+        ? `You're away.${movedText} Switch this off when you're back to get new chats again.`
+        : "You're available. New chats can come to you again.", 'ok');
+    });
+  }
+
+  // ==========================================
+  // 8. Start
   // ==========================================
   ready.then((staff) => {
     if (!staff) return;
@@ -190,6 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (passwordUsername) passwordUsername.value = staff.email;
     markTheme(getTheme());
     showAccount(staff);
+    showChat(staff);
     // Demo accounts can look at the forms, but saving is switched off
     if (staff.is_demo) {
       profileButton.disabled = true;

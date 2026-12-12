@@ -16,7 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="help-head">
         <div>
           <h2 class="help-title" id="helpTitle" tabindex="-1">Vill-Wick help</h2>
-          <p class="help-sub" id="helpSub">Quick answers now. Our team replies within a day.</p>
+          <p class="help-sub" id="helpSub">Quick answers now, or chat with our team.</p>
         </div>
         <button type="button" class="help-close" id="helpClose" aria-label="Close help">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -175,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearChat();
     topic = null;
     conversationId = null;
-    helpSub.textContent = 'Quick answers now. Our team replies within a day.';
+    helpSub.textContent = 'Quick answers now, or chat with our team.';
     say('Hello. What can we help with?');
     TOPICS.forEach((t) => choice(t.label, () => showAnswer(t)));
     // Customers who already wrote to the team can go back to it
@@ -233,12 +233,26 @@ document.addEventListener('DOMContentLoaded', () => {
       scrollDown();
       return;
     }
-    say('Write your message below. Our team replies within a day, and the reply shows here.');
+    say('Write your message below. A team member will reply here in a few minutes.');
+    showForm();
+  }
+
+  function showForm() {
     helpLabel.textContent = 'Your message';
     helpForm.hidden = false;
     choice('Back to topics', showTopics);
     scrollDown();
     helpInput.focus();
+  }
+
+  // A closed chat stays closed, so writing again starts a new one
+  function startNewChat() {
+    clearChat();
+    stopPolling();
+    conversationId = null;
+    helpSub.textContent = `About: ${topicLabel(topic)}`;
+    say('Write your message below. A team member will reply here in a few minutes.');
+    showForm();
   }
 
   async function showConversations() {
@@ -249,7 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
       say('Your messages could not be loaded. Please try again.');
     } else {
       data.forEach((c) => {
-        const label = `${topicLabel(c.topic)} · ${timeText(c.last_message_at)}${c.unread ? ' · new reply' : ''}`;
+        const label = `${topicLabel(c.topic)} · ${timeText(c.last_message_at)}${c.unread ? ' · new reply' : ''}${c.status === 'open' ? '' : ' · closed'}`;
         choice(label, () => openConversation(c.conversation_id, c.topic));
       });
     }
@@ -261,23 +275,43 @@ document.addEventListener('DOMContentLoaded', () => {
     conversationId = id;
     topic = topicKey;
     helpSub.textContent = `About: ${topicLabel(topicKey)}`;
-    await drawMessages();
-    helpLabel.textContent = 'Your message';
-    helpForm.hidden = false;
-    choice('Back to topics', showTopics);
-    startPolling();
+    const open = await drawMessages();
+    if (open) {
+      helpLabel.textContent = 'Your message';
+      helpForm.hidden = false;
+      choice('Back to topics', showTopics);
+      startPolling();
+    }
   }
 
+  // Returns false once the chat has closed
   async function drawMessages() {
-    const { data, error } = await client.rpc('my_chat_messages', { p_conversation_id: conversationId });
-    if (error || !data) return;
+    const [messages, chats] = await Promise.all([
+      client.rpc('my_chat_messages', { p_conversation_id: conversationId }),
+      client.rpc('my_chats'),
+    ]);
+    if (messages.error || !messages.data) return true;
     helpLog.textContent = '';
-    data.forEach((m) => {
+    messages.data.forEach((m) => {
       const who = m.sender === 'customer' ? 'me' : 'team';
-      say(m.body, who, `${who === 'me' ? 'You' : `${m.author}, Vill-Wick team`} · ${timeText(m.created_at)}`);
+      say(m.body, who, `${m.author} · ${timeText(m.created_at)}`);
     });
+    const chat = (chats.data || []).find((c) => c.conversation_id === conversationId);
+    const open = !chat || chat.status === 'open';
+    if (!open) showClosed(chat);
     scrollDown();
     refreshDot();
+    return open;
+  }
+
+  function showClosed(chat) {
+    stopPolling();
+    helpForm.hidden = true;
+    helpChoices.textContent = '';
+    say(`This chat was closed${chat.closed_at ? ` at ${timeText(chat.closed_at)}` : ''}. Message us again anytime.`).parentElement.classList.add('help-msg-note');
+    choice('Start a new chat', startNewChat);
+    choice('Back to topics', showTopics);
+    keepFocus();
   }
 
   // New replies show while the conversation is open
@@ -308,6 +342,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!result.error) conversationId = result.data;
     }
     helpSend.disabled = false;
+    if (result.error && result.error.code === '55000') {
+      // The chat closed while the customer was typing
+      await openConversation(conversationId, topic);
+      return;
+    }
     if (result.error) {
       helpError.textContent = result.error.message || 'The message could not be sent. Please try again.';
       helpError.hidden = false;

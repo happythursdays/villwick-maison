@@ -60,3 +60,28 @@
 .account-facts div:first-child { border-top: 1px solid var(--line); }
 .account-facts dt { font-size: var(--fs-sm); color: var(--muted); }
 .account-facts dd { margin: 0; color: var(--text); }
+
+/* ==========================================
+   Live chat away switch
+   ========================================== */
+.away-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+.away-label { margin: 0; font-size: var(--fs-md); font-weight: 500; color: var(--text); }
+.away-row .panel-note { margin-top: 0.25rem; }
+.switch {
+  flex: 0 0 auto;
+  display: flex;
+  width: 3.5rem;
+  height: 2rem;
+  padding: 0.1875rem;
+  border: 1px solid var(--outline);
+  border-radius: 1rem;
+  background: var(--pbg);
+  cursor: pointer;
+}
+.switch-knob { width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--outline); transition: transform 0.15s ease; }
+.switch[aria-checked='true'] { background: var(--strong); border-color: var(--strong); }
+.switch[aria-checked='true'] .switch-knob { transform: translateX(1.5rem); background: var(--strong-text); }
+.switch { position: relative; }
+.switch::after { content: ""; position: absolute; inset: -0.375rem; }
+.switch:disabled { opacity: 0.55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .switch-knob { transition: none; } }

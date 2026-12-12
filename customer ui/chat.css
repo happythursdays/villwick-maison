@@ -91,6 +91,9 @@ body { padding-bottom: 5rem; }
 .help-msg-me .help-link { color: inherit; }
 .help-meta { margin: 0.25rem 0 0; font-size: var(--fs-2xs); color: var(--muted); }
 .help-msg-me .help-meta { text-align: right; }
+/* The closing line of a chat sits in the middle, not as a team message */
+.help-msg-note { align-self: stretch; max-width: none; }
+.help-msg-note .help-bubble { text-align: center; background: transparent; border: 0; border-top: 1px solid var(--line); border-radius: 0; color: var(--muted); }
 
 .help-choices { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1rem; }
 .help-choices:empty { display: none; }
