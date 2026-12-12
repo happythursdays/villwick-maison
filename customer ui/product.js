@@ -75,7 +75,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <label class="size-field">
         <span>${label}</span>
         <select id="sizeSelect" class="select-input">${options}</select>
-      </label>`;
+      </label>${p.category === 'Rings' ? `
+      <a class="text-link size-guide-link" href="${pagePrefix}size-guide.html">Ring size guide</a>` : ''}`;
   }
 
   function productHtml(p) {
