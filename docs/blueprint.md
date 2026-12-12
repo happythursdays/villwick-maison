@@ -41,6 +41,7 @@ The scope baseline was signed off on Nov 27, 2026. After that, the plan changes 
 | Shop | Catalog with sets, product pages, guest cart, sign-up and sign-in, simulated checkout, order history | Wishlist and review screens, include and exclude filters | Real payments and shipping |
 | Accounts | Customers; Super Admin, Admin and Data Scientist staff roles; a Team page that creates staff with a temporary password; demo accounts; row level security by role | Business, Finance, Analyst, Merchandiser and Support roles, invitation emails, two-step sign-in, audit log | Public staff sign-up |
 | Orders | Placed to completed, with returns inside the 7-day window | Refund screens, order handling screens, late refunds | Real delivery |
+| Help chat | Topic answers on every shop page; signed-in customers can message the team; a staff Messages page for Admins and Super Admins (added Dec 12, 2026) | A Support role takes over the Messages page | AI-written replies, live typing indicators |
 | Tracking | The events for the features that exist, sent to OpenPanel and Supabase | Events for Phase 2 features | Ad tracking |
 | Data | 24 months of simulated history with planted patterns, a ground truth file, bots and duplicates, and an assumptions register | Inventory and stockouts | Real customer data |
 | Analytics | Star-schema views and staff dashboards for sales, products, funnel and carts, sets and pricing, with plain-language summaries and CSV, Excel and PDF downloads | AI-written summaries, forecasting, clustering, promotion effect analysis | None |
@@ -170,6 +171,17 @@ Checkout is one page with shipping and payment, then a confirmation page. The da
 The staff site has sign-in, a forced password change on first sign-in, an overview, Products, Analytics (Summary, Sales, Product performance, Funnel and carts, Pricing), Team and Settings. Phones get a note to use a computer.
 
 Each Analytics view has filters (time range, comparison, device, channel), a Simulated, Real or Both data switch, a plain-language "What the data says" summary built from rules, and CSV, Excel and PDF downloads.
+
+### Help chat
+
+Added to version 1 on Dec 12, 2026, as a change to the scope baseline. Only the chat moves up; the Orders, Returns and Customers screens stay in Phase 2.
+
+- A Help button sits on every shop page, desktop and phone. It opens a chat with topic buttons: Shipping and delivery, Returns, Ring sizing, My order, and Something else. Each topic gives a fixed answer that matches the policy pages, then asks whether it helped. Nothing in the chat uses AI.
+- "Talk to a person" is for signed-in customers, so staff know the account and orders. A guest is asked to sign in or create an account first.
+- A customer's messages show in the chat and under Messages in their account.
+- The staff site gets a Messages page for Super Admins and Admins, with open and resolved conversations, the customer's name, topic and order count, a reply box and "Mark as resolved". When the Phase 2 Support role exists, the Messages page moves to it.
+- Messages are personal data. They stay in the `app` schema, are readable only by their customer and by staff who answer chats, and never reach the dashboards. Demo staff accounts can read but not send.
+- The design is in the "Vill-Wick customer chat" design canvas.
 
 ## Data
 
@@ -348,7 +360,6 @@ The README opens with the business problem, the data model and the findings. How
 
 ## Open questions
 
-- Customer chat is next. The idea is a help chat on the shop with automatic answers first, then an offer to talk to a real person. Still to settle with the owner: whether it is version 1 or Phase 2 (customer service is Phase 2 since Dec 5, 2026), where the "real person" messages land on the staff site, and how chat messages are stored and kept away from the dashboards.
 - The Vill-Wick trademark check. A Google search and a GitHub search found nothing on Nov 27, 2026. Trademark registries (WIPO, Philippine IPO), domains and handles still need a manual check.
 - The traffic source values (direct, organic, social, referral, paid) are simpler than GA4's default channel groups. Aligning them is put off for now.
 
@@ -381,6 +392,7 @@ Each milestone is done when all its boxes are ticked. The build order is M0 and 
   - [x] Credits for SheetJS and every photo in use; photos with unknown sources removed
   - [x] Photos in the Supabase Storage bucket `product-photos` (migration 0025)
   - [x] Hosting on Cloudflare Pages, live Dec 7, 2026
+  - [ ] Help chat: design approved, chat on every shop page, Messages page on the staff site, guard tests for it
   - [ ] Credited photos for the two blank home page sections (layered necklaces, gold leaf set) and the Celeste Sapphire Pendant
 - [ ] **M3 Tracking**
   - [ ] Build `track()` to write to OpenPanel and Supabase

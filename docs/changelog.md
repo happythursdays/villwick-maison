@@ -2,6 +2,15 @@
 
 What changed in the plan and the build, newest first. The current plan is in [blueprint.md](blueprint.md).
 
+## Dec 12, 2026
+
+v0.33 - the help chat moved into version 1 (just the chat, the other customer service screens stay Phase 2)
+
+- topic buttons with set answers first, no AI. "talk to a person" only for signed-in customers
+- Admins and Super Admins answer from a new Messages page for now, and it goes to the Support role once customer service is live in Phase 2
+- made the mockup: shop chat on desktop (clickable), phone for a guest, phone for a signed-in customer, and the staff Messages page
+- refreshed the README for recruiters: what's built, how to try it, a status table, and a small diagram. the Supabase how-to moved to docs/real-and-simulated-data.md
+
 ## Dec 10, 2026
 
 v0.32 - added the guard tests, basically a security guard for the site that doesn't need Claude
