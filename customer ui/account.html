@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Jost:wght@400;500&family=Tinos:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="chat.css">
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -130,6 +131,12 @@
         <button type="button" class="btn btn-outline" id="accountSignOut">Sign out</button>
       </div>
     </section>
+
+    <section class="account-section" id="messages" aria-labelledby="messagesTitle">
+      <h2 id="messagesTitle">Messages</h2>
+      <p class="account-note">Questions sent to our team through Help, and their replies.</p>
+      <button type="button" class="btn btn-outline" id="openMessages">Open messages</button>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -154,6 +161,7 @@
         <p class="footer-title">HELP</p>
         <a href="shipping.html">Shipping</a>
         <a href="returns.html">Returns</a>
+        <a href="size-guide.html">Ring size guide</a>
         <a href="privacy.html">Privacy</a>
         <a href="terms.html">Terms</a>
         <a href="credits.html">Credits</a>
@@ -169,6 +177,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="config.js"></script>
   <script src="app.js"></script>
+  <script src="chat.js"></script>
   <script src="account.js"></script>
 </body>
 </html>

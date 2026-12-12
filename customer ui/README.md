@@ -31,6 +31,7 @@ Each screen has a desktop page and a mobile page. Both pages of a screen share t
 | Order placed | `confirmation.html`, `checkout.css` | `mobile-confirmation.html`, `mobile-checkout.css` | `confirmation.js` |
 | Shipping | `shipping.html`, `policy.css` | `mobile-shipping.html`, `mobile-policy.css` | none |
 | Returns | `returns.html`, `policy.css` | `mobile-returns.html`, `mobile-policy.css` | none |
+| Ring size guide | `size-guide.html`, `policy.css`, `size-guide.css` | `mobile-size-guide.html`, `mobile-policy.css`, `mobile-size-guide.css` | none |
 | Privacy Policy | `privacy.html`, `policy.css` | `mobile-privacy.html`, `mobile-policy.css` | none |
 | Terms of Use | `terms.html`, `policy.css` | `mobile-terms.html`, `mobile-policy.css` | none |
 | Credits | `credits.html`, `policy.css` | `mobile-credits.html`, `mobile-policy.css` | none |
@@ -43,8 +44,9 @@ Shared files:
 - `app.js`: the Supabase connection, the signed-in name and Sign out in the header, dark mode for signed-in shoppers, cart count and add to cart, seasonal calendar, mobile menu, and price formatting.
 - `auth.js`: the sign-in, create account and email check forms.
 - `catalog.js`: loads products, prices and sets from Supabase, matches product photos, and builds product cards.
+- `chat.js` and `chat.css`: the Help button and chat on every page. Topic answers for everyone; signed-in customers can message the team, and the account page's **Messages** section opens their conversations. Needs migration `0027_help_chat.sql`.
 
-Scripts load in this order at the bottom of each page: the Supabase library (from a CDN), `config.js`, `app.js`, `catalog.js`, then the page script.
+Scripts load in this order at the bottom of each page: the Supabase library (from a CDN), `config.js`, `app.js`, `chat.js`, `catalog.js`, then the page script.
 
 ## Accounts setup
 
